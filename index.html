@@ -475,9 +475,13 @@ $('bShare').onclick = async () => {
   const text = `ORBIT FLIP 🌀 ${modeName}\n${bar}\nScore ${score} · ⚡${perfects} perfect\nCan you beat me?`;
   const url = location.href.split('#')[0];
   try {
-    if (navigator.share) await navigator.share({ text, url });
-    else { await navigator.clipboard.writeText(text + '\n' + url); toast('Copied! Paste it anywhere 📋'); }
-  } catch (e) {}
+    if (!navigator.share) throw 0;
+    await navigator.share({ text, url });
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    try { await navigator.clipboard.writeText(text + '\n' + url); toast('Copied! Paste it anywhere 📋'); }
+    catch (e2) { toast('Screenshot it & post 📸'); }
+  }
 };
 
 // paywall
