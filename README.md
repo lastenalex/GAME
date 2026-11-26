@@ -1,10 +1,20 @@
 # Pixel Pip 👾
 
 8-bit one-tap runner for phones. Pip runs on their own — **tap to jump, tap again in the air to double jump, hold for higher**.
-Stomp slimes and bats, grab coins, and beat the BEST flag.
+Bump bonus blocks from below for coins and power-ups, stomp slimes and bats (not the spiky ones!), grab coins, and beat the BEST flag.
 
 ## Play
 Open `index.html` in a phone browser, or host the folder (GitHub Pages / Netlify). It's a PWA, so "Add to Home Screen" makes it feel like an app.
+
+## Where it runs
+| Device | How | Controls |
+|---|---|---|
+| Phone / tablet | Browser, or Add to Home Screen | Tap |
+| MacBook / PC | Browser (Safari: File → Add to Dock) | Space, ↑, W, Enter, or click |
+| Smart TV (Android/Google TV, Samsung, LG) | TV browser | Remote OK/arrows; back key returns to menu |
+| Any screen + controller | Xbox / PlayStation / Switch pad | A = jump, D-pad = menus, B = back |
+| Apple TV | No browser — AirPlay from iPhone/Mac, or a native tvOS build later | — |
+| Apple Watch | Can't run web games — needs a native watchOS app | — |
 
 ## Hooks that keep people playing
 - **3 missions at a time**: finish 3 → level up, and the missions get harder.
