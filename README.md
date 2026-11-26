@@ -1,7 +1,15 @@
-# Pixel Pip 👾
+# Pixel Pip: Tokyo Run 🗼
 
-8-bit one-tap runner for phones. Pip runs on their own — **tap to jump, tap again in the air to double jump, hold for higher**.
-Bump bonus blocks from below for coins and power-ups, stomp slimes and bats (not the spiky ones!), grab coins, and beat the BEST flag.
+Pixel-art rooftop runner set in Tokyo. Pip runs on their own across the rooftops of Shibuya, Shinjuku, Asakusa and Akihabara.
+**Tap to jump, tap again in the air to double jump, hold for higher.**
+
+What keeps it from getting boring:
+- **FEVER mode**: fill the meter with coins and stomps → turbo speed, invincible, smash everything, 2× coins, and a rainbow trail.
+- **Random events** every ~30s: Coin Rain, Drone Swarm, Bullet Train, Neon Rush.
+- **Air vents** launch you sky-high over huge gaps.
+- **Enemies**: robots you can stomp, electric zap-bots you can't, and flying drones.
+- **SPEED UP** every 250m, plus a new district every 350m.
+- **⚡ BOOST**: start a run in FEVER.
 
 ## Play
 Open `index.html` in a phone browser, or host the folder (GitHub Pages / Netlify). It's a PWA, so "Add to Home Screen" makes it feel like an app.
@@ -29,8 +37,19 @@ Open `index.html` in a phone browser, or host the folder (GitHub Pages / Netlify
 ## Ads (light by design)
 No forced ads. There are only two optional "watch ad" buttons after a run: **Revive** (once per run) and **2X coins**.
 
-## PRO — $7.99/mo or $49.99/yr
-No ads, a free revive every run, +1 heart, 2X coins, and 2 secret heroes.
+## FREE vs PRO ($7.99/mo or $49.99/yr)
+| | FREE | PRO |
+|---|---|---|
+| Coins | 1× | 2× |
+| Hearts | 3 | 4 |
+| Fever time | 6s | 10s |
+| Revives | 1 (watch ad) | 2 free |
+| ⚡ Boost | 150 coins | Free |
+| Heroes | 6 | All 8 |
+| Gold trail + ★PRO badge | — | ✓ |
+| Ads | Optional | None |
+
+After every run, free players see exactly what PRO would have given them on that run.
 
 ## Going live (real money)
 The demo uses a mock `Billing` object in `index.html`.
