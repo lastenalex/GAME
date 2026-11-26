@@ -1,23 +1,30 @@
-# Orbit Flip 🌀
+# Pixel Pip 👾
 
-One-tap neon arcade game for phones. A dot orbits a ring — tap to flip inside/outside and dodge spikes.
-Speed keeps rising. Runs are 20–90 seconds: built for "one more try" and for screen recording.
+8-bit one-tap runner for phones. Pip runs on their own — **tap to jump, tap again in the air to double jump, hold for higher**.
+Stomp slimes and bats, grab coins, and beat the BEST flag.
 
 ## Play
-Open `index.html` in a phone browser (or host the folder on GitHub Pages / Netlify / Vercel — it's a PWA, so "Add to Home Screen" works offline).
+Open `index.html` in a phone browser, or host the folder (GitHub Pages / Netlify). It's a PWA, so "Add to Home Screen" makes it feel like an app.
 
-## What's in it
-| Viral loop | Monetization |
-|---|---|
-| **Daily Challenge** — same level for everyone today (seeded), Wordle-style | **PRO $7.99/mo** or **$49.99/yr** (anchor), 3-day free trial |
-| **Share button** — emoji result card + link (native share sheet / clipboard) | Free tier: 1 ad-revive per run, interstitial every 3rd death (never after a new best) |
-| Daily streak 🔥, PERFECT near-miss bonus, score milestones | PRO: no ads, 3 revives/run, Hardcore mode, 2 exclusive skins, 2× gems |
-| Gems → 6 unlockable skins (free path to progress) | Paywall shown at natural moments: Hardcore tap, 2nd revive, ad screen |
+## Hooks that keep people playing
+- **3 missions at a time**: finish 3 → level up, and the missions get harder.
+- **Daily gift**: a 7-day reward ladder that resets if you skip a day.
+- **Daily Run**: the same seeded level for everyone today, plus a streak.
+- **BEST flag** placed in the world at your record, and "ONLY 23M FROM YOUR BEST!" after a run.
+- **Stomp combos**: coins and pitch climb with the combo.
+- **4 biomes** that unlock as you run (Green Hills → Sunset Valley → Night Woods → Candy Land).
+- **8 heroes** to unlock with coins (2 are PRO-only).
+- Forgiving controls: 3 hearts, coyote time, jump buffering, double jump, and pits only cost a heart.
+
+## Ads (light by design)
+No forced ads. There are only two optional "watch ad" buttons after a run: **Revive** (once per run) and **2X coins**.
+
+## PRO — $7.99/mo or $49.99/yr
+No ads, a free revive every run, +1 heart, 2X coins, and 2 secret heroes.
 
 ## Going live (real money)
-The demo uses a mock `Billing` object in `index.html`. To charge real subscriptions:
-1. Wrap with **Capacitor** (`npx cap add ios / android`) → real App Store / Play builds.
-2. Create subscription products in App Store Connect + Google Play Console (`pro_monthly` $7.99, `pro_yearly` $49.99).
-3. Swap `Billing.purchase/restore` for **RevenueCat** (`Purchases.purchasePackage`, `restorePurchases`).
-4. Swap the fake ad screen for **AdMob** rewarded + interstitial.
-5. Apple dev account $99/yr, Google $25 one-time. Under 18 → a parent/guardian has to own the accounts.
+The demo uses a mock `Billing` object in `index.html`.
+1. Wrap the game with **Capacitor** for iOS and Android builds.
+2. Create the subscriptions `pro_monthly` and `pro_yearly` in App Store Connect and the Google Play Console.
+3. Swap `Billing.purchase` for **RevenueCat**, and swap the placeholder ad screen for **AdMob** rewarded ads.
+4. You'll need an Apple developer account ($99/yr) and a Google Play account ($25). If you're under 18, a parent has to own them.
