@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#07060f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<title>Orbit Flip</title>
+<style>
+  :root{--bg:#07060f;--fg:#f4f1ff;--mut:#9a93c2;--acc:#7c5cff;--hot:#ff3d8b;--ok:#2ef2c4;--gold:#ffd166;--card:#141127}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;touch-action:manipulation}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+  .hud{position:fixed;top:calc(env(safe-area-inset-top) + 14px);left:0;right:0;display:flex;justify-content:space-between;padding:0 18px;pointer-events:none;font-weight:800}
+  .hud .score{font-size:44px;letter-spacing:-1px;position:absolute;left:0;right:0;text-align:center;top:0}
+  .hud .gems{font-size:16px;color:var(--gold)}
+  .hud .best{font-size:14px;color:var(--mut)}
+  .screen{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px 16px calc(env(safe-area-inset-bottom) + 24px);text-align:center;background:rgba(7,6,15,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+  .screen.on{display:flex}
+  h1{font-size:54px;line-height:.9;margin:0 0 6px;letter-spacing:-2px;font-weight:900}
+  h1 span{background:linear-gradient(90deg,var(--acc),var(--hot));-webkit-background-clip:text;background-clip:text;color:transparent}
+  h2{font-size:30px;margin:0 0 4px;font-weight:900}
+  p{margin:4px 0;color:var(--mut)}
+  .btn{appearance:none;border:0;border-radius:16px;padding:16px 22px;font-size:18px;font-weight:800;color:#fff;background:var(--acc);width:100%;max-width:320px;margin:6px 0;cursor:pointer;box-shadow:0 6px 0 rgba(0,0,0,.35)}
+  .btn:active{transform:translateY(3px);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+  .btn.hot{background:linear-gradient(90deg,var(--hot),#ff7a3d)}
+  .btn.ghost{background:var(--card);color:var(--fg)}
+  .btn.gold{background:linear-gradient(90deg,#ffb703,var(--gold));color:#2a1a00}
+  .row{display:flex;gap:10px;width:100%;max-width:320px}
+  .row .btn{flex:1;font-size:15px;padding:14px 8px}
+  .tag{display:inline-block;background:var(--gold);color:#2a1a00;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900;margin-left:6px;vertical-align:middle}
+  .big{font-size:84px;font-weight:900;line-height:1;margin:6px 0}
+  .card{background:var(--card);border-radius:18px;padding:14px;width:100%;max-width:340px;margin:8px 0;text-align:left}
+  .perks{list-style:none;padding:0;margin:0}
+  .perks li{padding:7px 0;font-weight:600}
+  .plans{display:flex;gap:10px;width:100%;max-width:340px;margin:8px 0}
+  .plan{flex:1;border:2px solid #2b2650;border-radius:16px;padding:12px 8px;background:var(--card);cursor:pointer;position:relative}
+  .plan.sel{border-color:var(--gold)}
+  .plan b{display:block;font-size:22px}
+  .plan small{color:var(--mut)}
+  .plan .save{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:var(--ok);color:#002b22;font-size:11px;font-weight:900;padding:2px 8px;border-radius:999px;white-space:nowrap}
+  .fine{font-size:11px;color:#6f6a94;max-width:340px;margin-top:8px}
+  .link{background:none;border:0;color:var(--mut);text-decoration:underline;font-size:14px;margin-top:8px;cursor:pointer}
+  .skins{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;width:100%;max-width:340px;margin:10px 0}
+  .skin{aspect-ratio:1;border-radius:16px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:800;border:2px solid transparent;cursor:pointer;gap:4px}
+  .skin.sel{border-color:var(--ok)}
+  .skin i{width:26px;height:26px;border-radius:50%;display:block}
+  .skin.lock{opacity:.55}
+  .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 30px);transform:translateX(-50%);background:var(--card);padding:10px 16px;border-radius:12px;font-weight:700;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
+  .toast.on{opacity:1}
+  .tap{animation:pulse 1.2s infinite;color:var(--fg);font-weight:800;margin-top:18px}
+  @keyframes pulse{50%{opacity:.35}}
+  .ad{background:#000}
+  .adbox{width:100%;max-width:320px;aspect-ratio:9/12;border:2px dashed #333;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#888}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+
+<div class="hud" id="hud" style="display:none">
+  <div class="gems">◆ <span id="hGems">0</span></div>
+  <div class="score" id="hScore">0</div>
+  <div class="best">BEST <span id="hBest">0</span></div>
+</div>
+
+<!-- MENU -->
+<div class="screen on" id="sMenu">
+  <h1>ORBIT<br><span>FLIP</span></h1>
+  <p>Tap to flip sides. Dodge the spikes.</p>
+  <div style="height:22px"></div>
+  <button class="btn hot" id="bDaily">☀️ Daily Challenge #<span id="dayNum"></span></button>
+  <button class="btn" id="bEndless">∞ Endless</button>
+  <button class="btn ghost" id="bHard">💀 Hardcore <span class="tag">PRO</span></button>
+  <div class="row">
+    <button class="btn ghost" id="bSkins">🎨 Skins</button>
+    <button class="btn gold" id="bPro">⭐ <span id="proLbl">Go PRO</span></button>
+  </div>
+  <p style="margin-top:14px">Best <b id="mBest">0</b> · ◆ <b id="mGems">0</b> · 🔥 streak <b id="mStreak">0</b></p>
+</div>
+
+<!-- GAME OVER -->
+<div class="screen" id="sOver">
+  <p id="oMode">ENDLESS</p>
+  <div class="big" id="oScore">0</div>
+  <p id="oInfo"></p>
+  <div id="reviveBox" style="width:100%;display:flex;flex-direction:column;align-items:center;margin-top:12px">
+    <button class="btn gold" id="bRevive">❤️ Continue</button>
+  </div>
+  <button class="btn hot" id="bShare">📤 Share score</button>
+  <button class="btn" id="bAgain">↻ Play again</button>
+  <button class="link" id="bHome">Menu</button>
+</div>
+
+<!-- PAYWALL -->
+<div class="screen" id="sPro" style="background:rgba(7,6,15,.96)">
+  <h2>⭐ ORBIT FLIP <span style="color:var(--gold)">PRO</span></h2>
+  <p>Play like it's your world.</p>
+  <div class="card">
+    <ul class="perks">
+      <li>🚫 Zero ads, ever</li>
+      <li>❤️ 3 instant revives every run</li>
+      <li>💀 Hardcore mode (2× speed)</li>
+      <li>🎨 All exclusive neon skins & trails</li>
+      <li>◆ 2× gems on every run</li>
+    </ul>
+  </div>
+  <div class="plans">
+    <div class="plan sel" data-plan="monthly"><b>$7.99</b><small>per month</small></div>
+    <div class="plan" data-plan="yearly"><span class="save">SAVE 48%</span><b>$49.99</b><small>per year</small></div>
+  </div>
+  <button class="btn gold" id="bBuy">Start 3-day free trial</button>
+  <button class="link" id="bProClose">Not now</button>
+  <button class="link" id="bRestore" style="font-size:12px">Restore purchases</button>
+  <p class="fine">Then <span id="fineP">$7.99/month</span>. Cancel anytime. Auto-renews until cancelled.<br><b>Demo build:</b> no real charge — billing hooks into App Store / Google Play via RevenueCat (see README).</p>
+</div>
+
+<!-- SKINS -->
+<div class="screen" id="sSkins" style="background:rgba(7,6,15,.96)">
+  <h2>🎨 Skins</h2>
+  <p>◆ <b id="sGems">0</b> gems</p>
+  <div class="skins" id="skinGrid"></div>
+  <button class="btn ghost" id="bSkinsClose">Done</button>
+</div>
+
+<!-- FAKE AD -->
+<div class="screen ad" id="sAd">
+  <div class="adbox"><b style="font-size:20px;color:#ccc">AD</b><p>Your ad network goes here</p><p id="adT" style="font-size:40px;color:#fff">3</p></div>
+  <button class="btn gold" id="bAdPro" style="margin-top:14px">Remove ads — Go PRO</button>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+// ---------- storage ----------
+const S = (() => {
+  const K = 'orbitflip_v1';
+  let d = {};
+  try { d = JSON.parse(localStorage.getItem(K)) || {}; } catch (e) {}
+  const def = { best: 0, gems: 0, skin: 'violet', owned: ['violet','mint'], pro: false, plays: 0, deaths: 0, daily: {}, streak: 0, lastDaily: '' };
+  d = Object.assign(def, d);
+  return { d, save(){ try { localStorage.setItem(K, JSON.stringify(d)); } catch (e) {} } };
+})();
+
+// ---------- billing adapter (swap mock for RevenueCat / StoreKit / Play Billing) ----------
+const Billing = {
+  PRICES: { monthly: '$7.99/month', yearly: '$49.99/year' },
+  isPro: () => S.d.pro,
+  async purchase(plan) {            // TODO: Purchases.purchasePackage(pkg) in native build
+    await new Promise(r => setTimeout(r, 600));
+    S.d.pro = true; S.d.plan = plan; S.save(); return true;
+  },
+  async restore() { return S.d.pro; }
+};
+
+// ---------- utils ----------
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2;
+const rng = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+const today = () => { const n = new Date(); return n.getFullYear() * 10000 + (n.getMonth() + 1) * 100 + n.getDate(); };
+const dayNumber = () => Math.floor((Date.now() - Date.UTC(2026, 0, 1)) / 864e5) + 1;
+const toast = (t) => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 1800); };
+const buzz = ms => { try { navigator.vibrate && navigator.vibrate(ms); } catch (e) {} };
+const show = id => { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); };
+
+// ---------- audio ----------
+let AC = null;
+const beep = (f, dur = .08, type = 'sine', vol = .12, slide = 0) => {
+  try {
+    AC = AC || new (window.AudioContext || window.webkitAudioContext)();
+    const o = AC.createOscillator(), g = AC.createGain(), t = AC.currentTime;
+    o.type = type; o.frequency.setValueAtTime(f, t);
+    if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), t + dur);
+    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + dur);
+  } catch (e) {}
+};
+
+// ---------- skins ----------
+const SKINS = [
+  { id: 'violet', name: 'Violet', c: '#7c5cff', cost: 0 },
+  { id: 'mint',   name: 'Mint',   c: '#2ef2c4', cost: 0 },
+  { id: 'sun',    name: 'Sun',    c: '#ffd166', cost: 60 },
+  { id: 'rose',   name: 'Rose',   c: '#ff3d8b', cost: 120 },
+  { id: 'ice',    name: 'Ice',    c: '#7fd8ff', cost: 200 },
+  { id: 'lava',   name: 'Lava',   c: '#ff5a1f', cost: 350 },
+  { id: 'gold',   name: 'Gold',   c: 'gold',    cost: -1, grad: ['#fff1a8', '#ffb703'] },
+  { id: 'prism',  name: 'Prism',  c: 'prism',   cost: -1, grad: ['#ff3d8b', '#2ef2c4'] },
+];
+const skin = () => SKINS.find(s => s.id === S.d.skin) || SKINS[0];
+
+// ---------- canvas ----------
+const cv = $('c'), ctx = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1, CX = 0, CY = 0, R = 0, OFF = 0;
+const resize = () => {
+  DPR = Math.min(window.devicePixelRatio || 1, 2.5);
+  W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  CX = W / 2; CY = H * .52; R = Math.min(W, H) * .33; OFF = Math.max(14, R * .11);
+};
+addEventListener('resize', resize); resize();
+
+// ---------- game state ----------
+const G = { state: 'menu', mode: 'endless', t: 0 };
+let P, obs, gems, parts, rand, nextA, shake, flash, score, perfects, runGems, revivesUsed, adReviveUsed, lastFlip, hue, floaters;
+
+function newRun(mode) {
+  G.mode = mode;
+  const seed = mode === 'daily' ? today() : (Math.random() * 1e9) | 0;
+  rand = rng(seed);
+  P = { a: -Math.PI / 2, side: 1, r: R + OFF, w: mode === 'hard' ? 2.6 : 1.75, trail: [] };
+  obs = []; gems = []; parts = []; floaters = [];
+  nextA = P.a + 1.6; shake = 0; flash = 0; score = 0; perfects = 0; runGems = 0;
+  revivesUsed = 0; adReviveUsed = false; lastFlip = -9; hue = 0;
+  while (nextA < P.a + TAU) spawn();
+  G.state = 'play'; G.t = 0;
+  $('hud').style.display = 'flex'; show(null); updHud();
+  S.d.plays++; S.save();
+}
+
+function spawn() {
+  const diff = Math.min(1, score / 120);
+  const w = P.w;
+  // minimum angular gap so a human can react (~0.28s at current speed, tighter as diff grows)
+  const minGap = w * (0.42 - diff * 0.14);
+  const r = rand();
+  const side = rand() < .5 ? 1 : -1;
+  if (r < .18 + diff * .15) {           // double spike, same side
+    obs.push({ a: nextA, side, done: false });
+    obs.push({ a: nextA + .16, side, done: false });
+    nextA += .16;
+  } else if (r < .3 + diff * .1 && score > 15) { // zig-zag
+    obs.push({ a: nextA, side, done: false });
+    obs.push({ a: nextA + minGap * 1.05, side: -side, done: false });
+    nextA += minGap * 1.05;
+  } else {
+    obs.push({ a: nextA, side, done: false });
+  }
+  if (rand() < .35) gems.push({ a: nextA + minGap * .55, side: rand() < .5 ? 1 : -1, got: false });
+  nextA += minGap + rand() * (0.9 - diff * 0.45);
+}
+
+function flip() {
+  if (G.state !== 'play') return;
+  P.side *= -1; lastFlip = G.t;
+  beep(P.side > 0 ? 520 : 390, .06, 'triangle', .08);
+  buzz(8);
+  burst(pos(P.a, P.r), 6, skinColor(), 120);
+}
+
+const pos = (a, r) => ({ x: CX + Math.cos(a) * r, y: CY + Math.sin(a) * r });
+function skinColor() { const s = skin(); if (s.grad) return s.id === 'prism' ? `hsl(${(G.t * 120) % 360},100%,65%)` : s.grad[1]; return s.c; }
+function burst(p, n, col, sp) { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = sp * (.3 + Math.random()); parts.push({ x: p.x, y: p.y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: .5 + Math.random() * .4, col }); } }
+function floater(text, col) { const p = pos(P.a, P.r); floaters.push({ x: p.x, y: p.y - 20, text, col, l: .9 }); }
+
+function die() {
+  G.state = 'dead';
+  shake = 18; flash = 1; buzz([30, 40, 60]);
+  beep(180, .35, 'sawtooth', .15, -140);
+  burst(pos(P.a, P.r), 40, skinColor(), 320);
+  setTimeout(gameOver, 650);
+}
+
+function gameOver() {
+  G.state = 'over';
+  const isNew = score > S.d.best;
+  if (isNew) S.d.best = score;
+  const mult = Billing.isPro() ? 2 : 1;
+  S.d.gems += runGems * mult;
+  S.d.deaths++;
+  if (G.mode === 'daily') {
+    const k = today();
+    S.d.daily[k] = Math.max(S.d.daily[k] || 0, score);
+    if (S.d.lastDaily !== String(k)) {
+      const y = new Date(); y.setDate(y.getDate() - 1);
+      const yk = String(y.getFullYear() * 10000 + (y.getMonth() + 1) * 100 + y.getDate());
+      S.d.streak = S.d.lastDaily === yk ? S.d.streak + 1 : 1;
+      S.d.lastDaily = String(k);
+    }
+  }
+  S.save();
+  $('oMode').textContent = { daily: `DAILY #${dayNumber()}`, endless: 'ENDLESS', hard: 'HARDCORE' }[G.mode] + (isNew ? ' · NEW BEST! 🏆' : '');
+  $('oScore').textContent = score;
+  $('oInfo').innerHTML = `⚡ ${perfects} perfect · ◆ +${runGems * mult}${mult > 1 ? ' (PRO 2×)' : ''}${G.mode === 'daily' ? ` · 🔥 ${S.d.streak} day streak` : ''}`;
+  // revive offer
+  const rb = $('bRevive');
+  if (Billing.isPro() && revivesUsed < 3) { rb.style.display = ''; rb.textContent = `❤️ Revive (${3 - revivesUsed} left) — PRO`; }
+  else if (!Billing.isPro() && !adReviveUsed) { rb.style.display = ''; rb.textContent = '❤️ Continue — watch ad'; }
+  else if (!Billing.isPro()) { rb.style.display = ''; rb.textContent = '❤️ Unlimited revives with PRO'; }
+  else rb.style.display = 'none';
+  $('hud').style.display = 'none';
+  show('sOver');
+  // interstitial for free users every 3rd death (skipped if they just set a record — don't punish joy)
+  if (!Billing.isPro() && S.d.deaths % 3 === 0 && !isNew) setTimeout(() => showAd(() => show('sOver')), 900);
+}
+
+function revive() {
+  // clear spikes right ahead and resume
+  obs = obs.filter(o => o.a < P.a - .2 || o.a > P.a + 1.4);
+  G.state = 'play'; $('hud').style.display = 'flex'; show(null);
+  floater('REVIVED!', '#2ef2c4');
+}
+
+function showAd(done) {
+  show('sAd'); let t = 3; $('adT').textContent = t;
+  const iv = setInterval(() => { t--; $('adT').textContent = t; if (t <= 0) { clearInterval(iv); done(); } }, 1000);
+  $('bAdPro').onclick = () => { clearInterval(iv); openPro(); };
+}
+
+// ---------- update ----------
+function update(dt) {
+  G.t += dt;
+  hue += dt * 8;
+  parts = parts.filter(p => (p.l -= dt) > 0); parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .96; p.vy *= .96; });
+  floaters = floaters.filter(f => (f.l -= dt) > 0); floaters.forEach(f => f.y -= 40 * dt);
+  shake *= .88; flash *= .9;
+  if (G.state !== 'play') return;
+
+  P.w += dt * (G.mode === 'hard' ? .025 : .018);           // speed creep
+  P.a += P.w * dt;
+  const target = R + P.side * OFF;
+  P.r += (target - P.r) * Math.min(1, dt * 22);
+  P.trail.push(pos(P.a, P.r)); if (P.trail.length > 18) P.trail.shift();
+
+  while (nextA < P.a + TAU * .9) spawn();
+
+  const pr = Math.max(7, R * .045);
+  const hitA = (pr * .9 + OFF * .55) / R;
+  const curSide = P.r > R ? 1 : -1;
+  const committed = Math.abs(P.r - R) > OFF * .35;
+  for (const o of obs) {
+    if (o.done) continue;
+    const d = o.a - P.a;
+    if (Math.abs(d) < hitA && committed && curSide === o.side) { die(); return; }
+    if (d < -hitA) {
+      o.done = true; score++;
+      if (G.t - lastFlip < .22) { perfects++; score++; floater('PERFECT +2', '#ffd166'); beep(880, .09, 'square', .05); buzz(12); }
+      else beep(660 + Math.min(score, 60) * 6, .04, 'sine', .04);
+      if (score % 25 === 0) { floater(`${score}! 🔥`, '#ff3d8b'); flash = .4; }
+      updHud();
+    }
+  }
+  for (const g of gems) {
+    if (g.got) continue;
+    if (Math.abs(g.a - P.a) < hitA && curSide === g.side) {
+      g.got = true; runGems++; burst(pos(g.a, R + g.side * OFF), 10, '#ffd166', 160);
+      beep(1200, .06, 'triangle', .06); updHud();
+    }
+  }
+  obs = obs.filter(o => o.a > P.a - 1); gems = gems.filter(g => g.a > P.a - 1 && !g.got);
+}
+
+function updHud() { $('hScore').textContent = score; $('hBest').textContent = Math.max(S.d.best, score); $('hGems').textContent = S.d.gems + runGems; }
+
+// ---------- render ----------
+function render() {
+  const bgH = (250 + hue + (score / 25 | 0) * 40) % 360;
+  ctx.fillStyle = '#07060f'; ctx.fillRect(0, 0, W, H);
+  const gr = ctx.createRadialGradient(CX, CY, R * .2, CX, CY, Math.max(W, H) * .8);
+  gr.addColorStop(0, `hsla(${bgH},80%,22%,.55)`); gr.addColorStop(1, 'rgba(7,6,15,0)');
+  ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  if (shake > .5) ctx.translate((Math.random() - .5) * shake, (Math.random() - .5) * shake);
+
+  // ring
+  ctx.lineWidth = Math.max(3, R * .02);
+  ctx.strokeStyle = `hsla(${bgH},90%,70%,.9)`;
+  ctx.shadowColor = `hsl(${bgH},90%,60%)`; ctx.shadowBlur = 18;
+  ctx.beginPath(); ctx.arc(CX, CY, R, 0, TAU); ctx.stroke();
+  ctx.shadowBlur = 0;
+
+  // spikes
+  const sz = OFF * 1.05;
+  for (const o of obs) {
+    if (o.done && G.state === 'play') continue;
+    const a = o.a, s = o.side;
+    const base1 = pos(a - sz / R * .55, R), base2 = pos(a + sz / R * .55, R), tip = pos(a, R + s * sz * 1.25);
+    const near = Math.max(0, 1 - Math.abs(a - P.a) / 1.2);
+    ctx.fillStyle = `rgb(255,${61 + (1 - near) * 60},${139 - near * 60})`;
+    ctx.shadowColor = '#ff3d8b'; ctx.shadowBlur = 10 + near * 14;
+    ctx.beginPath(); ctx.moveTo(base1.x, base1.y); ctx.lineTo(tip.x, tip.y); ctx.lineTo(base2.x, base2.y); ctx.closePath(); ctx.fill();
+  }
+  ctx.shadowBlur = 0;
+
+  // gems
+  for (const g of gems) {
+    const p = pos(g.a, R + g.side * OFF), s = Math.max(5, R * .03) * (1 + Math.sin(G.t * 6 + g.a) * .12);
+    ctx.fillStyle = '#ffd166'; ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.moveTo(p.x, p.y - s); ctx.lineTo(p.x + s, p.y); ctx.lineTo(p.x, p.y + s); ctx.lineTo(p.x - s, p.y); ctx.closePath(); ctx.fill();
+  }
+  ctx.shadowBlur = 0;
+
+  // player
+  if (G.state === 'play' || G.state === 'menu') {
+    const col = skinColor(), pr = Math.max(7, R * .045);
+    P.trail.forEach((t, i) => { ctx.globalAlpha = i / P.trail.length * .5; ctx.fillStyle = col; ctx.beginPath(); ctx.arc(t.x, t.y, pr * (i / P.trail.length), 0, TAU); ctx.fill(); });
+    ctx.globalAlpha = 1;
+    const p = pos(P.a, P.r);
+    ctx.fillStyle = col; ctx.shadowColor = col; ctx.shadowBlur = 22;
+    ctx.beginPath(); ctx.arc(p.x, p.y, pr, 0, TAU); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.shadowBlur = 0; ctx.beginPath(); ctx.arc(p.x, p.y, pr * .38, 0, TAU); ctx.fill();
+  }
+
+  // particles
+  for (const p of parts) { ctx.globalAlpha = Math.min(1, p.l * 2); ctx.fillStyle = p.col; ctx.fillRect(p.x - 2, p.y - 2, 4, 4); }
+  ctx.globalAlpha = 1;
+  // floaters
+  ctx.textAlign = 'center'; ctx.font = '900 20px system-ui,sans-serif';
+  for (const f of floaters) { ctx.globalAlpha = Math.min(1, f.l * 2); ctx.fillStyle = f.col; ctx.fillText(f.text, f.x, f.y); }
+  ctx.globalAlpha = 1;
+
+  // center: tap hint at start
+  if (G.state === 'play' && G.t < 2.5) {
+    ctx.fillStyle = `rgba(244,241,255,${1 - G.t / 2.5})`; ctx.font = '800 18px system-ui,sans-serif';
+    ctx.fillText('TAP TO FLIP', CX, CY + 6);
+  }
+  ctx.restore();
+  if (flash > .02) { ctx.fillStyle = `rgba(255,255,255,${flash * .35})`; ctx.fillRect(0, 0, W, H); }
+}
+
+// menu idle animation
+function menuIdle(dt) {
+  if (!P) P = { a: 0, side: 1, r: R + OFF, w: 1.2, trail: [] };
+  P.a += dt * 1.2; if (Math.sin(G.t * 1.3) > .97 && G.t - (P._f || 0) > .5) { P.side *= -1; P._f = G.t; }
+  P.r += (R + P.side * OFF - P.r) * Math.min(1, dt * 20);
+  P.trail.push(pos(P.a, P.r)); if (P.trail.length > 18) P.trail.shift();
+}
+
+let last = performance.now();
+obs = []; gems = []; parts = []; floaters = []; shake = 0; flash = 0; hue = 0; score = 0;
+function loop(now) {
+  const dt = Math.min(.033, (now - last) / 1000); last = now;
+  if (G.state === 'menu' || G.state === 'over') { G.t += dt; hue += dt * 8; if (G.state === 'menu') menuIdle(dt); parts = parts.filter(p => (p.l -= dt) > 0); }
+  else update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+
+// ---------- input ----------
+const onTap = e => {
+  if (G.state !== 'play') return;
+  e.preventDefault(); flip();
+};
+cv.addEventListener('pointerdown', onTap, { passive: false });
+addEventListener('keydown', e => { if (e.code === 'Space' || e.code === 'ArrowUp') onTap(e); });
+
+// ---------- menus ----------
+function refreshMenu() {
+  $('dayNum').textContent = dayNumber();
+  $('mBest').textContent = S.d.best; $('mGems').textContent = S.d.gems; $('mStreak').textContent = S.d.streak;
+  $('proLbl').textContent = Billing.isPro() ? 'PRO ✓' : 'Go PRO';
+}
+function home() { G.state = 'menu'; obs = []; gems = []; $('hud').style.display = 'none'; P = null; refreshMenu(); show('sMenu'); }
+
+$('bDaily').onclick = () => newRun('daily');
+$('bEndless').onclick = () => newRun('endless');
+$('bHard').onclick = () => Billing.isPro() ? newRun('hard') : openPro('hard');
+$('bAgain').onclick = () => newRun(G.mode);
+$('bHome').onclick = home;
+$('bRevive').onclick = () => {
+  if (Billing.isPro() && revivesUsed < 3) { revivesUsed++; revive(); }
+  else if (!Billing.isPro() && !adReviveUsed) { adReviveUsed = true; showAd(revive); }
+  else openPro();
+};
+
+$('bShare').onclick = async () => {
+  const modeName = { daily: `Daily #${dayNumber()}`, endless: 'Endless', hard: 'Hardcore 💀' }[G.mode];
+  const bar = '🟣'.repeat(Math.min(10, Math.ceil(score / 10))) + '⚫'.repeat(Math.max(0, 10 - Math.ceil(score / 10)));
+  const text = `ORBIT FLIP 🌀 ${modeName}\n${bar}\nScore ${score} · ⚡${perfects} perfect\nCan you beat me?`;
+  const url = location.href.split('#')[0];
+  try {
+    if (navigator.share) await navigator.share({ text, url });
+    else { await navigator.clipboard.writeText(text + '\n' + url); toast('Copied! Paste it anywhere 📋'); }
+  } catch (e) {}
+};
+
+// paywall
+let plan = 'monthly', proReturn = null;
+function openPro(after) { proReturn = after || null; $('bBuy').textContent = 'Start 3-day free trial'; show('sPro'); }
+document.querySelectorAll('.plan').forEach(el => el.onclick = () => {
+  document.querySelectorAll('.plan').forEach(p => p.classList.remove('sel')); el.classList.add('sel');
+  plan = el.dataset.plan; $('fineP').textContent = Billing.PRICES[plan];
+});
+$('bPro').onclick = () => Billing.isPro() ? toast('You are PRO ⭐ thanks!') : openPro();
+$('bProClose').onclick = () => { G.state === 'over' ? show('sOver') : home(); };
+$('bBuy').onclick = async () => {
+  $('bBuy').textContent = 'Processing…';
+  await Billing.purchase(plan);
+  toast('Welcome to PRO ⭐'); beep(660, .1); setTimeout(() => beep(990, .15), 110);
+  if (proReturn === 'hard') return newRun('hard');
+  if (G.state === 'over') { gameOver(); return; }
+  home();
+};
+$('bRestore').onclick = async () => toast(await Billing.restore() ? 'Restored ⭐' : 'No purchases found');
+
+// skins
+function renderSkins() {
+  $('sGems').textContent = S.d.gems;
+  $('skinGrid').innerHTML = SKINS.map(s => {
+    const owned = S.d.owned.includes(s.id) || (s.cost === -1 && Billing.isPro());
+    const bg = s.grad ? `linear-gradient(135deg,${s.grad[0]},${s.grad[1]})` : s.c;
+    const lbl = owned ? s.name : s.cost === -1 ? '⭐ PRO' : `◆ ${s.cost}`;
+    return `<div class="skin ${S.d.skin === s.id ? 'sel' : ''} ${owned ? '' : 'lock'}" data-id="${s.id}"><i style="background:${bg}"></i>${lbl}</div>`;
+  }).join('');
+  document.querySelectorAll('.skin').forEach(el => el.onclick = () => {
+    const s = SKINS.find(x => x.id === el.dataset.id);
+    const owned = S.d.owned.includes(s.id) || (s.cost === -1 && Billing.isPro());
+    if (owned) { S.d.skin = s.id; }
+    else if (s.cost === -1) { openPro(); return; }
+    else if (S.d.gems >= s.cost) { S.d.gems -= s.cost; S.d.owned.push(s.id); S.d.skin = s.id; toast(`Unlocked ${s.name}!`); beep(990, .12); }
+    else { toast(`Need ${s.cost - S.d.gems} more ◆`); return; }
+    S.save(); renderSkins();
+  });
+}
+$('bSkins').onclick = () => { renderSkins(); show('sSkins'); };
+$('bSkinsClose').onclick = home;
+
+refreshMenu();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
+</script>
+</body>
+</html>
