@@ -1,17 +1,18 @@
-# Pixel Pip: Viral Tokyo 🏙️🥤
+# Pixel Pip: Vending Empire 🥤🏙️
 
-A cute isometric (45°) pixel-art town builder set in Tokyo at night, combined with a one-tap viral chain reaction.
+A cute pastel isometric (45°) pixel-art game set in a big Tokyo that already exists. You don't build the city: you build a **vending machine empire** inside it.
 
 ## How it plays
-1. **Build** vending machines, konbini stores and **ad billboards** on empty lots. Upgrade each one up to level 5.
-2. Shops earn coins every second, **even while the app is closed** (away earnings).
-3. Tap **LAUNCH TREND**, then tap **one person**. The trend spreads person to person in a chain reaction. Billboards make it spread farther near them.
-4. Everyone who caught it walks to your nearest shop and buys. Reach **80% = VIRAL** and every sale is doubled.
-5. Expand the city for more streets, more people and bigger trends.
+- **Tap a pink + on any sidewalk** to place a vending machine. It earns coins every second, even while the app is closed.
+- **Upgrade each spot**: Vending Machine → Double Machine → Vending Corner → Vending Kiosk → Vending Store.
+- **Trendy drinks**: unlock Ramune Soda, Matcha Latte, Bubble Tea, White Peach Tea, Melon Cream Soda, Sakura Milk, Yuzu Sparkling (plus Galaxy Energy for PRO), and choose what each machine stocks.
+- **Ads**: Street Posters, Billboards and Influencers make trends spread farther. Billboards show up on rooftops.
+- **LAUNCH TREND**: pick a drink and tap one person. Everyone passes it to their 2 nearest neighbours, and everyone who catches it walks to your machines that stock that drink and buys. **80% = VIRAL** = 2× sales.
+- **Unlock districts**: Shibuya → Harajuku → Akihabara → Shinjuku, each with more sidewalks and more people.
+- **Zoom**: pinch, mouse wheel, +/− buttons, or LB/RB on a controller. Drag to move around.
+- Real-life scale: a vending machine is just a bit taller than a person.
 
-You get one tap per launch, so it can't be spammed: where and when you tap is the skill, and how you lay out your billboards is the strategy.
-
-Also included: missions with levels, a 7-day daily gift, a Daily City challenge (same crowd for everyone), sharing, and keyboard, TV remote and controller support (arrows pan, Enter launches or picks).
+Also included: missions with levels, a 7-day daily gift, a daily challenge, away earnings, sharing, and keyboard, TV remote and controller support.
 
 ## Where it runs
 - iPhone, iPad, Mac: in the browser today (Add to Home Screen / Add to Dock).
@@ -22,10 +23,10 @@ Also included: missions with levels, a 7-day daily gift, a Daily City challenge 
 | | FREE | PRO |
 |---|---|---|
 | Trend launches | 5, +1 every 15 min (3 extra/day via ads) | Unlimited |
-| City income | 1× | 2× |
+| Machine income | 1× | 2× |
 | Away earnings | 50%, up to 4h | 100%, up to 12h |
 | Trend reach | normal | +25% |
-| Gold vending machines | — | ✓ |
+| Galaxy Energy drink + gold machines | — | ✓ |
 | Ads | optional | none |
 
 ## Going live (real money)
