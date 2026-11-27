@@ -483,25 +483,25 @@ let camX = 0, district = 0, shake = 0, flash = 0, banner = null, run = null, dyi
 const topY = h => GY - 16 - h * LV;
 const col = i => cols[i - base];
 const meters = () => Math.max(0, P.col * 4);
-const diff = () => Math.min(1, P.col / 420);
+const diff = () => Math.min(1, P.col / 300);
 const rint = n => (rand() * n) | 0;
-const baseSpd = d => 20 + 38 * d;
+const baseSpd = d => 32 + 46 * d;
 function isRed(i) {
   const c = col(i), l = col(i - 1);
   if (!c || !l) return false;
   return c.h < 0 || l.h < 0 || Math.abs(c.h - l.h) > 1;
 }
 function genCol(demo) {
-  const i = base + cols.length, d = demo ? .15 : Math.min(1, i / 420);
+  const i = base + cols.length, d = demo ? .15 : Math.min(1, i / 300);
   pathLv = clamp(pathLv + (rand() < .55 ? 0 : rand() < .5 ? -1 : 1), 0, MAXLV - 1);
   let h = pathLv;
   const safe = i < 8;
-  if (!safe && rand() < (demo ? .25 : .18 + .32 * d)) {
+  if (!safe && rand() < (demo ? .25 : .28 + .32 * d)) {
     if (rand() < .18) h = -1; // empty lot
     else { const up = rand() < .5 ? 1 : -1; h = clamp(pathLv + up * (2 + rint(3)), 0, MAXLV); if (Math.abs(h - pathLv) < 2) h = clamp(pathLv - up * (2 + rint(2)), 0, MAXLV); }
   }
-  const c = { h, shown: Math.max(h, 0), seed: (rand() * 1e9) | 0, col: rint(3), di: district, sign: rand() < .3, coin: !safe && rand() < .45, rising: 0, riseT: 0, img: null, flashT: 0 };
-  if (!demo && !safe && h >= 0 && d > .2 && rand() < .12) c.rising = 2 + rint(2);
+  const c = { h, shown: Math.max(h, 0), seed: (rand() * 1e9) | 0, col: rint(3), di: district, sign: rand() < .3, coin: !safe && rand() < .6, rising: 0, riseT: 0, img: null, flashT: 0 };
+  if (!demo && !safe && h >= 0 && d > .08 && rand() < .18) c.rising = 2 + rint(2);
   cols.push(c);
 }
 function newWorld(seed, demo) {
@@ -519,9 +519,9 @@ function newRun(m, boost = false) {
   newWorld(seed, false);
   const pk = PERKS();
   P.maxHearts = P.hearts = pk.hearts;
-  run = { coins: 0, fixes: 0, clutch: 0, maxCombo: 0, fevers: 0, meters: 0, revives: 0, doubled: false, banked: 0, nextEvent: 22, speedTier: 0 };
+  run = { coins: 0, fixes: 0, clutch: 0, maxCombo: 0, fevers: 0, meters: 0, revives: 0, doubled: false, banked: 0, nextEvent: 12, speedTier: 0 };
   state = 'play'; T = 0;
-  tut = D.runs < 2 ? { left: 3 } : null;
+  tut = D.runs < 1 ? { left: 2 } : null;
   ensureMissions();
   show(null); Music.start(); Music.setTempo(1);
   if (boost) { startFever(true); banner = { text: 'BOOST!', t: 1.5 }; }
@@ -703,7 +703,7 @@ function fireEvent() {
   if (e === 'COIN RAIN') for (let k = P.col + 2; k < P.col + 14; k++) if (col(k)) col(k).coin = true;
   if (e === 'EARTHQUAKE') { shake = 10; let n = 0; for (let k = P.col + 3; k < P.col + 12 && n < 3; k++) if (col(k) && col(k).h >= 0 && Math.random() < .45) { col(k).h = clamp(col(k).h + (Math.random() < .5 ? -3 : 3), 0, MAXLV); n++; } }
   if (e === 'DREAM RUSH') { P.fm = Math.min(FEVER_MAX - 1, P.fm + 18); pop(P.x + 8, P.y - 22, '+18 FEVER', '#3ef0ff'); }
-  run.nextEvent = T + 22 + Math.random() * 14;
+  run.nextEvent = T + 12 + Math.random() * 6;
 }
 
 // ================= FX =================
@@ -735,7 +735,7 @@ function update(dtRaw) {
   if (P.fever > 0 && (P.fever -= dt) <= 0) banner = { text: 'FEVER OVER', t: .8 };
   if (P.inv > 0) P.inv -= dt;
   const feverOn = P.fever > 0;
-  P.v = demo ? 26 : (tut && tut.left > 0 ? 16 : baseSpd(diff())) * (feverOn ? 1.25 : 1);
+  P.v = demo ? 26 : (tut && tut.left > 0 ? 24 : baseSpd(diff())) * (feverOn ? 1.25 : 1);
   if (!demo) Music.setTempo(1 + diff() * .25 + (feverOn ? .3 : 0));
 
   // buildings animate, some keep rising on their own
