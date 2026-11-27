@@ -1,16 +1,16 @@
-# Pixel Pip: Tokyo Drift 🏎️
+# Pixel Pip: Sleepwalk Tokyo 😴🏙️
 
-Top-down pixel-art drift racer through Tokyo at night. Your car drives on its own:
-**hold to drift around the corner, let go to straighten out.** Miss the timing and you wipe out.
+Pip is sleepwalking across the rooftops of Tokyo at night. **You don't control Pip. You control the city.**
+Pip can only step one floor up or down. When a building ahead is the wrong height (it glows **red**), **tap it** and it snaps level with the building before it.
+Empty lots (red dotted outline) get a new building when you tap them.
 
-What makes it addictive:
-- **Drift combos**: every corner adds to the combo. A **PERFECT** drift (staying near the center line) pays a bonus.
-- **Near misses**: shave past traffic for coins and FEVER.
-- **FEVER mode**: turbo speed, smash through traffic, 2× coins, rainbow trail.
-- **Random events**: Coin Rush, Traffic Wave, Turbo Zone, Neon Rush.
-- **Cones** on the outside of corners: hit one and your combo is gone.
-- **4 districts**: Shibuya, Shinjuku (rain), Asakusa (cherry blossoms), Akihabara. Speed keeps climbing.
-- **8 cars** to unlock (2 are PRO-only).
+- One rule to learn: tap the red buildings. The first run has a slow-motion tutorial with a pointing hand.
+- **CLUTCH**: fix a building right before Pip steps on it for bonus coins.
+- **Fix combos**, plus **rising buildings** that keep growing on their own.
+- **DREAM FEVER**: Pip floats on a cloud, every building auto-levels, and coins are doubled.
+- **Events**: Coin Rain, Earthquake (buildings shift), Dream Rush.
+- **Districts**: Shinjuku, Shibuya (Mt. Fuji), Akihabara (rain), Asakusa (cherry blossoms).
+- Keyboard, TV remote or controller: Space / Enter / A fixes the next red building.
 
 ## Play
 Open `index.html` in a phone browser, or host the folder (GitHub Pages / Netlify). It's a PWA, so "Add to Home Screen" makes it feel like an app.
@@ -48,8 +48,8 @@ No forced ads. There are only two optional "watch ad" buttons after a run: **Rev
 | Fever time | 6s | 10s |
 | Revives | 1 (watch ad) | 2 free |
 | ⚡ Boost | 150 coins | Free |
-| Cars | 6 | All 8 |
-| Gold underglow + ★PRO badge | — | ✓ |
+| Heroes | 6 | All 8 |
+| Gold trail + ★PRO badge | — | ✓ |
 | Ads | Optional | None |
 
 After every run, free players see exactly what PRO would have given them on that run.
