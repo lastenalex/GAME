@@ -1,6 +1,6 @@
 # Pixel Pip: Vending Empire 🥤🏙️
 
-A cute pastel isometric (45°) pixel-art game set in a big Tokyo that already exists. You don't build the city: you build a **vending machine empire** inside it.
+A cute isometric (45°), neon night-time pixel-art game set in a big Tokyo that already exists. You don't build the city: you build a **vending machine empire** inside it.
 
 ## How it plays
 - **Tap a pink + on any sidewalk** to place a vending machine. It earns coins every second, even while the app is closed.
@@ -12,6 +12,8 @@ A cute pastel isometric (45°) pixel-art game set in a big Tokyo that already ex
 - **Unlock districts**: Shibuya → Harajuku → Akihabara → Shinjuku, each with more sidewalks and more people.
 - **Zoom**: pinch, mouse wheel, +/− buttons, or LB/RB on a controller. Drag to move around.
 - Real-life scale: a vending machine is just a bit taller than a person.
+
+- **Next city**: own all 4 districts, 12 machine spots and 3 Vending Stores, then open Osaka → Seoul → Paris → New York → Dubai → London. Each new city restarts your empire with +75% income forever.
 
 Also included: missions with levels, a 7-day daily gift, a daily challenge, away earnings, sharing, and keyboard, TV remote and controller support.
 

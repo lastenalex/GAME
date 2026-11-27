@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#ffd1e8">
+<meta name="theme-color" content="#120d2a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
@@ -11,32 +11,32 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap">
 <title>Pixel Pip</title>
 <style>
-  :root{--ink:#3b2d5c;--paper:#fffaf2;--pink:#ff6fa8;--cyan:#5fd3ff;--gold:#ffc23d;--mint:#7fe0b0;--lav:#b9a6ff;--card:#fff0f6;--line:#ffc6de;color-scheme:light}
+  :root{--ink:#fbefff;--paper:#241a46;--pink:#ff4f9a;--cyan:#3fd8ff;--gold:#ffc23d;--mint:#5fe0a8;--lav:#b9a6ff;--card:#2e2258;--line:#5a3f8a;--shadow:#0b0820;--dark:#1b1336;color-scheme:dark}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-  html,body{margin:0;height:100%;background:#ffd1e8;color:var(--ink);font-family:"Press Start 2P",ui-monospace,monospace;overflow:hidden;touch-action:none}
+  html,body{margin:0;height:100%;background:#120d2a;color:var(--ink);font-family:"Press Start 2P",ui-monospace,monospace;overflow:hidden;touch-action:none}
   canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
   button{font:inherit}
   .hud-top{position:fixed;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top,0px) + 8px) max(10px,env(safe-area-inset-right,0px)) 8px max(10px,env(safe-area-inset-left,0px));display:flex;align-items:flex-start;justify-content:space-between;gap:8px;pointer-events:none}
   .hud-top>*{pointer-events:auto}
-  .money{background:var(--paper);border:3px solid var(--ink);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;box-shadow:0 3px 0 var(--ink)}
+  .money{background:var(--paper);border:3px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;box-shadow:0 3px 0 var(--shadow)}
   .money b{font-size:15px;color:#e8a100;font-weight:normal}
-  .money small{font-size:7px;color:#2fa8d8}
+  .money small{font-size:7px;color:var(--cyan)}
   .chips{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
-  .chip{font-size:8px;background:var(--paper);border:3px solid var(--ink);border-radius:10px;padding:6px 8px;color:var(--ink);cursor:pointer;white-space:nowrap;box-shadow:0 3px 0 var(--ink)}
-  .chip.gold{background:var(--gold)}
+  .chip{font-size:8px;background:var(--paper);border:3px solid var(--line);border-radius:10px;padding:6px 8px;color:var(--ink);cursor:pointer;white-space:nowrap;box-shadow:0 3px 0 var(--shadow)}
+  .chip.gold{background:var(--gold);color:var(--dark)}
   .zoom{position:fixed;right:max(10px,env(safe-area-inset-right,0px));top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:8px}
-  .zoom button{width:40px;height:40px;border-radius:12px;border:3px solid var(--ink);background:var(--paper);font-size:16px;color:var(--ink);box-shadow:0 3px 0 var(--ink);cursor:pointer}
+  .zoom button{width:40px;height:40px;border-radius:12px;border:3px solid var(--line);background:var(--paper);font-size:16px;color:var(--ink);box-shadow:0 3px 0 var(--shadow);cursor:pointer}
   .hud-bot{position:fixed;left:0;right:0;bottom:0;padding:8px max(10px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(10px,env(safe-area-inset-left,0px));display:flex;gap:8px;justify-content:center;align-items:stretch}
-  .btn{font-size:10px;color:var(--ink);background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:11px 8px;cursor:pointer;box-shadow:0 4px 0 var(--ink);line-height:1.4}
-  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+  .btn{font-size:10px;color:var(--ink);background:var(--paper);border:3px solid var(--line);border-radius:12px;padding:11px 8px;cursor:pointer;box-shadow:0 4px 0 var(--shadow);line-height:1.4}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--shadow)}
   .btn:focus-visible,.card:focus-visible{outline:3px dashed var(--pink);outline-offset:3px}
   .btn small{display:block;font-size:7px;margin-top:5px;opacity:.8}
   .hud-bot .btn.go{flex:1.6;max-width:210px}
   .btn.go{background:var(--pink);color:#fff;font-size:12px}
   .btn.side{flex:1;max-width:100px}
-  .btn.gold{background:var(--gold)}
-  .btn.cyan{background:var(--cyan)}
-  .btn.mint{background:var(--mint)}
+  .btn.gold{background:var(--gold);color:var(--dark)}
+  .btn.cyan{background:var(--cyan);color:var(--dark)}
+  .btn.mint{background:var(--mint);color:var(--dark)}
   .btn.wide{width:100%;max-width:300px}
   .btn[disabled]{opacity:.45}
   .sheet{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:4px solid var(--ink);border-radius:18px 18px 0 0;padding:14px max(14px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 14px) max(14px,env(safe-area-inset-left,0px));display:none;flex-direction:column;align-items:center;gap:10px;z-index:5;max-height:72%;overflow-y:auto}
@@ -48,44 +48,44 @@
   .item .grow{flex:1;min-width:0}
   .item b{font-weight:normal;font-size:9px}
   .item .cost{color:#e8a100;white-space:nowrap}
-  .item.sel{border-color:var(--pink);background:#ffe0ee}
+  .item.sel{border-color:var(--pink);background:#4a2560}
   .item.locked{opacity:.55}
   .info{font-size:9px;line-height:1.9;text-align:center}
   .tag{color:#e8a100}
   .ui{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:calc(env(safe-area-inset-top,0px) + 18px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 18px) max(16px,env(safe-area-inset-left,0px));text-align:center;line-height:1.5;overflow-y:auto;z-index:8}
   .ui.on{display:flex}
-  .dim{background:rgba(255,236,246,.93)}
-  .solid{background:#fff3f9}
-  .title{font-size:22px;line-height:1.3;color:var(--pink);text-shadow:3px 3px 0 var(--ink);margin:0}
+  .dim{background:rgba(14,9,34,.92)}
+  .solid{background:#140e2c}
+  .title{font-size:22px;line-height:1.3;color:var(--pink);text-shadow:3px 3px 0 var(--shadow);margin:0}
   .title small{display:block;font-size:10px;color:var(--ink);text-shadow:none;margin-top:8px;letter-spacing:2px}
-  .big{font-size:34px;color:var(--pink);text-shadow:3px 3px 0 var(--ink);margin:4px 0}
+  .big{font-size:34px;color:var(--pink);text-shadow:3px 3px 0 var(--shadow);margin:4px 0}
   .stats{font-size:9px;line-height:1.9}
-  .panel{background:var(--paper);border:3px solid var(--ink);border-radius:14px;box-shadow:0 4px 0 var(--ink);padding:10px 12px;width:100%;max-width:330px;text-align:left;font-size:8px;line-height:2}
+  .panel{background:var(--paper);border:3px solid var(--line);border-radius:14px;box-shadow:0 4px 0 var(--shadow);padding:10px 12px;width:100%;max-width:330px;text-align:left;font-size:8px;line-height:2}
   .mis{display:flex;align-items:center;gap:8px;margin:6px 0;line-height:1.4}
-  .box{flex:0 0 14px;height:14px;border:3px solid var(--ink);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:8px}
+  .box{flex:0 0 14px;height:14px;border:3px solid var(--line);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:8px}
   .mis.done .box{background:var(--mint)}
-  .mis.done span{color:#2a9d6a}
+  .mis.done span{color:var(--mint)}
   .mis small{margin-left:auto;opacity:.6;font-size:7px;white-space:nowrap}
-  table.cmp{border-collapse:separate;border-spacing:0;width:100%;max-width:330px;font-size:7px;line-height:1.5;background:var(--paper);border:3px solid var(--ink);border-radius:12px;overflow:hidden}
+  table.cmp{border-collapse:separate;border-spacing:0;width:100%;max-width:330px;font-size:7px;line-height:1.5;background:var(--paper);border:3px solid var(--line);border-radius:12px;overflow:hidden}
   table.cmp th,table.cmp td{border-bottom:2px solid var(--line);padding:7px 5px;text-align:center}
   table.cmp td:first-child{text-align:left}
   table.cmp td:nth-child(2){opacity:.6}
-  table.cmp td:nth-child(3),table.cmp th:nth-child(3){color:#c98500;background:#fff6d8}
+  table.cmp td:nth-child(3),table.cmp th:nth-child(3){color:var(--gold);background:rgba(255,194,61,.1)}
   .plans{display:flex;gap:10px;width:100%;max-width:300px}
   .plan{flex:1;border:3px solid var(--line);border-radius:12px;background:var(--paper);padding:12px 4px;cursor:pointer;position:relative;font-size:8px}
   .plan b{display:block;font-size:13px;font-weight:normal;margin-bottom:6px}
-  .plan.sel{border-color:var(--pink);background:#ffe0ee}
+  .plan.sel{border-color:var(--pink);background:#4a2560}
   .plan .save{position:absolute;top:-12px;left:50%;transform:translateX(-50%);background:var(--mint);border:2px solid var(--ink);border-radius:6px;padding:2px 5px;white-space:nowrap}
   .fine{font-size:7px;opacity:.6;max-width:300px;line-height:1.8;margin:0}
   .link{font-size:9px;background:none;border:0;color:var(--ink);opacity:.7;text-decoration:underline;cursor:pointer;padding:6px}
   .days{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;width:100%;max-width:320px}
   .day{border:3px solid var(--line);border-radius:8px;background:var(--paper);padding:6px 0;font-size:7px;display:flex;flex-direction:column;gap:4px;align-items:center}
   .day.got{opacity:.45}
-  .day.now{border-color:var(--pink);background:#ffe0ee}
+  .day.now{border-color:var(--pink);background:#4a2560}
   .adbox{width:100%;max-width:300px;aspect-ratio:3/4;border:4px dashed #bbb;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#999;font-size:10px}
-  #aimHint{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 84px);transform:translateX(-50%);background:var(--pink);color:#fff;border:3px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:8px;display:none;z-index:4;white-space:nowrap;box-shadow:0 4px 0 var(--ink)}
+  #aimHint{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 84px);transform:translateX(-50%);background:var(--pink);color:#fff;border:3px solid var(--line);border-radius:12px;padding:10px 12px;font-size:8px;display:none;z-index:4;white-space:nowrap;box-shadow:0 4px 0 var(--shadow)}
   #aimHint.on{display:block}
-  #toast{position:fixed;left:50%;top:40%;transform:translateX(-50%) translateY(-20px);background:var(--gold);color:var(--ink);border:3px solid var(--ink);border-radius:12px;padding:10px 12px;font-size:9px;opacity:0;transition:.2s;pointer-events:none;z-index:9;white-space:nowrap;box-shadow:0 4px 0 var(--ink)}
+  #toast{position:fixed;left:50%;top:40%;transform:translateX(-50%) translateY(-20px);background:var(--gold);color:var(--dark);border:3px solid var(--line);border-radius:12px;padding:10px 12px;font-size:9px;opacity:0;transition:.2s;pointer-events:none;z-index:9;white-space:nowrap;box-shadow:0 4px 0 var(--shadow)}
   #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
   @media (prefers-reduced-motion:reduce){#toast{transition:none}}
   @media (min-width:1100px) and (min-height:680px){html{zoom:1.25}}
@@ -96,7 +96,7 @@
 <canvas id="c"></canvas>
 
 <div class="hud-top">
-  <div class="money"><b>● <span id="hCoins">0</span></b><small>+<span id="hIncome">0</span> /SEC</small></div>
+  <div class="money"><b>● <span id="hCoins">0</span></b><small>+<span id="hIncome">0</span> /SEC</small><small id="hCity" style="color:var(--ink)">TOKYO</small></div>
   <div class="chips">
     <button class="chip" id="bLaunches">🥤 <span id="hLaunch">5/5</span></button>
     <button class="chip gold" id="bPro">★ <span id="proLbl">PRO</span></button>
@@ -116,7 +116,7 @@
 
 <div class="sheet" id="sList"><h3 id="listTitle">DRINKS</h3><div class="info" id="listSub"></div><div class="list" id="listBody"></div><button class="link" id="bListClose">CLOSE</button></div>
 <div class="sheet" id="sInfo"><h3 id="infoTitle">MACHINE</h3><div class="info" id="infoBody"></div><div class="list" id="infoList"></div><button class="btn gold wide" id="bInfoAct">UPGRADE</button><button class="link" id="bInfoClose">CLOSE</button></div>
-<div class="sheet" id="sMis"><h3>MISSIONS · LV <span id="misLv">1</span></h3><div class="panel"><div id="misList"></div></div><div class="info" id="misDaily"></div><button class="btn wide" id="bDaily">★ DAILY CHALLENGE</button><button class="link" id="bMisClose">CLOSE</button></div>
+<div class="sheet" id="sMis"><h3>MISSIONS · LV <span id="misLv">1</span></h3><div class="panel"><div id="misList"></div></div><div class="info" id="misDaily"></div><button class="btn gold wide" id="bCity" hidden>✈ OPEN YOUR NEXT CITY</button><button class="btn wide" id="bDaily">★ DAILY CHALLENGE</button><button class="link" id="bMisClose">CLOSE</button></div>
 
 <div class="ui dim" id="sResult">
   <div class="stats" id="rTitle">TREND RESULT</div>
@@ -194,11 +194,11 @@ const $ = id => document.getElementById(id);
 const OUT = '#3b2d5c';
 
 // ================= SAVE =================
-const KEY = 'pipvend_v1';
+const KEY = 'pipvend_v2';
 let D = {};
 try { D = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
-D = Object.assign({ coins: 150, level: 1, xp: 0, pro: false, mute: false, hello: false, machines: null, districts: [0], drinks: ['ramune'], ads: { posters: 0, billboards: 0, influencers: 0 }, missions: [],
-  energy: 5, energyTs: Date.now(), adRuns: {}, lastSeen: Date.now(), giftDay: '', giftStreak: 0, bestPct: 0, daily: {}, dailyTries: {}, zoom: 0 }, D);
+D = Object.assign({ coins: 120, level: 1, xp: 0, pro: false, mute: false, hello: false, machines: null, districts: [0], drinks: ['ramune'], ads: { posters: 0, billboards: 0, influencers: 0 }, missions: [],
+  energy: 5, energyTs: Date.now(), adRuns: {}, lastSeen: Date.now(), giftDay: '', giftStreak: 0, bestPct: 0, daily: {}, dailyTries: {}, zoom: 0, city: 0, earnedTotal: 0 }, D);
 const save = () => { D.lastSeen = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} };
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 const yesterdayKey = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dayKey(d); };
@@ -268,12 +268,12 @@ const iso = (i, j) => ({ x: (i - j) * TW, y: (i + j) * TW / 2 });
 // ================= DRINKS + MACHINES =================
 const DRINKS = [
   { id: 'ramune', name: 'RAMUNE SODA', price: 3, hype: 1, col: '#7fd8ff', cost: 0 },
-  { id: 'matcha', name: 'MATCHA LATTE', price: 5, hype: 1.05, col: '#8fd47a', cost: 400 },
-  { id: 'boba', name: 'BUBBLE TEA', price: 9, hype: 1.12, col: '#d9b48f', cost: 1500 },
-  { id: 'peach', name: 'WHITE PEACH TEA', price: 14, hype: 1.15, col: '#ffb3c7', cost: 5000 },
-  { id: 'melon', name: 'MELON CREAM SODA', price: 22, hype: 1.22, col: '#9dff8c', cost: 15000 },
-  { id: 'sakura', name: 'SAKURA MILK', price: 34, hype: 1.3, col: '#ff9ad5', cost: 45000 },
-  { id: 'yuzu', name: 'YUZU SPARKLING', price: 50, hype: 1.36, col: '#ffe066', cost: 120000 },
+  { id: 'matcha', name: 'MATCHA LATTE', price: 5, hype: 1.05, col: '#8fd47a', cost: 1200 },
+  { id: 'boba', name: 'BUBBLE TEA', price: 9, hype: 1.12, col: '#d9b48f', cost: 6000 },
+  { id: 'peach', name: 'WHITE PEACH TEA', price: 14, hype: 1.15, col: '#ffb3c7', cost: 25000 },
+  { id: 'melon', name: 'MELON CREAM SODA', price: 22, hype: 1.22, col: '#9dff8c', cost: 90000 },
+  { id: 'sakura', name: 'SAKURA MILK', price: 34, hype: 1.3, col: '#ff9ad5', cost: 300000 },
+  { id: 'yuzu', name: 'YUZU SPARKLING', price: 50, hype: 1.36, col: '#ffe066', cost: 1000000 },
   { id: 'galaxy', name: 'GALAXY ENERGY', price: 80, hype: 1.5, col: '#c7a2ff', pro: true },
 ];
 const drink = id => DRINKS.find(d => d.id === id) || DRINKS[0];
@@ -281,16 +281,18 @@ const hasDrink = id => D.drinks.includes(id) || (drink(id).pro && Billing.isPro(
 const LV_NAMES = ['VENDING MACHINE', 'DOUBLE MACHINE', 'VENDING CORNER', 'VENDING KIOSK', 'VENDING STORE'];
 const LV_MULT = [1, 2.2, 3.8, 6.5, 11];
 const ADS = [
-  { id: 'posters', name: 'STREET POSTERS', per: .08, base: 250, txt: 'EVERY TREND SPREADS +8% FARTHER' },
-  { id: 'influencers', name: 'INFLUENCERS', per: .15, base: 6000, txt: 'EVERY TREND SPREADS +15% FARTHER' },
+  { id: 'posters', name: 'STREET POSTERS', per: .08, base: 900, txt: 'EVERY TREND SPREADS +8% FARTHER' },
+  { id: 'influencers', name: 'INFLUENCERS', per: .15, base: 25000, txt: 'EVERY TREND SPREADS +15% FARTHER' },
 ];
 const adMult = () => 1 + ADS.reduce((s, a) => s + a.per * D.ads[a.id], 0);
-const adCost = a => Math.round(a.base * Math.pow(2.3, D.ads[a.id]));
-const machineCost = () => Math.round(80 * Math.pow(1.22, D.machines.length - 1));
-const upCost = m => Math.round(150 * Math.pow(2.7, m.l - 1) * (1 + D.machines.length * .04));
-const incomeOf = m => drink(m.d).price * .12 * LV_MULT[m.l - 1] * boardBoost(m);
-const saleOf = m => Math.round(drink(m.d).price * (1 + (m.l - 1) * .35));
-const totalIncome = () => D.machines.reduce((s, m) => s + incomeOf(m), 0) * PERKS().income;
+const adCost = a => Math.round(a.base * Math.pow(3, D.ads[a.id]));
+const machineCost = () => Math.round(120 * Math.pow(1.42, D.machines.length - 1));
+const upCost = m => Math.round(260 * Math.pow(3.4, m.l - 1) * (1 + D.machines.length * .08));
+const incomeOf = m => drink(m.d).price * .06 * LV_MULT[m.l - 1] * boardBoost(m);
+const saleOf = m => Math.max(1, Math.round(drink(m.d).price * .6 * (1 + (m.l - 1) * .25)));
+const CITIES = ['TOKYO', 'OSAKA', 'SEOUL', 'PARIS', 'NEW YORK', 'DUBAI', 'LONDON'];
+const cityMult = () => 1 + D.city * .75;
+const totalIncome = () => D.machines.reduce((s, m) => s + incomeOf(m), 0) * PERKS().income * cityMult();
 const mImgCache = {};
 function machineSprite(col, gold, smile) {
   const body = gold ? '#ffd45a' : col;
@@ -328,10 +330,10 @@ function mImg(m) {
 // ================= THE CITY: TOKYO =================
 const N = 36, BS = 6;
 const DISTRICTS = [
-  { name: 'SHIBUYA', cost: 0, mult: 1, walls: ['#ffd6e0', '#d6efff', '#fff1c9', '#e4dcff'], mix: [['glass', .3], ['mid', .75], ['shop', 1]] },
-  { name: 'HARAJUKU', cost: 2500, mult: 1.6, walls: ['#ffc9e5', '#c9f2e2', '#fff0b8', '#e8d4ff'], mix: [['shop', .55], ['mid', .85], ['park', 1]] },
-  { name: 'AKIHABARA', cost: 15000, mult: 3, walls: ['#d8d4ff', '#c4e4ff', '#ffd8f0', '#d0fff0'], mix: [['akiba', .7], ['glass', .9], ['mid', 1]] },
-  { name: 'SHINJUKU', cost: 60000, mult: 6, walls: ['#dfe6f5', '#d0dcef', '#e9e4f7', '#d8ecf2'], mix: [['sky', .55], ['glass', 1]] },
+  { name: 'SHIBUYA', cost: 0, mult: 1, walls: ['#3d3560', '#2f3a5e', '#4a3458', '#35304f'], mix: [['glass', .3], ['mid', .75], ['shop', 1]] },
+  { name: 'HARAJUKU', cost: 12000, mult: 1.6, walls: ['#4a3054', '#2f4552', '#4d3a4a', '#3e3360'], mix: [['shop', .55], ['mid', .85], ['park', 1]] },
+  { name: 'AKIHABARA', cost: 90000, mult: 3, walls: ['#2f2a55', '#283c5c', '#46285a', '#244a4a'], mix: [['akiba', .7], ['glass', .9], ['mid', 1]] },
+  { name: 'SHINJUKU', cost: 450000, mult: 6, walls: ['#28304a', '#232b42', '#2e2c48', '#263a48'], mix: [['sky', .55], ['glass', 1]] },
 ];
 const H_RANGE = { shop: [12, 20], mid: [26, 44], akiba: [36, 58], glass: [64, 112], sky: [96, 160] };
 const distOf = (i, j) => (i >= N / 2 ? 1 : 0) + (j >= N / 2 ? 2 : 0);
@@ -359,18 +361,21 @@ if (!D.rent) D.rent = {};
 const machineAt = sid => D.machines.find(m => m.s === sid);
 
 // building sprites (composite: base + optional setback tower + crown)
+const LIT = ['#ffd77a', '#fff3b8', '#ffd77a', '#7fe8ff', '#ff9ad5'];
+const hash = (a, b, c) => (((a * 73856093) ^ (b * 19349663) ^ (c * 83492791)) >>> 0) % 1000 / 1000;
 function windowPaint(b, glass, lit) {
-  const r = rng(b.seed + 7), awn = ['#ff6fa8', '#5fd3ff', '#7fe0b0', '#ffc23d', '#b9a6ff'][b.seed % 5];
+  const awn = ['#ff4f9a', '#3fd8ff', '#5fe0a8', '#ffc23d', '#b9a6ff'][b.seed % 5];
   return (h) => (f, u, v) => {
-    if (f === 'top') return (Math.floor(u) % 9 === 4 && Math.floor(v) % 6 === 2) ? '#c9c4d8' : null;
+    if (f === 'top') return (Math.floor(u) % 9 === 4 && Math.floor(v) % 6 === 2) ? '#4a4566' : null;
+    const side = f === 'left' ? 0 : 1;
     if (glass) {
-      if (v % 6 === 0) return f === 'left' ? '#eaf6ff' : '#d4e8fa';
-      if (Math.floor(u) % 6 === 0) return f === 'left' ? '#9cc6ea' : '#86b2da';
-      return (r() < lit) ? '#fff3b8' : null;
+      if (v % 5 === 0) return side ? '#1a2140' : '#222a50';
+      const cell = Math.floor(u / 3), row = Math.floor(v / 5);
+      return hash(cell + side * 99, row, b.seed) < lit ? LIT[(cell + row) % LIT.length] : (side ? '#18203c' : '#1e2848');
     }
-    if (h > 18 && v >= h - 9 && v <= h - 7) return Math.floor(u / 3) % 2 ? awn : '#ffffff';
-    if (v >= h - 6) return Math.floor(u) % 12 < 7 && u > 3 && u < 45 ? (f === 'left' ? '#d8f6ff' : '#b8e4f6') : null;
-    if (v > 4 && v < h - 11) { const wy = (v - 5) % 8, wx = Math.floor(u) % 7; if (wy < 4 && wx >= 1 && wx <= 4 && u > 3 && u < 45) return wy === 0 ? '#ffffff' : r() < lit ? '#fff3b8' : (f === 'left' ? '#9fd8f5' : '#86c2e6'); }
+    if (h > 18 && v >= h - 9 && v <= h - 7) return Math.floor(u / 3) % 2 ? awn : '#fbefff';
+    if (v >= h - 6) return Math.floor(u) % 12 < 7 && u > 3 && u < 45 ? (side ? '#ffe2a0' : '#fff0c0') : null;
+    if (v > 4 && v < h - 11) { const wy = (v - 5) % 8, wx = Math.floor(u) % 7; if (wy < 4 && wx >= 1 && wx <= 4 && u > 3 && u < 45) { const on = hash(Math.floor(u / 7) + side * 99, Math.floor((v - 5) / 8), b.seed) < lit; return on ? LIT[(Math.floor(u / 7) + Math.floor(v / 8)) % LIT.length] : (side ? '#1a1830' : '#211d3c'); } }
     return null;
   };
 }
@@ -383,16 +388,16 @@ function compose(parts, extraTop = 0) { // parts: [{img, dy}] all centred on the
 }
 function bldImg(b) {
   if (b.img) return b.img;
-  const glassWall = ['#cfe6ff', '#d9e2ff', '#cdeff0', '#e4dcff'][b.seed % 4];
+  const glassWall = ['#2b3a66', '#2d3360', '#24485a', '#3a2f66'][b.seed % 4];
   if (b.kind === 'glass') {
-    const img = isoBox(44, b.h, { top: '#e8ecf7', left: glassWall, right: shade(glassWall, -.16) }, windowPaint(b, true, .12)(b.h));
+    const img = isoBox(44, b.h, { top: '#2e3456', left: glassWall, right: shade(glassWall, -.2) }, windowPaint(b, true, .45)(b.h));
     b.roofH = b.h; b.faceH = b.h; b.img = compose([{ img, dy: 0 }]);
   } else if (b.kind === 'sky') {
     const h1 = Math.round(b.h * .55), h2 = b.h - h1;
-    const lo = isoBox(46, h1, { top: '#dfe4f0', left: b.wall, right: shade(b.wall, -.15) }, windowPaint(b, true, .15)(h1));
-    const hi = isoBox(30, h2, { top: '#e8ecf7', left: glassWall, right: shade(glassWall, -.16) }, (f, u, v) => {
+    const lo = isoBox(46, h1, { top: '#2e3456', left: b.wall, right: shade(b.wall, -.2) }, windowPaint(b, true, .5)(h1));
+    const hi = isoBox(30, h2, { top: '#2e3456', left: glassWall, right: shade(glassWall, -.2) }, (f, u, v) => {
       if (f === 'top') { const d = Math.abs(u - 30) / 2 + Math.abs(v - 7.5); return d < 6 && d > 4 ? '#ffc23d' : (Math.abs(u - 30) < 3 && Math.abs(v - 7.5) < 1) || (Math.abs(u - 30) < 1 && Math.abs(v - 7.5) < 3) ? '#ffffff' : null; }
-      return windowPaint(b, true, .12)(h2)(f, u, v);
+      return windowPaint(b, true, .4)(h2)(f, u, v);
     });
     b.roofH = b.h; b.faceH = h1; b.helipad = true; b.img = compose([{ img: lo, dy: 0 }, { img: hi, dy: h1 }]);
   } else if (b.kind === 'tower') { // red lattice landmark tower
@@ -409,7 +414,7 @@ function bldImg(b) {
     x.fillStyle = OUT; x.fillRect(34, 0, 3, 12);
     c.ax = 35; c.ay = H; b.roofH = H; b.img = c;
   } else {
-    const img = isoBox(46, b.h, { top: shade(b.wall, -.06), left: b.wall, right: shade(b.wall, -.14) }, windowPaint(b, false, b.kind === 'akiba' ? .4 : .2)(b.h));
+    const img = isoBox(46, b.h, { top: shade(b.wall, -.1), left: b.wall, right: shade(b.wall, -.2) }, windowPaint(b, false, b.kind === 'akiba' ? .7 : .5)(b.h));
     b.roofH = b.h; b.faceH = b.h; b.img = compose([{ img, dy: 0 }]);
   }
   return b.img;
@@ -421,8 +426,8 @@ for (const b of blocks) {
   boards.push({ id: boards.length, b, type: screen ? 'screen' : 'roof' });
 }
 const BOARD = {
-  roof: { name: 'ROOFTOP BILLBOARD', rent: 180, radius: 85, blast: 3, boost: .25 },
-  screen: { name: 'GIANT LED SCREEN', rent: 900, radius: 135, blast: 6, boost: .45 },
+  roof: { name: 'ROOFTOP BILLBOARD', rent: 450, radius: 85, blast: 3, boost: .25 },
+  screen: { name: 'GIANT LED SCREEN', rent: 2500, radius: 135, blast: 6, boost: .45 },
 };
 const RENT_MS = 30 * 60 * 1000;
 const rentOf = bd => D.rent[bd.id] && D.rent[bd.id].until > Date.now() ? D.rent[bd.id] : null;
@@ -442,7 +447,7 @@ const treeImg = (() => {
     x.fillStyle = '#8a5a44'; x.fillRect(6, 11, 3, 8);
     for (let j = 0; j < 13; j++) for (let i = 0; i < 15; i++) { const d = (i - 7) ** 2 / 49 + (j - 6) ** 2 / 36; if (d <= 1) { x.fillStyle = d > .8 ? OUT : (i + j) % 5 === 0 ? shade(leaf, .3) : leaf; x.fillRect(i, j, 1, 1); } }
     c.ax = 7; c.ay = 18; return c; };
-  return [mk('#8fe08a'), mk('#ffb3d9'), mk('#ffc6e2')];
+  return [mk('#3f8a5a'), mk('#d97ab0'), mk('#c96aa0')];
 })();
 
 // ground (static) layer
@@ -460,11 +465,11 @@ function buildGround() {
       const cross = i % BS === 0 && j % BS === 0, alongI = j % BS === 0;
       const scramble = cross && SCRAMBLE.some(([a, b2]) => a === i && b2 === j);
       const near = !cross && ((alongI ? i % BS : j % BS) === 1 || (alongI ? i % BS : j % BS) === 5);
-      img = scramble ? tile('sx', '#8d8fa8', (f, u, v) => { const a = Math.floor(u + v * 2), b2 = Math.floor(u - v * 2 + 64); return (Math.floor(a / 3) % 3 === 0) || (Math.floor(b2 / 3) % 3 === 0) ? '#ffffff' : null; })
-        : cross ? tile('x', '#8d8fa8') : near ? tile('z' + alongI, '#8d8fa8', (f, u, v) => { const k = alongI ? Math.floor(u - v * 2 + 64) : Math.floor(u + v * 2); return (Math.floor(k / 3) % 2) ? '#ffffff' : null; })
-        : tile('r' + alongI, '#8d8fa8', (f, u, v) => { const du = u - TW, dv = v + (TW / 2 - Math.abs(du) / 2) - TW / 2; return (Math.abs(alongI ? dv - du * .5 : dv + du * .5) < .7 && Math.floor(u / 4) % 2) ? '#ffffff' : null; });
-    } else if (isInterior(i, j)) img = blk.kind === 'park' ? tile('g' + ((i + j) % 2), '#9fe39a', (f, u, v) => (Math.floor(u * 7 + v * 13) % 17 === 0) ? '#86d080' : null) : (blk.kind === 'plaza' || blk.kind === 'tower') ? tile('p', '#f6e2c6', (f, u, v) => (Math.floor(u) + Math.floor(v) * 2) % 8 === 0 ? '#ecd2b0' : null) : tile('b', '#e6dff0');
-    else img = tile('w', '#f1ecf7', (f, u, v) => (Math.floor(u) % 8 === 0 || Math.floor(v) % 4 === 0) ? '#e2dbee' : null);
+      img = scramble ? tile('sx', '#2c2b42', (f, u, v) => { const a = Math.floor(u + v * 2), b2 = Math.floor(u - v * 2 + 64); return (Math.floor(a / 3) % 3 === 0) || (Math.floor(b2 / 3) % 3 === 0) ? '#c9c4e0' : null; })
+        : cross ? tile('x', '#2c2b42') : near ? tile('z' + alongI, '#2c2b42', (f, u, v) => { const k = alongI ? Math.floor(u - v * 2 + 64) : Math.floor(u + v * 2); return (Math.floor(k / 3) % 2) ? '#c9c4e0' : null; })
+        : tile('r' + alongI, '#2c2b42', (f, u, v) => { const du = u - TW, dv = v + (TW / 2 - Math.abs(du) / 2) - TW / 2; return (Math.abs(alongI ? dv - du * .5 : dv + du * .5) < .7 && Math.floor(u / 4) % 2) ? '#ffd77a' : null; });
+    } else if (isInterior(i, j)) img = blk.kind === 'park' ? tile('g' + ((i + j) % 2), '#2e5a44', (f, u, v) => (Math.floor(u * 7 + v * 13) % 17 === 0) ? '#285040' : null) : (blk.kind === 'plaza' || blk.kind === 'tower') ? tile('p', '#4b3f5e', (f, u, v) => (Math.floor(u) + Math.floor(v) * 2) % 8 === 0 ? '#43385a' : null) : tile('b', '#2a2540');
+    else img = tile('w', '#3a3555', (f, u, v) => (Math.floor(u) % 8 === 0 || Math.floor(v) % 4 === 0) ? '#332e4d' : null);
     const p = iso(i, j);
     x.drawImage(img, p.x + N * TW - img.ax, p.y + 8 - img.ay);
   }
@@ -483,7 +488,7 @@ function drawBoard(bd, ox, oy, faded) {
     g.fillStyle = '#ff6fa8'; g.fillRect(11, 3, w - 14, 2); g.fillStyle = OUT; g.fillRect(11, 7, w - 15, 1); if (big) g.fillRect(11, 10, w - 18, 1);
   } else {
     g.fillStyle = big ? '#5b6178' : '#e8e2f0'; g.fillRect(0, 0, w, h);
-    g.fillStyle = big ? (Math.floor(T * 2 + bd.id) % 2 ? '#ff6fa8' : '#8d8fa8') : '#ff6fa8';
+    g.fillStyle = big ? (Math.floor(T * 2 + bd.id) % 2 ? '#ff6fa8' : '#2c2b42') : '#ff6fa8';
     g.fillRect(w / 2 - 3, h / 2 - 1, 7, 2); g.fillRect(w / 2 - 1, h / 2 - 3, 2, 7);
   }
   g.restore();
@@ -518,7 +523,7 @@ function personPos(p) {
   const a = iso(p.i, p.j), b = iso(p.ti, p.tj);
   return { x: a.x + (b.x - a.x) * p.t + p.ox, y: a.y + (b.y - a.y) * p.t + p.oy };
 }
-const reachR = () => 40 * drink(trendDrink).hype * adMult() * PERKS().reach;
+const reachR = () => 38 * drink(trendDrink).hype * adMult() * PERKS().reach;
 function infect(p, delay = 0) { if (p.inf || p.buyer) return; p.inf = 1; p.infT = -delay; p.spread = false; }
 function visiblePeople() { return people; }
 function startTrend(p) {
@@ -571,7 +576,7 @@ function finishTrend() {
   setTimeout(showResult, 3200);
 }
 function payout(s) {
-  const v = Math.round(saleOf(s.m) * PERKS().income * (trend && trend.viral ? 2 : 1) * (s.half ? .5 : 1));
+  const v = Math.round(saleOf(s.m) * PERKS().income * cityMult() * (trend && trend.viral ? 2 : 1) * (s.half ? .5 : 1));
   if (trend) trend.coins += v;
   s.m.pop = 1;
   pops.push({ x: s.x, y: s.y - 26, text: '+' + fmtN(v), l: 1 });
@@ -610,10 +615,11 @@ const skyCache = {};
 function sky() {
   const k = LW + 'x' + LH; if (skyCache[k]) return skyCache[k];
   const c = document.createElement('canvas'); c.width = LW; c.height = LH; const x = c.getContext('2d');
-  const cols = ['#a9c7ff', '#c4c9ff', '#e2c6f5', '#ffd1e8', '#ffdcd6'];
+  const cols = ['#0b0920', '#120f30', '#1b1542', '#28195a', '#3a1f66'];
   for (let i = 0; i < cols.length; i++) { x.fillStyle = cols[i]; x.fillRect(0, Math.floor(LH * i / cols.length), LW, Math.ceil(LH / cols.length) + 1); }
-  const r = rng(9); x.fillStyle = '#ffffff';
-  for (let k2 = 0; k2 < 6; k2++) { const cx2 = r() * LW, cy2 = r() * LH * .5; for (let t = 0; t < 5; t++) { x.beginPath(); x.ellipse(cx2 + t * 7, cy2 + (t % 2) * 2, 9, 5, 0, 0, Math.PI * 2); x.fill(); } }
+  const r = rng(9);
+  for (let k2 = 0; k2 < 90; k2++) { x.fillStyle = r() < .2 ? '#ffd77a' : '#ffffff'; x.globalAlpha = .4 + r() * .6; x.fillRect(r() * LW | 0, r() * LH * .7 | 0, 1, 1); }
+  x.globalAlpha = 1; const mx = LW * .78, my = LH * .14; x.fillStyle = '#fff6d8'; x.beginPath(); x.arc(mx, my, 10, 0, Math.PI * 2); x.fill(); x.fillStyle = cols[1]; x.beginPath(); x.arc(mx + 5, my - 3, 9, 0, Math.PI * 2); x.fill();
   return (skyCache[k] = c);
 }
 function render() {
@@ -625,7 +631,7 @@ function render() {
   // locked districts: soft grey veil + label
   for (let di = 0; di < 4; di++) if (!D.districts.includes(di)) {
     const i0 = di & 1 ? N / 2 : 0, j0 = di & 2 ? N / 2 : 0, a = iso(i0, j0), b = iso(i0 + N / 2, j0), c2 = iso(i0 + N / 2, j0 + N / 2), d2 = iso(i0, j0 + N / 2);
-    g.fillStyle = 'rgba(120,110,160,.35)'; g.beginPath(); g.moveTo(a.x - ox, a.y - oy - 8); g.lineTo(b.x - ox + 16, b.y - oy); g.lineTo(c2.x - ox, c2.y - oy + 8); g.lineTo(d2.x - ox - 16, d2.y - oy); g.fill();
+    g.fillStyle = 'rgba(5,3,15,.6)'; g.beginPath(); g.moveTo(a.x - ox, a.y - oy - 8); g.lineTo(b.x - ox + 16, b.y - oy); g.lineTo(c2.x - ox, c2.y - oy + 8); g.lineTo(d2.x - ox - 16, d2.y - oy); g.fill();
   }
   // free spots
   const showSpots = !aiming && !(trend && !trend.done);
@@ -681,6 +687,14 @@ function render() {
     }
   }
   for (const r of rings) { g.globalAlpha = Math.max(0, r.l * (r.big ? 1.2 : 2)); g.strokeStyle = r.big ? '#ffc23d' : '#ff6fa8'; g.beginPath(); g.ellipse(r.x - ox, r.y - oy, r.r, r.r / 2, 0, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1; }
+  g.save(); g.globalCompositeOperation = 'lighter';
+  const glow = (x, y, rx, col, a) => { const gr = g.createRadialGradient(x, y, 0, x, y, rx); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = a; g.fillStyle = gr; g.beginPath(); g.ellipse(x, y, rx, rx / 2, 0, 0, Math.PI * 2); g.fill(); };
+  for (const it of items) {
+    if (it.m) { const x = it.p.x - ox, y = it.p.y - oy; glow(x, y, 16 + it.m.l * 3, drink(it.m.d).col, .5); }
+    else if (it.b && it.b.kind !== 'park' && it.b.kind !== 'plaza') { const b = it.b, x = it.p.x - ox, y = it.p.y - oy; glow(x, y + 10, 46, '#ffcf7a', .14); if (b.kind === 'tower') glow(x, y - 80, 50, '#ff5a4a', .25); }
+  }
+  for (const bd of boards) { const r2 = rentOf(bd); if (!r2) continue; const P = boardPos(bd); if (P.x - ox < -40 || P.x - ox > LW + 40) continue; glow(P.x - ox, P.y - oy, bd.type === 'screen' ? 34 : 26, drink(r2.d).col, .45); }
+  g.restore();
   for (const p of parts) { g.fillStyle = p.c; g.fillRect(R(p.x - ox), R(p.y - oy), 2, 2); }
   for (const p of pops) { g.globalAlpha = Math.min(1, p.l * 2); text(p.text, R(p.x - ox), R(p.y - oy), 8, '#ffc23d'); g.globalAlpha = 1; }
   for (let di = 0; di < 4; di++) if (!D.districts.includes(di)) { const p = iso(di & 1 ? N * .75 : N * .25, di & 2 ? N * .75 : N * .25); text(DISTRICTS[di].name, R(p.x - ox), R(p.y - oy - 60), 8, '#ffffff'); text(`🔒 ${fmtN(DISTRICTS[di].cost)}●`, R(p.x - ox), R(p.y - oy - 46), 8, '#ffc23d'); }
@@ -754,14 +768,18 @@ function bump(type, n, isMax) {
     if (ms.done || ms.type !== type) return;
     ms.have = isMax ? Math.max(ms.have, n) : ms.have + n;
     if (ms.have >= ms.n) {
-      ms.done = true; const reward = 80 + 60 * D.level; D.coins += reward; D.xp++;
+      ms.done = true; const reward = 40 + 25 * D.level; D.coins += reward; D.xp++;
       toast(`MISSION DONE! +${reward} ●`); SFX.mission();
-      if (D.xp >= 3) { D.level++; D.xp = 0; D.coins += 200; setTimeout(() => { toast(`LEVEL UP! LV ${D.level} +200 ●`); SFX.upgrade(); }, 1700); }
+      if (D.xp >= 3) { D.level++; D.xp = 0; D.coins += 100; setTimeout(() => { toast(`LEVEL UP! LV ${D.level} +100 ●`); SFX.upgrade(); }, 1700); }
       setTimeout(() => { const k = D.missions.indexOf(ms); if (k >= 0) { D.missions[k] = newMission(D.missions); if ($('sMis').classList.contains('on')) renderMissions(); } }, 2500);
     }
   });
 }
+function cityReady() { return D.districts.length === 4 && D.machines.length >= 12 && D.machines.filter(m => m.l >= 5).length >= 3; }
 function renderMissions() {
+  const nxt = CITIES[(D.city + 1) % CITIES.length], ready = cityReady();
+  $('bCity').hidden = false; $('bCity').disabled = !ready;
+  $('bCity').innerHTML = ready ? `✈ OPEN ${nxt}<small>RESTART WITH +${Math.round((D.city + 1) * 75)}% INCOME FOREVER</small>` : `✈ NEXT CITY: ${nxt}<small>NEED ALL 4 DISTRICTS · 12 SPOTS · 3 VENDING STORES (${D.districts.length}/4 · ${D.machines.length}/12 · ${D.machines.filter(m => m.l >= 5).length}/3)</small>`;
   $('misLv').textContent = D.level;
   $('misList').innerHTML = D.missions.map(ms => `<div class="mis ${ms.done ? 'done' : ''}"><div class="box">${ms.done ? '✓' : ''}</div><span>${MT[ms.type].txt(ms.n)}</span>${ms.done ? '' : `<small>${fmtN(Math.min(ms.n, ms.have))}/${fmtN(ms.n)}</small>`}</div>`).join('');
   const tried = (D.dailyTries[dayKey()] || 0) >= 1 && !Billing.isPro();
@@ -776,6 +794,7 @@ const openSheet = id => { closeSheets(); $(id).classList.add('on'); };
 const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 1900); };
 function hud() {
   regen();
+  $('hCity').textContent = CITIES[D.city % CITIES.length] + (D.city ? ` ★${D.city}` : '');
   $('hCoins').textContent = fmtN(D.coins); $('hIncome').textContent = totalIncome().toFixed(1); $('hLv').textContent = D.level;
   const pro = Billing.isPro();
   $('hLaunch').textContent = pro ? '∞' : `${D.energy}/${MAX_RUNS}`;
@@ -932,7 +951,7 @@ function showResult() {
   $('bResAd').hidden = Billing.isPro() || t.coins === 0;
   show('sResult'); save();
 }
-const GIFTS = [80, 120, 180, 260, 360, 500, 800];
+const GIFTS = [40, 60, 90, 130, 180, 250, 400];
 function maybeGift() {
   if (D.giftDay === dayKey()) return;
   const streak = D.giftDay === yesterdayKey() ? D.giftStreak + 1 : 1, idx = (streak - 1) % 7;
@@ -968,6 +987,14 @@ $('bAds').onclick = () => { if (trend || aiming) return; adsSheet(); SFX.click()
 $('bListClose').onclick = closeSheets; $('bInfoClose').onclick = closeSheets;
 $('bMis').onclick = () => { ensureMissions(); renderMissions(); openSheet('sMis'); SFX.click(); };
 $('bMisClose').onclick = closeSheets;
+$('bCity').onclick = () => {
+  if (!cityReady()) return;
+  D.city++; D.coins = 200; D.districts = [0]; D.drinks = ['ramune']; D.ads = { posters: 0, billboards: 0, influencers: 0 }; D.rent = {};
+  D.machines = [{ s: spots.findIndex(s2 => s2.i === 7 && s2.j === 9), l: 1, d: 'ramune' }];
+  for (const k in mImgCache) delete mImgCache[k];
+  WALK = walkTiles(); people = []; save(); closeSheets(); SFX.viral();
+  toast(`WELCOME TO ${CITIES[D.city % CITIES.length]}! +${Math.round(D.city * 75)}% INCOME`);
+};
 $('bDaily').onclick = () => launchSheet(true);
 $('bLaunch').onclick = () => {
   if (aiming) { aiming = false; $('aimHint').classList.remove('on'); if (!Billing.isPro()) D.energy++; return; }
