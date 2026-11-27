@@ -6,7 +6,8 @@ A cute pastel isometric (45°) pixel-art game set in a big Tokyo that already ex
 - **Tap a pink + on any sidewalk** to place a vending machine. It earns coins every second, even while the app is closed.
 - **Upgrade each spot**: Vending Machine → Double Machine → Vending Corner → Vending Kiosk → Vending Store.
 - **Trendy drinks**: unlock Ramune Soda, Matcha Latte, Bubble Tea, White Peach Tea, Melon Cream Soda, Sakura Milk, Yuzu Sparkling (plus Galaxy Energy for PRO), and choose what each machine stocks.
-- **Ads**: Street Posters, Billboards and Influencers make trends spread farther. Billboards show up on rooftops.
+- **Rent billboards**: tap any rooftop billboard or giant LED screen on Tokyo's skyscrapers and rent it for 30 minutes (60 with PRO). It runs your drink ad, blasts trends to the people around it, and boosts nearby machines. Posters and Influencers are global ad upgrades.
+- **Tokyo**: glass skyscrapers, stepped towers with helipads and red blinking lights, a red lattice tower landmark, scramble crossings and neon signs. Buildings in front of the middle of the screen fade so you can always see the street.
 - **LAUNCH TREND**: pick a drink and tap one person. Everyone passes it to their 2 nearest neighbours, and everyone who catches it walks to your machines that stock that drink and buys. **80% = VIRAL** = 2× sales.
 - **Unlock districts**: Shibuya → Harajuku → Akihabara → Shinjuku, each with more sidewalks and more people.
 - **Zoom**: pinch, mouse wheel, +/− buttons, or LB/RB on a controller. Drag to move around.

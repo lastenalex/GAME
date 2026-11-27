@@ -150,6 +150,7 @@
     <tr><td>AWAY EARNINGS</td><td>50% · 4H</td><td>100% · 12H</td></tr>
     <tr><td>TREND REACH</td><td>NORMAL</td><td>+25%</td></tr>
     <tr><td>GALAXY ENERGY DRINK</td><td>—</td><td>✓</td></tr>
+    <tr><td>BILLBOARD RENT TIME</td><td>30 MIN</td><td>60 MIN</td></tr>
     <tr><td>GOLD MACHINES</td><td>—</td><td>✓</td></tr>
     <tr><td>ADS</td><td>OPTIONAL</td><td>NONE</td></tr>
   </table>
@@ -173,7 +174,8 @@
   <div class="panel">
     🥤 PUT <span class="tag">VENDING MACHINES</span> ON TOKYO'S SIDEWALKS. TAP A <b style="color:var(--pink)">+</b> SPOT.<br>
     ⬆ UPGRADE THEM: 1 MACHINE → VENDING CORNER → VENDING STORE.<br>
-    🍵 UNLOCK TRENDY <span class="tag">DRINKS</span> AND BUY <span class="tag">ADS</span>.<br>
+    🍵 UNLOCK TRENDY <span class="tag">DRINKS</span>.<br>
+    📺 <span class="tag">RENT BILLBOARDS</span> + GIANT SCREENS ON TOKYO'S SKYSCRAPERS. TAP ONE!<br>
     🔥 <b style="color:var(--pink)">LAUNCH TREND</b>, TAP ONE PERSON, AND WATCH IT SPREAD. EVERYONE WHO CATCHES IT BUYS FROM YOU.<br>
     🔍 PINCH OR SCROLL TO ZOOM, DRAG TO MOVE.
   </div>
@@ -279,15 +281,14 @@ const hasDrink = id => D.drinks.includes(id) || (drink(id).pro && Billing.isPro(
 const LV_NAMES = ['VENDING MACHINE', 'DOUBLE MACHINE', 'VENDING CORNER', 'VENDING KIOSK', 'VENDING STORE'];
 const LV_MULT = [1, 2.2, 3.8, 6.5, 11];
 const ADS = [
-  { id: 'posters', name: 'STREET POSTERS', per: .1, base: 300, txt: 'TRENDS SPREAD +10% FARTHER' },
-  { id: 'billboards', name: 'BILLBOARDS', per: .15, base: 2500, txt: 'TRENDS SPREAD +15% FARTHER' },
-  { id: 'influencers', name: 'INFLUENCERS', per: .2, base: 18000, txt: 'TRENDS SPREAD +20% FARTHER' },
+  { id: 'posters', name: 'STREET POSTERS', per: .08, base: 250, txt: 'EVERY TREND SPREADS +8% FARTHER' },
+  { id: 'influencers', name: 'INFLUENCERS', per: .15, base: 6000, txt: 'EVERY TREND SPREADS +15% FARTHER' },
 ];
 const adMult = () => 1 + ADS.reduce((s, a) => s + a.per * D.ads[a.id], 0);
 const adCost = a => Math.round(a.base * Math.pow(2.3, D.ads[a.id]));
 const machineCost = () => Math.round(80 * Math.pow(1.22, D.machines.length - 1));
 const upCost = m => Math.round(150 * Math.pow(2.7, m.l - 1) * (1 + D.machines.length * .04));
-const incomeOf = m => drink(m.d).price * .12 * LV_MULT[m.l - 1];
+const incomeOf = m => drink(m.d).price * .12 * LV_MULT[m.l - 1] * boardBoost(m);
 const saleOf = m => Math.round(drink(m.d).price * (1 + (m.l - 1) * .35));
 const totalIncome = () => D.machines.reduce((s, m) => s + incomeOf(m), 0) * PERKS().income;
 const mImgCache = {};
@@ -324,45 +325,117 @@ function mImg(m) {
   return (mImgCache[k] = c);
 }
 
-// ================= THE CITY (already huge) =================
+// ================= THE CITY: TOKYO =================
 const N = 36, BS = 6;
 const DISTRICTS = [
-  { name: 'SHIBUYA', cost: 0, walls: ['#ffd6e0', '#d6efff', '#fff1c9', '#e4dcff'], hMin: 18, hMax: 38 },
-  { name: 'HARAJUKU', cost: 2500, walls: ['#ffc9e5', '#c9f2e2', '#fff0b8', '#e8d4ff'], hMin: 14, hMax: 26 },
-  { name: 'AKIHABARA', cost: 15000, walls: ['#d8d4ff', '#c4e4ff', '#ffd8f0', '#d0fff0'], hMin: 22, hMax: 46 },
-  { name: 'SHINJUKU', cost: 60000, walls: ['#dfe6f5', '#d0dcef', '#e9e4f7', '#d8ecf2'], hMin: 34, hMax: 60 },
+  { name: 'SHIBUYA', cost: 0, mult: 1, walls: ['#ffd6e0', '#d6efff', '#fff1c9', '#e4dcff'], mix: [['glass', .3], ['mid', .75], ['shop', 1]] },
+  { name: 'HARAJUKU', cost: 2500, mult: 1.6, walls: ['#ffc9e5', '#c9f2e2', '#fff0b8', '#e8d4ff'], mix: [['shop', .55], ['mid', .85], ['park', 1]] },
+  { name: 'AKIHABARA', cost: 15000, mult: 3, walls: ['#d8d4ff', '#c4e4ff', '#ffd8f0', '#d0fff0'], mix: [['akiba', .7], ['glass', .9], ['mid', 1]] },
+  { name: 'SHINJUKU', cost: 60000, mult: 6, walls: ['#dfe6f5', '#d0dcef', '#e9e4f7', '#d8ecf2'], mix: [['sky', .55], ['glass', 1]] },
 ];
+const H_RANGE = { shop: [12, 20], mid: [26, 44], akiba: [36, 58], glass: [64, 112], sky: [96, 160] };
 const distOf = (i, j) => (i >= N / 2 ? 1 : 0) + (j >= N / 2 ? 2 : 0);
 const unlocked = (i, j) => D.districts.includes(distOf(i, j));
 const inMap = (i, j) => i >= 0 && j >= 0 && i < N && j < N;
 const isRoad = (i, j) => i % BS === 0 || j % BS === 0;
 const isInterior = (i, j) => !isRoad(i, j) && i % BS >= 2 && i % BS <= 4 && j % BS >= 2 && j % BS <= 4;
 const walkable = (i, j) => inMap(i, j) && !isInterior(i, j) && unlocked(i, j);
+const SCRAMBLE = [[12, 12], [6, 6]];
 const cityR = rng(42);
-const blocks = [], spots = [];
+const blocks = [], spots = [], boards = [];
 for (let bi = 0; bi < N / BS; bi++) for (let bj = 0; bj < N / BS; bj++) {
   const ci = bi * BS + 3, cj = bj * BS + 3, di = distOf(ci, cj), dd = DISTRICTS[di], r = cityR();
-  const kind = (bi === 1 && bj === 1) ? 'park' : r < .14 ? 'park' : r < .22 ? 'plaza' : 'bld';
-  blocks.push({ bi, bj, ci, cj, di, kind, h: Math.round(dd.hMin + cityR() * (dd.hMax - dd.hMin)), wall: dd.walls[(cityR() * dd.walls.length) | 0], seed: (cityR() * 1e9) | 0, sign: cityR() < .6, img: null });
+  let kind = dd.mix.find(([k, p]) => r < p)[0];
+  if (bi === 1 && bj === 1) kind = 'park';
+  if (bi === 4 && bj === 1) kind = 'tower';
+  if (kind !== 'park' && kind !== 'tower' && cityR() < .08) kind = 'plaza';
+  const [h0, h1] = H_RANGE[kind] || [0, 0];
+  const b = { id: blocks.length, bi, bj, ci, cj, di, kind, h: Math.round(h0 + cityR() * (h1 - h0)), wall: dd.walls[(cityR() * dd.walls.length) | 0], seed: (cityR() * 1e9) | 0, img: null };
+  blocks.push(b);
   for (const [i, j] of [[bi * BS + 1, cj], [bi * BS + 5, cj], [ci, bj * BS + 1], [ci, bj * BS + 5]]) spots.push({ i, j, id: spots.length });
 }
 if (!D.machines) D.machines = [{ s: spots.findIndex(s => s.i === 7 && s.j === 9), l: 1, d: 'ramune' }];
+if (!D.rent) D.rent = {};
 const machineAt = sid => D.machines.find(m => m.s === sid);
+
+// building sprites (composite: base + optional setback tower + crown)
+function windowPaint(b, glass, lit) {
+  const r = rng(b.seed + 7), awn = ['#ff6fa8', '#5fd3ff', '#7fe0b0', '#ffc23d', '#b9a6ff'][b.seed % 5];
+  return (h) => (f, u, v) => {
+    if (f === 'top') return (Math.floor(u) % 9 === 4 && Math.floor(v) % 6 === 2) ? '#c9c4d8' : null;
+    if (glass) {
+      if (v % 6 === 0) return f === 'left' ? '#eaf6ff' : '#d4e8fa';
+      if (Math.floor(u) % 6 === 0) return f === 'left' ? '#9cc6ea' : '#86b2da';
+      return (r() < lit) ? '#fff3b8' : null;
+    }
+    if (h > 18 && v >= h - 9 && v <= h - 7) return Math.floor(u / 3) % 2 ? awn : '#ffffff';
+    if (v >= h - 6) return Math.floor(u) % 12 < 7 && u > 3 && u < 45 ? (f === 'left' ? '#d8f6ff' : '#b8e4f6') : null;
+    if (v > 4 && v < h - 11) { const wy = (v - 5) % 8, wx = Math.floor(u) % 7; if (wy < 4 && wx >= 1 && wx <= 4 && u > 3 && u < 45) return wy === 0 ? '#ffffff' : r() < lit ? '#fff3b8' : (f === 'left' ? '#9fd8f5' : '#86c2e6'); }
+    return null;
+  };
+}
+function compose(parts, extraTop = 0) { // parts: [{img, dy}] all centred on the same footprint
+  const base = parts[0].img, top = Math.max(...parts.map(p => p.img.ay + p.dy)) + extraTop;
+  const c = document.createElement('canvas'); c.width = base.width; c.height = top + (base.height - base.ay);
+  const x = c.getContext('2d');
+  for (const p of parts) x.drawImage(p.img, Math.round(base.ax - p.img.ax), Math.round(top - p.dy - p.img.ay));
+  c.ax = base.ax; c.ay = top; return c;
+}
 function bldImg(b) {
   if (b.img) return b.img;
-  const r = rng(b.seed), awn = ['#ff6fa8', '#5fd3ff', '#7fe0b0', '#ffc23d', '#b9a6ff'][(r() * 5) | 0], style = (r() * 3) | 0;
-  b.img = isoBox(48, b.h, { top: shade(b.wall, -.06), left: b.wall, right: shade(b.wall, -.14) }, (f, u, v) => {
-    if (f === 'top') { const e = Math.abs(u - 48) * .5 + Math.abs(v - 12 - (48 / 2 - Math.abs(u - 48) / 2) + 12); if (Math.abs(u - 48) * .5 + Math.abs(v + (24 - Math.abs(u - 48) / 2) - 24) > 20) return shade(b.wall, .25); const ac = (Math.floor(u / 10) + Math.floor(v / 5)) % 7 === 0 && u > 20 && u < 76; return ac ? '#c9c4d8' : null; }
-    const fw = f === 'left' ? 48 : 48;
-    if (v >= b.h - 9 && v <= b.h - 7) return Math.floor(u / 3) % 2 ? awn : '#ffffff';
-    if (v >= b.h - 6) return u % 12 < 7 && u > 3 && u < fw - 3 ? (f === 'left' ? '#d8f6ff' : '#b8e4f6') : null;
-    if (v > 4 && v < b.h - 11) {
-      const wy = (v - 5) % 9, wx = Math.floor(u) % (style === 1 ? 5 : 8);
-      if (wy < 5 && wx >= 1 && wx <= (style === 1 ? 3 : 4) && u > 3 && u < fw - 3) return wy === 0 ? '#ffffff' : (f === 'left' ? '#9fd8f5' : '#86c2e6');
+  const glassWall = ['#cfe6ff', '#d9e2ff', '#cdeff0', '#e4dcff'][b.seed % 4];
+  if (b.kind === 'glass') {
+    const img = isoBox(44, b.h, { top: '#e8ecf7', left: glassWall, right: shade(glassWall, -.16) }, windowPaint(b, true, .12)(b.h));
+    b.roofH = b.h; b.faceH = b.h; b.img = compose([{ img, dy: 0 }]);
+  } else if (b.kind === 'sky') {
+    const h1 = Math.round(b.h * .55), h2 = b.h - h1;
+    const lo = isoBox(46, h1, { top: '#dfe4f0', left: b.wall, right: shade(b.wall, -.15) }, windowPaint(b, true, .15)(h1));
+    const hi = isoBox(30, h2, { top: '#e8ecf7', left: glassWall, right: shade(glassWall, -.16) }, (f, u, v) => {
+      if (f === 'top') { const d = Math.abs(u - 30) / 2 + Math.abs(v - 7.5); return d < 6 && d > 4 ? '#ffc23d' : (Math.abs(u - 30) < 3 && Math.abs(v - 7.5) < 1) || (Math.abs(u - 30) < 1 && Math.abs(v - 7.5) < 3) ? '#ffffff' : null; }
+      return windowPaint(b, true, .12)(h2)(f, u, v);
+    });
+    b.roofH = b.h; b.faceH = h1; b.helipad = true; b.img = compose([{ img: lo, dy: 0 }, { img: hi, dy: h1 }]);
+  } else if (b.kind === 'tower') { // red lattice landmark tower
+    const H = 190, c = document.createElement('canvas'); c.width = 70; c.height = H + 10; const x = c.getContext('2d');
+    for (let y = 0; y < H; y++) {
+      const t = y / H, half = Math.max(1, Math.round(3 + Math.pow(t, 2.2) * 30)), cxp = 35, yy = y;
+      const band = Math.floor((H - y) / 22) % 2 ? '#ff5a4a' : '#ffffff';
+      x.fillStyle = OUT; x.fillRect(cxp - half - 1, yy, 1, 1); x.fillRect(cxp + half + 1, yy, 1, 1);
+      x.fillStyle = band; x.fillRect(cxp - half, yy, 2, 1); x.fillRect(cxp + half - 1, yy, 2, 1);
+      if (y % 6 === 0 && half > 3) { x.fillRect(cxp - half, yy, half * 2, 1); }
+      if (half > 4 && (y % 6 + Math.floor((x0 => x0)(y))) % 3 === 0) { const k = (y % 12) / 12; x.fillRect(Math.round(cxp - half + k * half * 2), yy, 1, 1); }
     }
-    return null;
-  });
+    for (const [y, w] of [[H * .42, 14], [H * .62, 20]]) { x.fillStyle = OUT; x.fillRect(35 - w - 1, y - 1, w * 2 + 2, 7); x.fillStyle = '#ffffff'; x.fillRect(35 - w, y, w * 2, 5); x.fillStyle = '#9fd8f5'; for (let k = -w + 2; k < w - 1; k += 3) x.fillRect(35 + k, y + 1, 2, 2); }
+    x.fillStyle = OUT; x.fillRect(34, 0, 3, 12);
+    c.ax = 35; c.ay = H; b.roofH = H; b.img = c;
+  } else {
+    const img = isoBox(46, b.h, { top: shade(b.wall, -.06), left: b.wall, right: shade(b.wall, -.14) }, windowPaint(b, false, b.kind === 'akiba' ? .4 : .2)(b.h));
+    b.roofH = b.h; b.faceH = b.h; b.img = compose([{ img, dy: 0 }]);
+  }
   return b.img;
+}
+// billboard slots: every building gets one; tall towers get a giant LED screen, the rest a rooftop board
+for (const b of blocks) {
+  if (!['glass', 'sky', 'mid', 'akiba', 'shop'].includes(b.kind)) continue;
+  const screen = b.kind === 'glass' || b.kind === 'sky' || b.kind === 'akiba';
+  boards.push({ id: boards.length, b, type: screen ? 'screen' : 'roof' });
+}
+const BOARD = {
+  roof: { name: 'ROOFTOP BILLBOARD', rent: 180, radius: 85, blast: 3, boost: .25 },
+  screen: { name: 'GIANT LED SCREEN', rent: 900, radius: 135, blast: 6, boost: .45 },
+};
+const RENT_MS = 30 * 60 * 1000;
+const rentOf = bd => D.rent[bd.id] && D.rent[bd.id].until > Date.now() ? D.rent[bd.id] : null;
+const boardCost = bd => Math.round(BOARD[bd.type].rent * DISTRICTS[bd.b.di].mult);
+function boardPos(bd) { // world position of the board's centre
+  const b = bd.b, p = iso(b.ci, b.cj); bldImg(b);
+  return bd.type === 'roof' ? { x: p.x, y: p.y - b.roofH - 12 } : { x: p.x - 24, y: p.y - b.faceH * .5 - 12 };
+}
+const boardBase = bd => iso(bd.b.ci, bd.b.cj);
+function boardBoost(m) { // passive income boost for machines near a rented board
+  const s = spots[m.s], q = iso(s.i, s.j); let k = 0;
+  for (const bd of boards) { const r = rentOf(bd); if (!r) continue; const p = boardBase(bd); if (Math.hypot(p.x - q.x, (p.y - q.y) * 2) < BOARD[bd.type].radius * 2) k = Math.max(k, BOARD[bd.type].boost * (r.d === m.d ? 1.6 : 1)); }
+  return 1 + k;
 }
 const treeImg = (() => {
   const mk = (leaf) => { const c = document.createElement('canvas'); c.width = 15; c.height = 20; const x = c.getContext('2d');
@@ -385,15 +458,36 @@ function buildGround() {
     const blk = blocks.find(b => b.bi === Math.floor(i / BS) && b.bj === Math.floor(j / BS));
     if (isRoad(i, j)) {
       const cross = i % BS === 0 && j % BS === 0, alongI = j % BS === 0;
+      const scramble = cross && SCRAMBLE.some(([a, b2]) => a === i && b2 === j);
       const near = !cross && ((alongI ? i % BS : j % BS) === 1 || (alongI ? i % BS : j % BS) === 5);
-      img = cross ? tile('x', '#8d8fa8') : near ? tile('z' + alongI, '#8d8fa8', (f, u, v) => { const k = alongI ? Math.floor(u - v * 2 + 64) : Math.floor(u + v * 2); return (Math.floor(k / 3) % 2) ? '#ffffff' : null; })
+      img = scramble ? tile('sx', '#8d8fa8', (f, u, v) => { const a = Math.floor(u + v * 2), b2 = Math.floor(u - v * 2 + 64); return (Math.floor(a / 3) % 3 === 0) || (Math.floor(b2 / 3) % 3 === 0) ? '#ffffff' : null; })
+        : cross ? tile('x', '#8d8fa8') : near ? tile('z' + alongI, '#8d8fa8', (f, u, v) => { const k = alongI ? Math.floor(u - v * 2 + 64) : Math.floor(u + v * 2); return (Math.floor(k / 3) % 2) ? '#ffffff' : null; })
         : tile('r' + alongI, '#8d8fa8', (f, u, v) => { const du = u - TW, dv = v + (TW / 2 - Math.abs(du) / 2) - TW / 2; return (Math.abs(alongI ? dv - du * .5 : dv + du * .5) < .7 && Math.floor(u / 4) % 2) ? '#ffffff' : null; });
-    } else if (isInterior(i, j)) img = blk.kind === 'park' ? tile('g' + ((i + j) % 2), '#9fe39a', (f, u, v) => (Math.floor(u * 7 + v * 13) % 17 === 0) ? '#86d080' : null) : blk.kind === 'plaza' ? tile('p', '#f6e2c6', (f, u, v) => (Math.floor(u) + Math.floor(v) * 2) % 8 === 0 ? '#ecd2b0' : null) : tile('b', '#e6dff0');
+    } else if (isInterior(i, j)) img = blk.kind === 'park' ? tile('g' + ((i + j) % 2), '#9fe39a', (f, u, v) => (Math.floor(u * 7 + v * 13) % 17 === 0) ? '#86d080' : null) : (blk.kind === 'plaza' || blk.kind === 'tower') ? tile('p', '#f6e2c6', (f, u, v) => (Math.floor(u) + Math.floor(v) * 2) % 8 === 0 ? '#ecd2b0' : null) : tile('b', '#e6dff0');
     else img = tile('w', '#f1ecf7', (f, u, v) => (Math.floor(u) % 8 === 0 || Math.floor(v) % 4 === 0) ? '#e2dbee' : null);
     const p = iso(i, j);
     x.drawImage(img, p.x + N * TW - img.ax, p.y + 8 - img.ay);
   }
   ground = c;
+}
+function drawBoard(bd, ox, oy, faded) {
+  const P = boardPos(bd), r = rentOf(bd), x = Math.round(P.x - ox), y = Math.round(P.y - oy), big = bd.type === 'screen';
+  const w = big ? 26 : 22, h = big ? 16 : 12;
+  g.save(); if (faded) g.globalAlpha = .45;
+  if (big) g.transform(1, .5, 0, 1, x - w / 2, y - h / 2 - w / 4); else g.translate(x - w / 2, y - h / 2);
+  g.fillStyle = OUT; g.fillRect(-1, -1, w + 2, h + 2);
+  if (r) {
+    const d = drink(r.d), flash = Math.floor(T * 3 + bd.id) % 4;
+    g.fillStyle = flash === 0 ? '#ffffff' : big ? shade(d.col, .45) : '#fffaf2'; g.fillRect(0, 0, w, h);
+    g.fillStyle = OUT; g.fillRect(3, 2, 6, h - 4); g.fillStyle = '#ffffff'; g.fillRect(4, 3, 4, h - 6); g.fillStyle = d.col; g.fillRect(4, 5 + (big ? Math.floor(T * 4) % 2 : 0), 4, h - 8);
+    g.fillStyle = '#ff6fa8'; g.fillRect(11, 3, w - 14, 2); g.fillStyle = OUT; g.fillRect(11, 7, w - 15, 1); if (big) g.fillRect(11, 10, w - 18, 1);
+  } else {
+    g.fillStyle = big ? '#5b6178' : '#e8e2f0'; g.fillRect(0, 0, w, h);
+    g.fillStyle = big ? (Math.floor(T * 2 + bd.id) % 2 ? '#ff6fa8' : '#8d8fa8') : '#ff6fa8';
+    g.fillRect(w / 2 - 3, h / 2 - 1, 7, 2); g.fillRect(w / 2 - 1, h / 2 - 3, 2, 7);
+  }
+  g.restore();
+  if (!big) { g.fillStyle = OUT; g.fillRect(x - 7, y + h / 2, 2, 7); g.fillRect(x + 5, y + h / 2, 2, 7); }
 }
 
 // ================= PEOPLE + TRENDS =================
@@ -428,7 +522,7 @@ const reachR = () => 40 * drink(trendDrink).hype * adMult() * PERKS().reach;
 function infect(p, delay = 0) { if (p.inf || p.buyer) return; p.inf = 1; p.infT = -delay; p.spread = false; }
 function visiblePeople() { return people; }
 function startTrend(p) {
-  trend = { count: 0, coins: 0, quiet: 0, total: people.length, done: false, drink: trendDrink, missed: 0 };
+  trend = { count: 0, coins: 0, quiet: 0, total: people.length, done: false, drink: trendDrink, missed: 0, fired: {} };
   infect(p); SFX.launch(); buzz(20); bump('launches', 1);
 }
 function updateTrend(dt) {
@@ -437,7 +531,19 @@ function updateTrend(dt) {
   for (const p of people) {
     if (p.inf !== 1) continue;
     const before = p.infT; p.infT += dt;
-    if (before <= 0 && p.infT > 0) { trend.count++; fresh = true; const q = personPos(p); rings.push({ x: q.x, y: q.y, r: 2, max: R, l: .5 }); SFX.spread(trend.count); }
+    if (before <= 0 && p.infT > 0) {
+      trend.count++; fresh = true; const q = personPos(p); rings.push({ x: q.x, y: q.y, r: 2, max: R, l: .5 }); SFX.spread(trend.count);
+      for (const bd of boards) { // a rented billboard near someone who caught it blasts the trend around it
+        if (trend.fired[bd.id] || !rentOf(bd)) continue;
+        const base = boardBase(bd), B = BOARD[bd.type];
+        if (Math.hypot(q.x - base.x, (q.y - base.y) * 2) > B.radius * 2) continue;
+        trend.fired[bd.id] = true; const bp = boardPos(bd);
+        rings.push({ x: bp.x, y: bp.y, r: 4, max: B.radius, l: .9, big: true }); rings.push({ x: base.x, y: base.y, r: 4, max: B.radius, l: .9, big: true });
+        const near = []; for (const o of people) if (!o.inf && !o.buyer) { const w = personPos(o), d = Math.hypot(w.x - base.x, (w.y - base.y) * 1.6); if (d < B.radius * 1.3) near.push([d, o]); }
+        near.sort((a2, c2) => a2[0] - c2[0]).slice(0, B.blast + D.ads.influencers).forEach(([d, o], k) => infect(o, .3 + k * .08));
+        pops.push({ x: bp.x, y: bp.y - 16, text: 'AD BLAST!', l: 1.2 }); SFX.launch();
+      }
+    }
     if (p.infT > 0 && !p.spread) { // each person passes it on to their 2 nearest neighbours within reach
       p.spread = true; const q = personPos(p), near = [];
       for (const o of people) if (!o.inf && !o.buyer) { const w = personPos(o), d = Math.hypot(w.x - q.x, (w.y - q.y) * 1.6); if (d < R) near.push([d, o]); }
@@ -539,10 +645,16 @@ function render() {
   for (const it of items) {
     if (it.b) {
       const b = it.b, x = it.p.x - ox, y = it.p.y - oy;
-      if (b.kind === 'bld') {
-        const img = bldImg(b); g.drawImage(img, x - img.ax, y - img.ay);
-        if (b.sign) { const sx = x - 30, sy = y - b.h + 2, col = ['#ff6fa8', '#5fd3ff', '#ffc23d', '#7fe0b0'][b.seed % 4]; g.fillStyle = OUT; g.fillRect(sx - 1, sy - 1, 7, 18); g.fillStyle = Math.sin(T * 3 + b.seed) > -.8 ? col : shade(col, -.3); g.fillRect(sx, sy, 5, 16); g.fillStyle = '#fff'; for (let k = 0; k < 3; k++) g.fillRect(sx + 1, sy + 2 + k * 5, 3, 2); }
-        const adLvl = D.ads.billboards; if (adLvl && b.seed % 3 === 0 && D.districts.includes(b.di)) { const by = y - b.h - 14; g.fillStyle = OUT; g.fillRect(x - 13, by - 1, 26, 12); g.fillStyle = '#fff'; g.fillRect(x - 12, by, 24, 10); g.fillStyle = drink(trendDrink).col; g.fillRect(x - 10, by + 2, 6, 6); g.fillStyle = '#ff6fa8'; g.fillRect(x - 2, by + 3, 12, 1); g.fillRect(x - 2, by + 6, 9, 1); g.fillStyle = OUT; g.fillRect(x - 1, by + 11, 2, 4); }
+      if (b.kind !== 'park' && b.kind !== 'plaza') {
+        const img = bldImg(b), L = x - img.ax, Tp = y - img.ay;
+        const faded = y > LH * .42 && L < LW * .68 && L + img.width > LW * .32 && Tp < LH * .62;
+        if (faded) g.globalAlpha = .32;
+        g.drawImage(img, L, Tp);
+        g.globalAlpha = 1;
+        if (b.kind === 'akiba' || b.kind === 'shop' || b.kind === 'mid') { const sx = x + 26, sy = y - b.faceH * .7 - 8, col = ['#ff6fa8', '#5fd3ff', '#ffc23d', '#7fe0b0', '#b9a6ff'][b.seed % 5]; if (b.faceH > 16 && !faded) { g.fillStyle = OUT; g.fillRect(sx - 1, sy - 1, 7, 18); g.fillStyle = Math.sin(T * 3 + b.seed) > -.8 ? col : shade(col, -.3); g.fillRect(sx, sy, 5, 16); g.fillStyle = '#fff'; for (let k = 0; k < 3; k++) g.fillRect(sx + 1, sy + 2 + k * 5, 3, 2); } }
+        if ((b.kind === 'glass' || b.kind === 'sky' || b.kind === 'tower') && Math.floor(T * 1.5 + b.seed) % 2) { g.fillStyle = '#ff3d3d'; g.fillRect(x - 1, y - b.roofH - (b.kind === 'tower' ? 2 : 6), 3, 2); }
+        if (b.kind === 'tower' && !faded) text('TOKYO TOWER', x, y - b.roofH - 16, 8, '#ffffff');
+        for (const bd of boards) if (bd.b === b) drawBoard(bd, ox, oy, faded || !D.districts.includes(b.di));
       } else if (b.kind === 'park') {
         for (const [di, dj, k] of [[-1, -1, 0], [1, -1, 1], [-1, 1, 2], [1, 1, 0], [0, 0, 1]]) { const q = iso(b.ci + di * .55, b.cj + dj * .55), t = treeImg[(k + b.seed) % 3]; g.drawImage(t, q.x - ox - t.ax, q.y - oy - t.ay); }
       } else { g.fillStyle = '#9fd8f5'; g.beginPath(); g.ellipse(x, y, 14, 7, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = OUT; g.stroke(); g.fillStyle = '#ffffff'; g.fillRect(x - 1, y - 6 - (Math.floor(T * 4) % 2), 2, 6); }
@@ -568,7 +680,7 @@ function render() {
       if (aiming && Math.floor(T * 3) % 2) { g.fillStyle = '#ff6fa8'; g.fillRect(x, y - 15, 1, 2); }
     }
   }
-  for (const r of rings) { g.globalAlpha = Math.max(0, r.l * 2); g.strokeStyle = '#ff6fa8'; g.beginPath(); g.ellipse(r.x - ox, r.y - oy, r.r, r.r / 2, 0, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1; }
+  for (const r of rings) { g.globalAlpha = Math.max(0, r.l * (r.big ? 1.2 : 2)); g.strokeStyle = r.big ? '#ffc23d' : '#ff6fa8'; g.beginPath(); g.ellipse(r.x - ox, r.y - oy, r.r, r.r / 2, 0, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1; }
   for (const p of parts) { g.fillStyle = p.c; g.fillRect(R(p.x - ox), R(p.y - oy), 2, 2); }
   for (const p of pops) { g.globalAlpha = Math.min(1, p.l * 2); text(p.text, R(p.x - ox), R(p.y - oy), 8, '#ffc23d'); g.globalAlpha = 1; }
   for (let di = 0; di < 4; di++) if (!D.districts.includes(di)) { const p = iso(di & 1 ? N * .75 : N * .25, di & 2 ? N * .75 : N * .25); text(DISTRICTS[di].name, R(p.x - ox), R(p.y - oy - 60), 8, '#ffffff'); text(`🔒 ${fmtN(DISTRICTS[di].cost)}●`, R(p.x - ox), R(p.y - oy - 46), 8, '#ffc23d'); }
@@ -625,6 +737,7 @@ const MT = {
   machines: { txt: n => `OWN ${n} MACHINE SPOTS`, tiers: [3, 4, 6, 8, 11, 15] },
   ups: { txt: n => `UPGRADE ${n} TIMES`, tiers: [2, 4, 6, 9, 12, 16] },
   drinks: { txt: n => `UNLOCK ${n} NEW DRINKS`, tiers: [1, 1, 2, 2, 3, 3] },
+  rent: { txt: n => n === 1 ? 'RENT A BILLBOARD' : `RENT ${n} BILLBOARDS`, tiers: [1, 2, 3, 4, 6, 8] },
   earned: { txt: n => `EARN ${fmtN(n)} FROM TRENDS`, tiers: [150, 600, 2000, 7000, 20000, 60000] },
 };
 function newMission(existing) {
@@ -694,13 +807,41 @@ function drinksSheet() {
   }));
 }
 function adsSheet() {
-  listSheet('ADS', `YOUR TRENDS SPREAD <span class="tag">${Math.round(adMult() * 100 - 100)}%</span> FARTHER`, ADS.map(a => ({
-    name: `${a.name} · LV ${D.ads[a.id]}`, txt: a.txt, right: D.ads[a.id] >= 5 ? 'MAX' : `● ${fmtN(adCost(a))}`,
-    on: () => {
-      if (D.ads[a.id] >= 5) return;
-      const c = adCost(a); if (D.coins < c) { toast(`NEED ${fmtN(c - D.coins)} MORE ●`); SFX.bad(); return; }
-      D.coins -= c; D.ads[a.id]++; SFX.upgrade(); bump('ups', 1); toast(`${a.name} LV ${D.ads[a.id]}!`); save(); adsSheet();
-    } })));
+  const mine = boards.filter(bd => rentOf(bd));
+  const rows = mine.map(bd => { const r = rentOf(bd); return { name: BOARD[bd.type].name, col: drink(r.d).col, txt: `${DISTRICTS[bd.b.di].name} · ADVERTISING ${drink(r.d).name} · ${fmt(r.until - Date.now())} LEFT`, right: '▶', on: () => { const p = boardPos(bd); camX = p.x - LW / 2; camY = p.y - LH / 2; clampCam(); openBoard(bd); } }; });
+  rows.push({ name: '🔍 FIND A FREE BILLBOARD', txt: 'ROOFTOP BOARDS + GIANT LED SCREENS ALL OVER TOKYO. TAP ONE TO RENT IT.', right: '▶', on: () => {
+    const free = boards.filter(bd => !rentOf(bd) && D.districts.includes(bd.b.di));
+    if (!free.length) { toast('ALL BILLBOARDS RENTED! UNLOCK A DISTRICT'); return; }
+    const c = { x: camX + LW / 2, y: camY + LH / 2 }; free.sort((a2, b2) => Math.hypot(boardPos(a2).x - c.x, boardPos(a2).y - c.y) - Math.hypot(boardPos(b2).x - c.x, boardPos(b2).y - c.y));
+    const p = boardPos(free[0]); camX = p.x - LW / 2; camY = p.y - LH / 2; clampCam(); openBoard(free[0]); } });
+  for (const a of ADS) rows.push({ name: `${a.name} · LV ${D.ads[a.id]}`, txt: a.txt + (a.id === 'influencers' ? ' + BILLBOARD BLASTS HIT +1 PERSON' : ''), right: D.ads[a.id] >= 5 ? 'MAX' : `● ${fmtN(adCost(a))}`,
+    on: () => { if (D.ads[a.id] >= 5) return; const c = adCost(a); if (D.coins < c) { toast(`NEED ${fmtN(c - D.coins)} MORE ●`); SFX.bad(); return; } D.coins -= c; D.ads[a.id]++; SFX.upgrade(); bump('ups', 1); toast(`${a.name} LV ${D.ads[a.id]}!`); save(); adsSheet(); } });
+  listSheet('ADS', `YOU RENT <span class="tag">${mine.length}</span> BILLBOARDS · TRENDS SPREAD <span class="tag">+${Math.round(adMult() * 100 - 100)}%</span>`, rows);
+}
+function openBoard(bd) {
+  openSheet('sInfo'); const B = BOARD[bd.type], r = rentOf(bd), cost = boardCost(bd), dur = RENT_MS * (Billing.isPro() ? 2 : 1);
+  if (!D.districts.includes(bd.b.di)) { $('infoTitle').textContent = B.name; $('infoBody').innerHTML = `UNLOCK ${DISTRICTS[bd.b.di].name} FIRST`; $('infoList').innerHTML = ''; $('bInfoAct').disabled = true; $('bInfoAct').textContent = 'LOCKED'; return; }
+  let adDrink = r ? r.d : (D.machines.map(m => m.d).sort((a2, b2) => drink(b2).price - drink(a2).price)[0] || 'ramune');
+  $('infoTitle').textContent = `${B.name} · ${DISTRICTS[bd.b.di].name}`;
+  const body = () => `${r ? `<span class="tag">YOURS · ${fmt(r.until - Date.now())} LEFT</span><br>` : ''}WHEN A TREND REACHES THIS AREA IT <span class="tag">BLASTS ${B.blast + D.ads.influencers} PEOPLE</span><br>MACHINES NEARBY SELL <span class="tag">+${Math.round(B.boost * 100)}%</span> (MORE IF SAME DRINK)<br>${r ? 'TAP A DRINK TO CHANGE THE AD:' : 'PICK THE DRINK TO ADVERTISE:'}`;
+  $('infoBody').innerHTML = body();
+  const list = $('infoList'); list.innerHTML = '';
+  DRINKS.filter(x => hasDrink(x.id)).forEach(x => {
+    const el = document.createElement('button'); el.className = 'item' + (x.id === adDrink ? ' sel' : ''); el.appendChild(iconCanvas(x.col));
+    el.insertAdjacentHTML('beforeend', `<div class="grow"><b>${x.name}</b><br>IN ${D.machines.filter(m => m.d === x.id).length} MACHINES</div>`);
+    el.onclick = () => { adDrink = x.id; if (r) { r.d = x.id; save(); } SFX.click(); list.querySelectorAll('.item').forEach(e => e.classList.remove('sel')); el.classList.add('sel'); };
+    list.appendChild(el);
+  });
+  const btn = $('bInfoAct'); btn.disabled = false;
+  btn.innerHTML = `${r ? 'EXTEND' : 'RENT'} ${Math.round(dur / 60000)} MIN<small>● ${fmtN(cost)}${Billing.isPro() ? ' · ★PRO 2X TIME' : ''}</small>`;
+  btn.onclick = () => {
+    if (D.coins < cost) { toast(`NEED ${fmtN(cost - D.coins)} MORE ●`); SFX.bad(); return; }
+    D.coins -= cost; const now = Date.now(), cur = rentOf(bd);
+    D.rent[bd.id] = { d: adDrink, until: (cur ? cur.until : now) + dur };
+    if (!cur) bump('rent', 1);
+    SFX.viral(); toast(cur ? 'RENTAL EXTENDED!' : 'BILLBOARD RENTED!'); save(); closeSheets();
+    const p = boardPos(bd); for (let k = 0; k < 20; k++) parts.push({ x: p.x, y: p.y, vx: (Math.random() - .5) * 90, vy: -50 - Math.random() * 60, l: .7, c: k % 2 ? '#ffc23d' : '#ff6fa8' });
+  };
 }
 function launchSheet(daily) {
   listSheet('WHICH DRINK GOES VIRAL?', 'PEOPLE BUY IT FROM MACHINES THAT STOCK IT<br>(OTHER MACHINES ONLY GET HALF)', DRINKS.filter(d => hasDrink(d.id)).map(d => {
@@ -762,6 +903,7 @@ function tapWorld(sx, sy) {
   let hit = null, hd = 14;
   for (const m of D.machines) { const s = spots[m.s], p = iso(s.i, s.j), img = mImg(m), d = Math.hypot(p.x - wx, (p.y - img.ay / 2) - wy); if (d < Math.max(hd, img.ax + 2)) { hd = d; hit = m; } }
   if (hit) { openMachine(hit); SFX.click(); return; }
+  for (const bd of boards) { const P = boardPos(bd), tall = bd.type === 'screen'; if (Math.abs(P.x - wx) < (tall ? 16 : 13) && Math.abs(P.y + (tall ? 0 : 3) - wy) < (tall ? 16 : 11)) { openBoard(bd); SFX.click(); return; } }
   for (const s of spots) { if (machineAt(s.id) || !unlocked(s.i, s.j)) continue; const p = iso(s.i, s.j); if (Math.hypot(p.x - wx, (p.y - wy) * 2) < 13) { openSpot(s); SFX.click(); return; } }
   const i = Math.round((wx / TW + wy / (TW / 2)) / 2), j = Math.round((wy / (TW / 2) - wx / TW) / 2);
   if (inMap(i, j) && !unlocked(i, j)) { openDistrict(distOf(i, j)); return; }
