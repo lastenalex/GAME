@@ -106,7 +106,7 @@
 <!-- MENU -->
 <div class="ui on split" id="sMenu" style="justify-content:space-between">
   <div class="topbar">
-    <span>LV <b id="mLv">1</b></span>
+    <span>LV <b id="mLv">1</b> · <span style="color:var(--cyan)">▶</span> <b id="mRuns">5/5</b></span>
     <span><span class="tag">●</span> <b id="mCoins">0</b></span>
     <button class="icon-btn" id="bMute" aria-label="Toggle sound">♪ ON</button>
   </div>
@@ -165,6 +165,8 @@
     <h2 class="title" style="font-size:22px">PIP PRO</h2>
     <table class="cmp">
       <tr><th></th><th>FREE</th><th>★ PRO</th></tr>
+      <tr><td>RUNS</td><td>5 (+1 / 15 MIN)</td><td>UNLIMITED</td></tr>
+      <tr><td>DAILY RUN</td><td>1 TRY</td><td>UNLIMITED</td></tr>
       <tr><td>COINS</td><td>1X</td><td>2X</td></tr>
       <tr><td>HEARTS</td><td>3</td><td>4</td></tr>
       <tr><td>FEVER TIME</td><td>6 SEC</td><td>10 SEC</td></tr>
@@ -195,6 +197,17 @@
   <button class="btn go" id="bGift">CLAIM</button>
 </div>
 
+<!-- OUT OF RUNS -->
+<div class="ui dim" id="sNoRuns">
+  <h2 class="title" style="font-size:20px">OUT OF RUNS</h2>
+  <div class="stats">NEXT FREE RUN IN</div>
+  <div class="big" id="nrTimer">15:00</div>
+  <div class="row" style="justify-content:center" id="nrPips"></div>
+  <button class="btn gold" id="bNrPro">★ UNLIMITED RUNS WITH PRO<small>3 DAYS FREE, THEN $7.99/MONTH</small></button>
+  <button class="btn" id="bNrAd">▶ WATCH AD FOR +1 RUN<small id="nrAdLeft">3 LEFT TODAY</small></button>
+  <button class="link" id="bNrBack">BACK</button>
+</div>
+
 <!-- REWARDED AD (placeholder) -->
 <div class="ui solid" id="sAd">
   <div class="adbox"><span style="font-size:14px;color:#ccc">AD</span><span>YOUR AD NETWORK HERE</span><span id="adT" style="font-size:28px;color:#fff">3</span></div>
@@ -214,7 +227,7 @@ const KEY = 'pixelpip_v1';
 let D = {};
 try { D = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
 D = Object.assign({ best: 0, coins: 0, hero: 'pip', owned: ['pip'], pro: false, level: 1, xp: 0, missions: [], runs: 0,
-  daily: {}, streak: 0, lastDaily: '', giftDay: '', giftStreak: 0, mute: false }, D);
+  daily: {}, dailyTries: {}, energy: 5, energyTs: Date.now(), adRuns: {}, streak: 0, lastDaily: '', giftDay: '', giftStreak: 0, mute: false }, D);
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) {} };
 const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
 const yesterdayKey = () => { const d = new Date(); d.setDate(d.getDate() - 1); return dayKey(d); };
@@ -586,11 +599,46 @@ function newRun(m, boost = false) {
   if (boost) { startFever(true); banner = { text: 'BOOST!', t: 1.5 }; }
   D.runs++; save();
 }
-function tryBoost() {
-  const cost = PERKS().boostCost;
-  if (cost && D.coins < cost) { toast(`NEED ${cost - D.coins} MORE ● · FREE WITH PRO`); SFX.hurt(); return; }
-  D.coins -= cost; save();
-  newRun(state === 'over' ? mode : 'endless', true);
+// ---- runs (energy): free players get 5, +1 every 15 min; PRO is unlimited ----
+const MAX_RUNS = 5, REFILL_MS = 15 * 60 * 1000, AD_RUNS_PER_DAY = 3;
+function regen() {
+  if (D.energy >= MAX_RUNS) { D.energyTs = Date.now(); return; }
+  const gained = Math.floor((Date.now() - D.energyTs) / REFILL_MS);
+  if (gained > 0) { D.energy = Math.min(MAX_RUNS, D.energy + gained); D.energyTs += gained * REFILL_MS; if (D.energy >= MAX_RUNS) D.energyTs = Date.now(); save(); }
+}
+const msToNext = () => Math.max(0, REFILL_MS - (Date.now() - D.energyTs));
+const fmt = ms => { const t = Math.ceil(ms / 1000); return `${Math.floor(t / 60)}:${String(t % 60).padStart(2, '0')}`; };
+const runsLabel = () => Billing.isPro() ? '∞' : `${D.energy}/${MAX_RUNS}`;
+function startRun(m, boost = false) {
+  regen();
+  const pro = Billing.isPro();
+  if (m === 'daily' && !pro && (D.dailyTries[dayKey()] || 0) >= 1) { toast('1 DAILY TRY · UNLIMITED WITH PRO'); SFX.hurt(); openPro(); return; }
+  if (!pro && D.energy <= 0) { outOfRuns(); return; }
+  if (boost) {
+    const cost = PERKS().boostCost;
+    if (cost && D.coins < cost) { toast(`NEED ${cost - D.coins} MORE ● · FREE WITH PRO`); SFX.hurt(); return; }
+    D.coins -= cost;
+  }
+  if (!pro) { if (D.energy >= MAX_RUNS) D.energyTs = Date.now(); D.energy--; }
+  if (m === 'daily') D.dailyTries[dayKey()] = (D.dailyTries[dayKey()] || 0) + 1;
+  save();
+  newRun(m, boost);
+}
+function tryBoost() { startRun(state === 'over' ? mode : 'endless', true); }
+let nrIv = null, nrBack = 'sMenu';
+function outOfRuns() {
+  nrBack = state === 'over' ? 'sOver' : 'sMenu';
+  const tick = () => {
+    regen();
+    if (D.energy > 0) { clearInterval(nrIv); toast('+1 RUN READY!'); SFX.power(); refreshMenu(); show(nrBack); return; }
+    $('nrTimer').textContent = fmt(msToNext());
+  };
+  const left = AD_RUNS_PER_DAY - (D.adRuns[dayKey()] || 0);
+  $('nrAdLeft').textContent = left > 0 ? `${left} LEFT TODAY` : 'NONE LEFT TODAY';
+  $('bNrAd').disabled = left <= 0; $('bNrAd').style.opacity = left > 0 ? 1 : .5;
+  $('nrPips').innerHTML = Array.from({ length: MAX_RUNS }, () => '<span style="color:#4b3a7c;font-size:16px">▶</span>').join('');
+  tick(); clearInterval(nrIv); nrIv = setInterval(tick, 1000);
+  SFX.hurt(); show('sNoRuns');
 }
 function startFever(silent) {
   P.fever = PERKS().fever; P.fm = 0; run.fevers++;
@@ -642,7 +690,9 @@ function gameOver() {
   renderMissions($('oMissions'), true);
   const hint = $('oProHint');
   hint.hidden = Billing.isPro();
-  hint.innerHTML = `WITH ★PRO THIS RUN: <b>+${newCoins} MORE ●</b>, 4 HEARTS, 10S FEVER, FREE BOOST →`;
+  regen();
+  hint.innerHTML = `WITH ★PRO THIS RUN: <b>+${newCoins} MORE ●</b>, 4 HEARTS, 10S FEVER · <b>UNLIMITED RUNS</b> (YOU HAVE ${D.energy} LEFT) →`;
+  $('bAgain').innerHTML = Billing.isPro() ? '▶ PLAY AGAIN' : `▶ PLAY AGAIN<small>${D.energy > 0 ? D.energy + ' RUNS LEFT' : 'OUT OF RUNS'}</small>`;
   const rv = $('bRevive');
   rv.hidden = run.revives >= pk.revives;
   rv.textContent = Billing.isPro() ? `♥ FREE REVIVE (${pk.revives - run.revives} LEFT)` : '♥ REVIVE (WATCH AD)';
@@ -1015,7 +1065,7 @@ function moveFocus(dir) {
 function activate() { const el = document.activeElement; if (el && activeUI() && activeUI().contains(el)) el.click(); else { const p = preferred(); if (p) { p.focus(); p.click(); } } }
 function goBack() {
   const u = activeUI(); if (!u) return;
-  if (u.id === 'sPro') $('bProClose').click(); else if (u.id === 'sShop') $('bShopClose').click(); else if (u.id === 'sOver') $('bHome').click(); else if (u.id === 'sGift') $('bGift').click();
+  if (u.id === 'sPro') $('bProClose').click(); else if (u.id === 'sShop') $('bShopClose').click(); else if (u.id === 'sOver') $('bHome').click(); else if (u.id === 'sGift') $('bGift').click(); else if (u.id === 'sNoRuns') $('bNrBack').click();
 }
 const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 1900); };
 function refreshBoost() {
@@ -1024,8 +1074,12 @@ function refreshBoost() {
 }
 function refreshMenu() {
   ensureMissions();
-  $('dayNum').textContent = dayNum();
+  regen();
   $('mBest').textContent = D.best; $('mCoins').textContent = D.coins; $('mLv').textContent = D.level; $('mStreak').textContent = D.streak;
+  $('mRuns').textContent = runsLabel();
+  const tried = !Billing.isPro() && (D.dailyTries[dayKey()] || 0) >= 1;
+  $('bDaily').innerHTML = `★ DAILY #${dayNum()}<small>${Billing.isPro() ? 'UNLIMITED TRIES' : tried ? 'DONE · BACK TOMORROW' : '1 TRY TODAY'}</small>`;
+  $('bPlay').innerHTML = Billing.isPro() ? '▶ PLAY' : `▶ PLAY<small>${D.energy > 0 ? D.energy + '/' + MAX_RUNS + ' RUNS' : 'NEXT RUN IN ' + fmt(msToNext())}</small>`;
   $('proLbl').textContent = Billing.isPro() ? 'PRO ✓' : 'PRO';
   $('bMute').textContent = D.mute ? '♪ OFF' : '♪ ON';
   refreshBoost();
@@ -1087,15 +1141,20 @@ $('bBuy').onclick = async () => {
   if (proBack === 'sOver' && run) {
     const pk = PERKS(); $('oProHint').hidden = true; $('bDouble').hidden = true;
     $('bRevive').hidden = run.revives >= pk.revives; $('bRevive').textContent = `♥ FREE REVIVE (${pk.revives - run.revives} LEFT)`;
-    refreshBoost(); show('sOver');
+    refreshBoost(); $('bAgain').innerHTML = '▶ PLAY AGAIN'; show('sOver');
   } else { refreshMenu(); show('sMenu'); }
+  refreshMenu();
 };
 $('bProClose').onclick = () => { if (proBack === 'sOver') show('sOver'); else { refreshMenu(); show('sMenu'); } };
-$('bPlay').onclick = () => newRun('endless');
-$('bDaily').onclick = () => newRun('daily');
+$('bPlay').onclick = () => startRun('endless');
+$('bDaily').onclick = () => startRun('daily');
 $('bBoost').onclick = tryBoost;
 $('bBoost2').onclick = tryBoost;
-$('bAgain').onclick = () => newRun(mode);
+$('bAgain').onclick = () => startRun(mode === 'daily' ? 'endless' : mode);
+$('bNrPro').onclick = () => { clearInterval(nrIv); openPro(); };
+$('bNrAd').onclick = () => { clearInterval(nrIv); showAd(() => { D.adRuns[dayKey()] = (D.adRuns[dayKey()] || 0) + 1; D.energy++; save(); toast('+1 RUN!'); refreshMenu(); $('bAgain').innerHTML = `▶ PLAY AGAIN<small>${D.energy} RUNS LEFT</small>`; show(nrBack); }); };
+$('bNrBack').onclick = () => { clearInterval(nrIv); refreshMenu(); show(nrBack); };
+setInterval(() => { if (state === 'menu' && activeUI() && activeUI().id === 'sMenu') refreshMenu(); }, 1000);
 $('bHome').onclick = home;
 $('oProHint').onclick = openPro;
 $('bShop').onclick = () => { renderShop(); show('sShop'); };

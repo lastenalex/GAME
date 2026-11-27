@@ -40,6 +40,8 @@ No forced ads. There are only two optional "watch ad" buttons after a run: **Rev
 ## FREE vs PRO ($7.99/mo or $49.99/yr)
 | | FREE | PRO |
 |---|---|---|
+| Runs | 5, +1 every 15 min (3 extra/day via ads) | Unlimited |
+| Daily Run | 1 try | Unlimited tries |
 | Coins | 1× | 2× |
 | Hearts | 3 | 4 |
 | Fever time | 6s | 10s |
