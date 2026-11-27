@@ -1,6 +1,8 @@
-# Pixel Pip: Vending Empire 🥤🏙️
+# Pixel Pip: Vending Empire 🥤🏙️ (3D)
 
-A cute isometric (45°), neon night-time pixel-art game set in a big Tokyo that already exists. You don't build the city: you build a **vending machine empire** inside it.
+A 3D neon night-time Tokyo built with three.js: lit skyscrapers, giant animated LED screens, vertical neon signs, a red lattice tower, scramble crossings and crowds on the sidewalks. Glow (bloom) post-processing, and buildings fade when they block your view.
+
+Controls: drag to move, pinch or scroll to zoom, two fingers or right-drag to rotate, plus the + / − buttons. Vending machines only go against building walls, facing the street, like in real Tokyo (never in parks).
 
 ## How it plays
 - **Tap a pink + on any sidewalk** to place a vending machine. It earns coins every second, even while the app is closed.
@@ -8,7 +10,7 @@ A cute isometric (45°), neon night-time pixel-art game set in a big Tokyo that 
 - **Trendy drinks**: unlock Ramune Soda, Matcha Latte, Bubble Tea, White Peach Tea, Melon Cream Soda, Sakura Milk, Yuzu Sparkling (plus Galaxy Energy for PRO), and choose what each machine stocks.
 - **Rent billboards**: tap any rooftop billboard or giant LED screen on Tokyo's skyscrapers and rent it for 30 minutes (60 with PRO). It runs your drink ad, blasts trends to the people around it, and boosts nearby machines. Posters and Influencers are global ad upgrades.
 - **Tokyo**: glass skyscrapers, stepped towers with helipads and red blinking lights, a red lattice tower landmark, scramble crossings and neon signs. Buildings in front of the middle of the screen fade so you can always see the street.
-- **LAUNCH TREND**: pick a drink and tap one person. Everyone passes it to their 2 nearest neighbours, and everyone who catches it walks to your machines that stock that drink and buys. **80% = VIRAL** = 2× sales.
+- **LAUNCH TREND (social media)**: pick a drink and tap who posts it first. The post reaches their followers all over Tokyo (glowing arcs), and some of them share it again. ★ Influencers (gold stars) reach far more people. A live counter shows views, likes and shares on "PipTok". The old rule: tap one person. Everyone passes it to their 2 nearest neighbours, and everyone who catches it walks to your machines that stock that drink and buys. **80% = VIRAL** = 2× sales.
 - **Unlock districts**: Shibuya → Harajuku → Akihabara → Shinjuku, each with more sidewalks and more people.
 - **Zoom**: pinch, mouse wheel, +/− buttons, or LB/RB on a controller. Drag to move around.
 - Real-life scale: a vending machine is just a bit taller than a person.
