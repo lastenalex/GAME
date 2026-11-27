@@ -111,9 +111,9 @@
     <button class="icon-btn" id="bMute" aria-label="Toggle sound">♪ ON</button>
   </div>
   <div class="col" style="margin-top:42px">
-    <h1 class="title">PIXEL PIP<small>TOKYO RUN</small></h1>
-    <div class="sub">TAP = JUMP · TAP AGAIN = DOUBLE JUMP</div>
-    <div class="sub keys">SPACE / ↑ / ENTER / CONTROLLER A</div>
+    <h1 class="title">PIXEL PIP<small>TOKYO DRIFT</small></h1>
+    <div class="sub">HOLD = DRIFT · LET GO = STRAIGHT</div>
+    <div class="sub keys">HOLD SPACE / ENTER / CONTROLLER A</div>
   </div>
   <div class="col">
     <div class="panel"><h3>MISSIONS</h3><div id="mMissions"></div></div>
@@ -123,7 +123,7 @@
       <button class="btn small cyan" id="bBoost">⚡ BOOST<small id="boostCost">150 ●</small></button>
     </div>
     <div class="row">
-      <button class="btn small" id="bShop">HEROES</button>
+      <button class="btn small" id="bShop">CARS</button>
       <button class="btn small purple" id="bPro">★ <span id="proLbl">PRO</span></button>
     </div>
     <div class="stats">BEST <span id="mBest">0</span>M · STREAK <span id="mStreak">0</span></div>
@@ -153,7 +153,7 @@
 
 <!-- HEROES -->
 <div class="ui solid" id="sShop">
-  <h2 class="title" style="font-size:22px">HEROES</h2>
+  <h2 class="title" style="font-size:22px">CARS</h2>
   <div class="stats"><span class="tag">●</span> <span id="shCoins">0</span></div>
   <div class="heroes" id="heroGrid"></div>
   <button class="btn" id="bShopClose">DONE</button>
@@ -172,8 +172,8 @@
       <tr><td>FEVER TIME</td><td>6 SEC</td><td>10 SEC</td></tr>
       <tr><td>REVIVES</td><td>1 (AD)</td><td>2 FREE</td></tr>
       <tr><td>⚡ BOOST</td><td>150 ●</td><td>FREE</td></tr>
-      <tr><td>HEROES</td><td>6</td><td>ALL 8</td></tr>
-      <tr><td>GOLD TRAIL</td><td>—</td><td>✓</td></tr>
+      <tr><td>CARS</td><td>6</td><td>ALL 8</td></tr>
+      <tr><td>GOLD GLOW</td><td>—</td><td>✓</td></tr>
       <tr><td>ADS</td><td>OPTIONAL</td><td>NONE</td></tr>
     </table>
   </div>
@@ -325,116 +325,68 @@ function toCanvas(gr, pal) {
   for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const v = gr[j][i]; if (v) { x.fillStyle = pal[v] || v; x.fillRect(i, j, 1, 1); } }
   return c;
 }
-const BASEPAL = { K, W: '#ffffff', G: '#ffcc33', R: '#e8433f', H: '#f3ead2', P: '#ff7fa0', Y: '#ffcc33', D: '#d98a12', S2: '#9aa3b8' };
-
-const HEROES = [
-  { id: 'pip',   name: 'PIP',   B: '#ff8a3d', L: '#ffd9a8', S: '#e8433f', E: '#ff9ab0', ear: 'fox',   cost: 0 },
-  { id: 'mint',  name: 'MINT',  B: '#4fd17a', L: '#c8f5b0', S: '#3a6fd8', E: '#c8f5b0', ear: 'frog',  cost: 150 },
-  { id: 'bun',   name: 'BUN',   B: '#f3e9ff', L: '#ffd0e6', S: '#8a4fff', E: '#ff9ab0', ear: 'bunny', cost: 300 },
-  { id: 'frost', name: 'FROST', B: '#7fd8ff', L: '#e6f8ff', S: '#1a5fd8', E: '#e6f8ff', ear: 'cat',   cost: 600 },
-  { id: 'ember', name: 'EMBER', B: '#e8433f', L: '#ffb070', S: '#ffcc33', E: '#ffb070', ear: 'horn',  cost: 1000 },
-  { id: 'ghost', name: 'BOO',   B: '#ffffff', L: '#dfe6ff', S: '#ff5fa8', E: '#ffd0e6', ear: 'cat',   cost: 1600 },
-  { id: 'king',  name: 'KING',  B: '#ffcc33', L: '#fff2b0', S: '#8a4fff', E: '#fff2b0', ear: 'crown', cost: -1 },
-  { id: 'void',  name: 'VOID',  B: '#4b3a7c', L: '#8a6fff', S: '#2ef2c4', E: '#2ef2c4', ear: 'horn',  cost: -1 },
-];
-function heroSprite(h, frame) { // 0,1 = run, 2 = jump
-  const gr = grid(16, 16);
-  const cy = frame === 2 ? 8.2 : 8.6, ry = frame === 2 ? 5.6 : 5.2, rx = frame === 2 ? 5.2 : 5.6;
-  for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) { const dx = (i + .5 - 8) / rx, dy = (j + .5 - cy) / ry; if (dx * dx + dy * dy <= 1) gr[j][i] = 'B'; }
-  let top = 16; for (let j = 0; j < 16; j++) if (gr[j].includes('B')) { top = j; break; }
-  const set = (i, j, v) => { if (i >= 0 && j >= 0 && i < 16 && j < 16) gr[j][i] = v; };
-  const ears = {
-    fox:   () => { [[4,1],[5,1],[6,1],[5,2],[9,1],[10,1],[11,1],[10,2]].forEach(([i, d]) => set(i, top - d, 'B')); set(5, top - 1, 'E'); set(10, top - 1, 'E'); },
-    cat:   () => { [[4,1],[5,1],[4,2],[10,1],[11,1],[11,2]].forEach(([i, d]) => set(i, top - d, 'B')); },
-    bunny: () => { for (let d = 1; d <= 4; d++) { set(5, top - d, 'B'); set(6, top - d, 'E'); set(9, top - d, 'B'); set(10, top - d, 'E'); } },
-    frog:  () => { [[4,1],[5,1],[6,1],[9,1],[10,1],[11,1],[5,2],[10,2]].forEach(([i, d]) => set(i, top - d, 'B')); },
-    horn:  () => { set(4, top - 1, 'H'); set(4, top - 2, 'H'); set(11, top - 1, 'H'); set(11, top - 2, 'H'); },
-    crown: () => { for (let i = 5; i <= 10; i++) set(i, top - 1, 'G'); [5, 7, 8, 10].forEach(i => set(i, top - 2, 'G')); set(5, top - 3, 'G'); set(10, top - 3, 'G'); set(7, top - 1, 'R'); set(8, top - 1, 'R'); },
-  };
-  ears[h.ear]();
-  for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) if (gr[j][i] === 'B' && j >= cy + 1 && i >= 6) gr[j][i] = 'L';
-  for (let i = 0; i < 16; i++) if (gr[top + 1] && gr[top + 1][i] === 'B') gr[top + 1][i] = 'S';
-  set(10, top + 3, 'W'); set(11, top + 3, 'K'); set(10, top + 4, 'W'); set(11, top + 4, 'K');
-  set(12, top + 5, 'P');
-  if (h.ear === 'frog') { set(5, top - 1, 'W'); set(10, top - 1, 'W'); }
-  const o = outline(gr);
-  // ribbon tails + feet (no outline)
-  const rs = frame === 1 ? [[1, top + 2], [0, top + 1]] : [[1, top + 1], [0, top + 2]];
-  rs.forEach(([i, j]) => { if (i >= 0 && j < 16) o[j][i] = 'S'; });
-  const feet = frame === 0 ? [4, 5, 9, 10] : frame === 1 ? [6, 7, 10, 11] : [6, 9];
-  feet.forEach(i => { o[15][i] = 'K'; });
-  return toCanvas(o, Object.assign({}, BASEPAL, { B: h.B, L: h.L, S: h.S, E: h.E }));
-}
-const heroCache = {};
-const heroFrames = id => heroCache[id] || (heroCache[id] = [0, 1, 2].map(f => heroSprite(HEROES.find(h => h.id === id) || HEROES[0], f)));
 function coinSprite(w) {
   const gr = grid(8, 10), rx = w / 2;
   for (let j = 0; j < 10; j++) for (let i = 0; i < 8; i++) { const dx = (i + .5 - 4) / Math.max(rx, .6), dy = (j + .5 - 5) / 4; if (dx * dx + dy * dy <= 1) gr[j][i] = i >= 4 && w > 2 ? 'D' : 'Y'; }
   const o = outline(gr);
   if (w > 2) { o[3][3] = 'W'; o[4][3] = 'W'; }
-  return toCanvas(o, BASEPAL);
+  return toCanvas(o, { K, Y: '#ffcc33', D: '#d98a12', W: '#ffffff' });
 }
-
-function botSprite(f, zap) {
-  const body = zap ? 'Z' : 'B';
-  const rows = [
-    '......K.....',
-    '......R.....',
-    '...KKKKKK...',
-    '..KBBBBBBK..',
-    '..KVVVVVVK..',
-    '..KVWVVWVK..',
-    '..KBBBBBBK..',
-    '.KKBBBBBBKK.',
-    '.KBBBBBBBBK.',
-    '..KKKKKKKK..',
-    f ? '..KWK..KWK..' : '...KWK..KWK.',
-    f ? '...K....K...' : '....K....K..',
-  ].map(r => r.replace(/B/g, body));
-  return toCanvas(fromStr(rows), { K, B: '#c9ced9', Z: '#ffd23f', V: zap ? '#ff3d3d' : '#2a2f45', W: zap ? '#fff6a0' : '#3ef0ff', R: zap ? '#ffffff' : '#ff3d3d' });
-}
-function droneSprite(f) {
-  const rows = [
-    f ? 'KKKKK....KKKKK' : '.KKK......KKK.',
-    '...K......K...',
-    '..KKKKKKKKKK..',
-    '..KGGGGGGGGK..',
-    '..KGGRWWRGGK..',
-    '...KKKKKKKK...',
-    '....K....K....',
-  ];
-  return toCanvas(fromStr(rows), { K, G: '#4b4f6b', R: '#ff3d8b', W: '#3ef0ff' });
-}
+// top-down cars (facing up)
+const CAR_ROWS = [
+  '..KKKKK..',
+  '.KWBBBWK.',
+  'TKBBBBBKT',
+  'TKBGGGBKT',
+  '.KBGGGBK.',
+  '.KBSBSBK.',
+  '.KBSBSBK.',
+  '.KBSBSBK.',
+  '.KBGGGBK.',
+  'TKBBBBBKT',
+  'TKRBBBRKT',
+  '.KKKKKKK.',
+];
+const CARS = [
+  { id: 'pip',   name: 'PIP GT', B: '#ff8a3d', S: '#fff6e0', N: '#ff8a3d', cost: 0 },
+  { id: 'mint',  name: 'MINT',   B: '#4fd17a', S: '#14402a', N: '#4fd17a', cost: 150 },
+  { id: 'bun',   name: 'SAKURA', B: '#ff9ad5', S: '#ffffff', N: '#ff5fd2', cost: 300 },
+  { id: 'frost', name: 'FROST',  B: '#7fd8ff', S: '#1a5fd8', N: '#3ef0ff', cost: 600 },
+  { id: 'ember', name: 'EMBER',  B: '#e8433f', S: '#ffcc33', N: '#ff3d3d', cost: 1000 },
+  { id: 'ghost', name: 'GHOST',  B: '#f4f6ff', S: '#ff3d8b', N: '#ffffff', cost: 1600 },
+  { id: 'king',  name: 'KING',   B: '#ffcc33', S: '#8a4fff', N: '#ffcc33', cost: -1 },
+  { id: 'void',  name: 'VOID',   B: '#2a2440', S: '#3ef0ff', N: '#3ef0ff', cost: -1 },
+];
+const HEROES = CARS;
+const carPal = (B, S) => ({ K, B, S, W: '#fff6c0', G: '#5a6b9a', R: '#ff3d3d', T: '#05030a' });
+const carCache = {};
+const carSprite = id => carCache[id] || (carCache[id] = toCanvas(fromStr(CAR_ROWS), carPal((CARS.find(c => c.id === id) || CARS[0]).B, (CARS.find(c => c.id === id) || CARS[0]).S)));
+const heroFrames = id => [carSprite(id)];
+const carInfo = () => CARS.find(c => c.id === D.hero) || CARS[0];
+const TRAFFIC = [toCanvas(fromStr(CAR_ROWS), carPal('#ffd23f', '#222222')), toCanvas(fromStr(CAR_ROWS), carPal('#d9dde8', '#3a6fd8')), toCanvas(fromStr(CAR_ROWS), carPal('#3a6fd8', '#d9dde8'))];
 const SPR = {
-  bot: [botSprite(0, false), botSprite(1, false)],
-  zap: [botSprite(0, true), botSprite(1, true)],
-  drone: [droneSprite(0), droneSprite(1)],
   coin: [6, 4, 2, 4].map(coinSprite),
-  barrier: toCanvas(fromStr(['KKKKKKKK', 'KPKPKPKK', 'KKKKKKKK', '.K....K.', '.K....K.', 'KKKKKKKK', 'KPKPKPKK', 'KKKKKKKK', '.K....K.', '.K....K.']), { K, P: '#ff3d8b' }),
-  vent: toCanvas(fromStr(['KKKKKKKKKKKKKKKK', 'KCKCKCKCKCKCKCKK', 'KGGGGGGGGGGGGGGK', 'KGKGKGKGKGKGKGGK', 'KGGGGGGGGGGGGGGK', 'KKKKKKKKKKKKKKKK']), { K, C: '#3ef0ff', G: '#7d8299' }),
+  cone: toCanvas(fromStr(['..K..', '.KOK.', '.KWK.', 'KOOOK', 'KKKKK']), { K, O: '#ff8a1f', W: '#ffffff' }),
   heart: toCanvas(fromStr(['.KK.KK.', 'KRWKRRK', 'KRRRRRK', '.KRRRK.', '..KRK..', '...K...']), { K, R: '#ff3d5a', W: '#fff' }),
   heartE: toCanvas(fromStr(['.KK.KK.', 'KEEKEEK', 'KEEEEEK', '.KEEEK.', '..KEK..', '...K...']), { K, E: '#4b3a7c' }),
   magnet: toCanvas(fromStr(['KKK..KKK', 'KWK..KWK', 'KRK..KRK', 'KRK..KRK', 'KRKKKKRK', 'KRRRRRRK', '.KRRRRK.', '..KKKK..']), { K, W: '#fff', R: '#ff3d5a' }),
   shield: toCanvas(fromStr(['.KKKKKK.', 'KBBBBWBK', 'KBBBBBBK', 'KBBBBBBK', '.KBBBBK.', '..KBBK..', '...KK...']), { K, B: '#3ef0ff', W: '#fff' }),
-  ac: toCanvas(fromStr(['KKKKKKKKKKKK', 'KGGGGGGGGGGK', 'KGKKKKGGLLGK', 'KKDDDDKGGGGK', 'KKDKKDKGLLGK', 'KKDDDDKGGGGK', 'KGKKKKGGLLGK', 'KGGGGGGGGGGK', 'KKKKKKKKKKKK']), { K, G: '#a9b0c4', D: '#5b6178', L: '#7d8299' }),
-  tank: toCanvas(fromStr(['...KKKKKK...', '..KLLLLLLK..', '.KLGGGGGGLK.', '.KGGGGGGGGK.', '.KDDDDDDDDK.', '.KGGGGGGGGK.', '.KGGGGGGGGK.', '.KDDDDDDDDK.', '.KGGGGGGGGK.', '..KKKKKKKK..', '..K......K..', '..K.KKKK.K..', '..K......K..', '..K......K..']), { K, G: '#8b93ab', L: '#c3c9d9', D: '#5b6178' }),
 };
-const GLYPHS = [['1111', '0010', '0100', '1000'], ['1110', '0010', '1111', '0010'], ['1001', '1001', '0010', '1100'], ['0100', '1111', '0100', '0110'], ['1111', '1001', '1111', '0001'], ['0110', '1111', '0010', '0100'], ['1000', '1110', '1000', '0111']];
-const NEON = ['#ff3d8b', '#3ef0ff', '#ffe066', '#9dff5c', '#ff8a3d', '#c77dff'];
 
 // ================= DISTRICTS =================
 const DISTRICTS = [
-  { name: 'SHIBUYA', sky: ['#2a1d5c', '#9c3a78', '#ff8a5a'], far: '#5a2f6a', mid: '#3a2050', bld: ['#4a3358', '#5a3d66', '#3f2d4d'], win: ['#ffcf6b', '#ff9ab8'], roof: '#8a6a95', sun: '#ffd27a', fuji: true, glow: .5 },
-  { name: 'SHINJUKU', sky: ['#05061a', '#11163a', '#24204e'], far: '#1a1d3d', mid: '#10122c', bld: ['#22243f', '#2b2d4b', '#1b1d36'], win: ['#4ef2ff', '#ff4fd8', '#fff27a'], roof: '#40446b', moon: true, stars: true, rain: true, glow: 1 },
-  { name: 'ASAKUSA', sky: ['#6fb8ff', '#9fd3ff', '#ffd6ea'], far: '#9fb1d6', mid: '#7a8bb3', bld: ['#c99f7c', '#b88a68', '#d6b08b'], win: ['#4a5a7a', '#36425e'], roof: '#8a4a3a', sun: '#fff3b0', fuji: true, petals: true, pagoda: true, glow: 0 },
-  { name: 'AKIHABARA', sky: ['#14072e', '#3e1670', '#9a339e'], far: '#341a58', mid: '#221038', bld: ['#2e1a4a', '#3a2258', '#28163f'], win: ['#ff5fd2', '#6bf3ff', '#ffe066'], roof: '#55357a', moon: true, stars: true, glow: 1 },
+  { name: 'SHIBUYA', base: '#1b1430', roofs: ['#4a3358', '#5a3d66', '#3f2d4d'], win: ['#ffcf6b', '#ff9ab8'], asphalt: '#2c2742', walk: '#5a4f72', line: '#ffd23f', glow: .6 },
+  { name: 'SHINJUKU', base: '#0b0c1e', roofs: ['#22243f', '#2b2d4b', '#1b1d36'], win: ['#4ef2ff', '#ff4fd8', '#fff27a'], asphalt: '#1d1e33', walk: '#3a3d63', line: '#4ef2ff', rain: true, glow: 1 },
+  { name: 'ASAKUSA', base: '#2a2236', roofs: ['#8a4a3a', '#6e3a30', '#9a5a44'], win: ['#ffcf6b'], asphalt: '#3a3448', walk: '#7a6a7e', line: '#ffffff', petals: true, trees: true, glow: .3 },
+  { name: 'AKIHABARA', base: '#140a26', roofs: ['#2e1a4a', '#3a2258', '#28163f'], win: ['#ff5fd2', '#6bf3ff', '#ffe066'], asphalt: '#231a3a', walk: '#4c3070', line: '#ff5fd2', glow: 1 },
 ];
+const NEON = ['#ff3d8b', '#3ef0ff', '#ffe066', '#9dff5c', '#ff8a3d', '#c77dff'];
 
 // ================= CANVAS =================
 const cv = $('c'), cx = cv.getContext('2d');
 const off = document.createElement('canvas'), g = off.getContext('2d');
-let W, H, DPR, SC, LW, LH, GY, SAFE = 0;
-let skyCache = {}, stripCache = {};
+let W, H, DPR, SC, LW, LH, SAFE = 0;
+const tileCache = {};
 function resize() {
   W = innerWidth; H = innerHeight; DPR = Math.min(window.devicePixelRatio || 1, 3);
   SC = Math.max(2, Math.round(Math.min(W, H * .62) / 140));
@@ -442,147 +394,85 @@ function resize() {
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   off.width = LW; off.height = LH;
   SAFE = Math.ceil((parseFloat(getComputedStyle($('safe')).paddingTop) || 0) / SC);
-  const newGY = Math.floor(LH * .7);
-  if (GY !== undefined && newGY !== GY && segs) {
-    const dy = newGY - GY;
-    segs.forEach(s => { s.y += dy; s.img = null; s.signs.forEach(z => z.y += dy); });
-    [coins, foes, hazards, items, vents, decos].forEach(a => a.forEach(o => { o.y += dy; if (o.by !== undefined) o.by += dy; }));
-    if (P) P.y += dy; lastY += dy;
-  }
-  if (segs) segs.forEach(s => { s.img = null; });
-  GY = newGY; skyCache = {}; stripCache = {};
 }
-function sky(di) {
-  if (skyCache[di]) return skyCache[di];
-  const b = DISTRICTS[di], c = document.createElement('canvas'); c.width = LW; c.height = LH;
-  const x = c.getContext('2d'), h1 = Math.round(GY * .35), h2 = Math.round(GY * .68);
-  x.fillStyle = b.sky[0]; x.fillRect(0, 0, LW, h1);
-  x.fillStyle = b.sky[1]; x.fillRect(0, h1, LW, h2 - h1);
-  x.fillStyle = b.sky[2]; x.fillRect(0, h2, LW, LH - h2);
-  [[h1, b.sky[0]], [h2, b.sky[1]]].forEach(([y, col]) => { x.fillStyle = col; for (let i = 0; i < LW; i++) { if (i % 2 === 0) x.fillRect(i, y, 1, 1); if (i % 4 === 1) x.fillRect(i, y + 2, 1, 1); } });
-  if (b.stars) { const r = rng(7); for (let i = 0; i < 50; i++) { x.fillStyle = r() < .2 ? '#ffe066' : '#ffffff'; x.fillRect(r() * LW | 0, (r() * h2) | 0, 1, 1); } }
-  const sx = LW - 32, sy = SAFE + 40, rr = b.moon ? 9 : 13;
-  x.fillStyle = b.moon ? '#f3f0ff' : b.sun;
-  for (let j = -rr; j <= rr; j++) for (let i = -rr; i <= rr; i++) if (i * i + j * j <= rr * rr) x.fillRect(sx + i, sy + j, 1, 1);
-  if (b.moon) { x.fillStyle = b.sky[0]; for (let j = -rr; j <= rr; j++) for (let i = -rr; i <= rr; i++) if ((i - 4) ** 2 + (j + 3) ** 2 <= (rr - 1) ** 2) x.fillRect(sx + i, sy + j, 1, 1); }
-  else { x.fillStyle = shade(b.sun, -.15); for (let k = 0; k < 4; k++) x.fillRect(sx - rr, sy + 3 + k * 3, rr * 2 + 1, 1); }
-  if (b.fuji) { // mountain silhouette with snow cap
-    const fw = 130, fx = Math.round(LW * .18), base = GY - 18, peak = base - 44;
-    for (let i = 0; i < fw; i++) {
-      const t = Math.abs(i - fw / 2) / (fw / 2), top = Math.round(peak + (t < .12 ? 0 : (t - .12) * 50 + (t > .6 ? (t - .6) * 30 : 0)));
-      x.fillStyle = shade(b.far, .18); x.fillRect(fx + i, top, 1, base - top + 20);
-      const snow = top + 10 + ((i * 7) % 5) - (t < .3 ? 0 : 6);
-      if (snow > top) { x.fillStyle = '#f4f6ff'; x.fillRect(fx + i, top, 1, snow - top); }
+// seamless 128px city-block tile, seen from above
+function cityTile(di) {
+  if (tileCache[di]) return tileCache[di];
+  const b = DISTRICTS[di], c = document.createElement('canvas'); c.width = 128; c.height = 128;
+  const x = c.getContext('2d'), r = rng(31 + di);
+  x.fillStyle = b.base; x.fillRect(0, 0, 128, 128);
+  for (let by = 0; by < 128; by += 32) for (let bx = 0; bx < 128; bx += 32) {
+    if (b.trees && r() < .25) { // little park
+      for (let k = 0; k < 4; k++) { const tx = bx + 6 + (r() * 18 | 0), ty = by + 6 + (r() * 18 | 0); x.fillStyle = '#1f5a3a'; x.fillRect(tx - 3, ty - 3, 7, 7); x.fillStyle = '#ff9ad5'; x.fillRect(tx - 2, ty - 2, 5, 5); x.fillStyle = '#ffd0e6'; x.fillRect(tx - 1, ty - 2, 2, 2); }
+      continue;
     }
+    const w = 22 + (r() * 6 | 0), h = 22 + (r() * 6 | 0), ox = bx + 2 + (r() * (28 - w) | 0), oy = by + 2 + (r() * (28 - h) | 0);
+    const col = b.roofs[(r() * b.roofs.length) | 0];
+    x.fillStyle = K; x.fillRect(ox - 1, oy - 1, w + 2, h + 2);
+    x.fillStyle = col; x.fillRect(ox, oy, w, h);
+    x.fillStyle = shade(col, .2); x.fillRect(ox, oy, w, 1); x.fillRect(ox, oy, 1, h);
+    x.fillStyle = shade(col, -.3); x.fillRect(ox, oy + h - 1, w, 1); x.fillRect(ox + w - 1, oy, 1, h);
+    const kind = r();
+    if (kind < .25) { x.fillStyle = shade(col, -.2); x.fillRect(ox + 5, oy + 5, w - 10, h - 10); x.fillStyle = '#ffe066'; x.fillRect(ox + w / 2 - 3 | 0, oy + h / 2 - 3 | 0, 1, 6); x.fillRect(ox + w / 2 + 2 | 0, oy + h / 2 - 3 | 0, 1, 6); x.fillRect(ox + w / 2 - 3 | 0, oy + h / 2 | 0, 6, 1); }
+    else for (let k = 0; k < 3; k++) { const ax = ox + 3 + (r() * (w - 8) | 0), ay = oy + 3 + (r() * (h - 8) | 0); x.fillStyle = '#7d8299'; x.fillRect(ax, ay, 4, 3); x.fillStyle = '#4b4f6b'; x.fillRect(ax + 1, ay + 1, 2, 1); }
+    for (let k = 0; k < 4; k++) if (r() < .6 * (b.glow + .3)) { x.fillStyle = b.win[(r() * b.win.length) | 0]; x.fillRect(ox + 2 + (r() * (w - 4) | 0), oy + 2 + (r() * (h - 4) | 0), 1, 1); }
+    if (r() < b.glow * .7) { x.fillStyle = NEON[(r() * NEON.length) | 0]; if (r() < .5) x.fillRect(ox, oy + h, w, 1); else x.fillRect(ox + w, oy, 1, h); }
   }
-  return (skyCache[di] = c);
-}
-// tiling skyline strips (far + mid), 400px wide
-function strip(di, layer) {
-  const key = di + layer; if (stripCache[key]) return stripCache[key];
-  const b = DISTRICTS[di], Wd = 400, Hh = layer === 'far' ? 90 : 70, c = document.createElement('canvas'); c.width = Wd; c.height = Hh;
-  const x = c.getContext('2d'), r = rng(layer === 'far' ? 11 + di : 23 + di);
-  const col = layer === 'far' ? b.far : b.mid;
-  let px = 0;
-  while (px < Wd) {
-    const w = 14 + (r() * 26 | 0), h = (layer === 'far' ? 30 : 18) + (r() * (layer === 'far' ? 50 : 40) | 0);
-    x.fillStyle = col; x.fillRect(px, Hh - h, w, h);
-    if (r() < .3) { x.fillRect(px + (w >> 1), Hh - h - 6, 1, 6); }
-    for (let wy = Hh - h + 4; wy < Hh - 2; wy += layer === 'far' ? 5 : 4) for (let wx = px + 2; wx < px + w - 2; wx += 3)
-      if (r() < (layer === 'far' ? .18 : .28)) { x.fillStyle = b.glow ? b.win[(r() * b.win.length) | 0] : shade(col, .25); x.globalAlpha = layer === 'far' ? .55 : .85; x.fillRect(wx, wy, 1, 1); x.globalAlpha = 1; }
-    if (layer === 'mid' && b.glow && r() < .35) { x.fillStyle = NEON[(r() * NEON.length) | 0]; x.fillRect(px + 2, Hh - h + 3, 3, 8); }
-    px += w + (r() * 4 | 0);
-  }
-  if (layer === 'far') { // red lattice tower
-    const tx = 300, th = 84;
-    for (let j = 0; j < th; j++) { const w = Math.max(1, Math.round((j / th) * 9)); x.fillStyle = (Math.floor(j / 8) % 2) ? '#ff4a3d' : '#ffffff'; x.fillRect(tx - w, Hh - th + j, w * 2 + 1, 1); if (w > 2 && j % 4) { x.fillStyle = col; x.fillRect(tx - w + 2, Hh - th + j, w * 2 - 3, 1); } }
-    x.fillStyle = '#ff4a3d'; x.fillRect(tx - 5, Hh - th + 40, 11, 3); x.fillRect(tx - 7, Hh - th + 62, 15, 3);
-  }
-  if (layer === 'mid' && b.pagoda) {
-    const tx = 140; x.fillStyle = shade(col, -.25);
-    for (let k = 0; k < 5; k++) { const y = Hh - 14 - k * 10, w = 22 - k * 3; x.fillRect(tx - w, y, w * 2, 2); x.fillRect(tx - w + 5, y + 2, w * 2 - 10, 8); }
-    x.fillRect(tx, Hh - 72, 1, 10);
-  }
-  return (stripCache[key] = c);
-}
-function buildingImg(s) {
-  const b = DISTRICTS[s.di], w = s.x1 - s.x0, h = Math.max(8, LH - s.y + 2), c = document.createElement('canvas'); c.width = w; c.height = h;
-  const x = c.getContext('2d'), r = rng(s.seed), body = b.bld[s.col % b.bld.length];
-  x.fillStyle = body; x.fillRect(0, 0, w, h);
-  x.fillStyle = shade(body, -.25); x.fillRect(w - 3, 0, 3, h);
-  x.fillStyle = shade(body, .12); x.fillRect(0, 0, 2, h);
-  const style = s.seed % 3;
-  for (let wy = 9; wy < h; wy += 8) for (let wx = 5; wx < w - 7; wx += style === 1 ? 5 : 7) {
-    const lit = r() < (b.glow ? .45 : .2);
-    x.fillStyle = lit ? b.win[(r() * b.win.length) | 0] : shade(body, -.4);
-    if (style === 2) x.fillRect(wx, wy, 4, 2); else x.fillRect(wx, wy, 3, 4);
-  }
-  x.fillStyle = K; x.fillRect(0, 0, w, 1); x.fillRect(0, 0, 1, h); x.fillRect(w - 1, 0, 1, h);
-  x.fillStyle = b.roof; x.fillRect(1, 1, w - 2, 3);
-  x.fillStyle = shade(b.roof, .35); x.fillRect(1, 1, w - 2, 1);
-  x.fillStyle = K; x.fillRect(1, 4, w - 2, 1);
-  return c;
+  return (tileCache[di] = c);
 }
 
 // ================= WORLD =================
-const T16 = 16, GRAV = 820, JUMP = -265, DJUMP = -236, FEVER_MAX = 35;
+const CELL = 40, RW = 15, FEVER_MAX = 35;
 let state = 'menu', mode = 'endless', rand = Math.random, T = 0;
-let P = null, segs = null, coins = [], foes = [], hazards = [], items = [], vents = [], decos = [], parts = [], pops = [], weather = [], trail = [];
-let genX = 0, camX = 0, startX = 0, district = 0, shake = 0, flash = 0, banner = null, run = null, held = false, dyingT = 0, bestPassed = false, hintT = 0, lastMis = 0, lastY = 0, bigGapNext = false, train = null;
+let P = null, segs = [], coins = [], traffic = [], cones = [], items = [], marks = [], parts = [], pops = [], weather = [], trail = [];
+let pathEnd = { x: 0, y: 0 }, pathS = 0, lastDir = { x: 0, y: -1 }, camX = 0, camY = 0, district = 0;
+let shake = 0, flash = 0, banner = null, run = null, held = false, dyingT = 0, bestPassed = false, hintT = 0, lastMis = 0, screechT = 0;
 
-const meters = () => Math.max(0, Math.floor((P.x - startX) / T16));
-const diff = () => Math.min(1, meters() / 1100);
+const meters = () => Math.max(0, Math.floor(P.s / 16));
+const diff = () => Math.min(1, meters() / 1300);
 const rint = n => (rand() * n) | 0;
-const baseSpd = d => 62 + 64 * d;
-
-function addBuilding(len, y) {
-  const s = { x0: genX, x1: genX + len, y, seed: (rand() * 1e9) | 0, col: rint(3), di: district, img: null, signs: [] };
-  if (rand() < .65) { const sh = 10 + rint(14); s.signs.push({ x: genX + 4 + rint(Math.max(1, len - 16)), y: y + 9 + rint(8), h: sh, c: NEON[rint(NEON.length)], gl: [rint(7), rint(7), rint(7)], ph: rand() * 6 }); }
-  if (rand() < .55) decos.push({ t: ['ac', 'tank', 'antenna', 'ac'][rint(4)], x: genX + 6 + rint(Math.max(1, len - 26)), y });
-  segs.push(s); genX += len; lastY = y; return s;
+const baseSpd = d => 72 + 78 * d;
+const wrapA = a => { while (a > Math.PI) a -= Math.PI * 2; while (a < -Math.PI) a += Math.PI * 2; return a; };
+const angOf = s => Math.atan2(s.dx, -s.dy);
+const at = (s, u, offL) => ({ x: s.x0 + s.dx * u - s.dy * offL, y: s.y0 + s.dy * u + s.dx * offL });
+function inRect(s, x, y, pad = 0) {
+  if (!s) return false;
+  return x >= Math.min(s.x0, s.x1) - RW + pad && x <= Math.max(s.x0, s.x1) + RW - pad && y >= Math.min(s.y0, s.y1) - RW + pad && y <= Math.max(s.y0, s.y1) + RW - pad;
 }
-function coinLine(x, y, n) { for (let i = 0; i < n; i++) coins.push({ x: x + i * 10, y }); }
-function coinArc(x0, w, y1, y2, h = 22) { const n = Math.max(3, Math.round(w / 10) + 1); for (let i = 0; i < n; i++) { const t = i / (n - 1); coins.push({ x: x0 + t * w, y: y1 + (y2 - y1) * t - 12 - Math.sin(t * Math.PI) * h }); } }
-function foe(t, x, s) {
-  if (t === 'drone') foes.push({ t, x, y: 0, by: s.y - 30, w: 12, h: 7, vx: -16, ph: rand() * 6, dead: 0 });
-  else foes.push({ t, x, y: s.y - 12, w: 10, h: 12, vx: t === 'zap' ? -8 : -12, x0: s.x0, x1: s.x1, dead: 0 });
+function posAt(sv, offL) {
+  for (const s of segs) if (sv >= s.s0 && sv < s.s0 + s.len) return Object.assign(at(s, sv - s.s0, offL), { a: angOf(s) });
+  return null;
 }
-function item(x, y) { const r = rand(); items.push({ t: r < .45 ? 'magnet' : r < .85 ? 'shield' : 'heart', x, y, ph: rand() * 6 }); }
-
+function addSeg(dir, cells) {
+  const len = cells * CELL, p = pathEnd;
+  const s = { x0: p.x, y0: p.y, x1: p.x + dir.x * len, y1: p.y + dir.y * len, dx: dir.x, dy: dir.y, len, s0: pathS };
+  segs.push(s); pathS += len; pathEnd = { x: s.x1, y: s.y1 }; lastDir = dir; return s;
+}
 function gen(demo) {
-  const d = demo ? 0 : diff(), spd = baseSpd(d);
-  if (genX < startX + 200) { const s = addBuilding(250, GY); coinLine(s.x0 + 110, GY - 12, 5); return; }
-  let ny, gw;
-  if (bigGapNext && !demo) {
-    bigGapNext = false; ny = clamp(lastY - 10 + rint(30), GY - 30, GY + 16); gw = Math.round(spd * .85);
-    coinArc(genX + 4, gw - 8, lastY - 70, ny, 10);
-  } else {
-    const upMax = demo ? 10 : 18 + d * 8, dnMax = demo ? 10 : 26;
-    ny = clamp(lastY + (rand() < .5 ? -rint(upMax + 1) : rint(dnMax + 1)), GY - 30, GY + 16);
-    const up = lastY - ny, maxGap = spd * (up > 0 ? .36 : .48) * (demo ? .6 : 1);
-    gw = Math.round(clamp(12 + rand() * (10 + 40 * d), 10, Math.max(10, maxGap)));
-    coinArc(genX - 4, gw + 8, lastY, ny);
-  }
-  genX += gw;
-  const len = Math.round(T16 * (5 + rint(7) + (d < .1 ? 3 : 0)));
-  const s = addBuilding(len, ny);
-  if (demo) { if (rand() < .6) coinLine(s.x0 + 20, ny - 12, 4); return; }
-  const r = rand(), x0 = s.x0, y = ny;
-  if (r < .2) coinLine(x0 + 18, y - 12, 3 + rint(4));
-  else if (r < .4) { foe(d > .3 && rand() < .35 ? 'zap' : 'bot', x0 + len * .6, s); coinLine(x0 + 14, y - 12, 3); }
-  else if (r < .52 && d > .06) { const n = 1 + rint(1 + d * 2); for (let i = 0; i < n; i++) hazards.push({ x: x0 + len * .45 + i * 9, y: y - 10 }); coinArc(x0 + len * .45 - 16, n * 9 + 30, y, y, 20); }
-  else if (r < .66) { foe('drone', x0 + len * .6, s); coinLine(x0 + 14, y - 12, 3); }
-  else if (r < .8 && len >= 96) { const vx = x0 + len - 34; vents.push({ x: vx, y }); for (let k = 0; k < 5; k++) coins.push({ x: vx + 10 + k * 7, y: y - 22 - k * 14 }); bigGapNext = true; }
-  else { coinLine(x0 + 16, y - 28, 5); if (rand() < .25) item(x0 + len / 2, y - 32); }
-  if (rand() < .07) item(x0 + len * .3, y - 28);
+  const d = demo ? 0 : diff();
+  let s;
+  if (lastDir.y === -1) {
+    let dx = rand() < .5 ? 1 : -1;
+    if (pathEnd.x > 160) dx = -1; else if (pathEnd.x < -160) dx = 1;
+    s = addSeg({ x: dx, y: 0 }, (d > .45 ? 2 : 1) + rint(demo ? 2 : 3));
+  } else s = addSeg({ x: 0, y: -1 }, (demo ? 3 : 2) + rint(4));
+  if (demo) { if (rand() < .6) coinsAlong(s, RW + 6, s.len - RW - 6, 0); return; }
+  const L = s.len;
+  if (rand() < .7) coinsAlong(s, RW + 8, L - RW - 8, [0, -7, 7][rint(3)]);
+  if (s.dy === -1 && d > .05 && rand() < .3 + .35 * d) traffic.push({ s: s.s0 + L * (.35 + rand() * .3), v: baseSpd(d) * .45, k: rint(3), near: false, done: false });
+  if (d > .1 && rand() < .3 + .2 * d) { const side = rand() < .5 ? -1 : 1; [L - 2, L - 10].forEach(u => cones.push(Object.assign(at(s, u, side * (RW - 3)), { hit: false }))); }
+  if (rand() < .07) { const r2 = rand(); items.push(Object.assign(at(s, L * .5, 0), { t: r2 < .45 ? 'magnet' : r2 < .85 ? 'shield' : 'heart', ph: rand() * 6 })); }
 }
+function coinsAlong(s, from, to, offL, step = 12) { for (let u = from; u < to; u += step) coins.push(at(s, u, offL)); }
 
 function newWorld(seed, demo) {
-  rand = rng(seed); segs = []; coins = []; foes = []; hazards = []; items = []; vents = []; decos = []; parts = []; pops = []; weather = []; trail = [];
-  startX = 0; genX = 0; camX = 0; district = 0; banner = null; shake = 0; flash = 0; bestPassed = false; lastY = GY; bigGapNext = false; train = null;
-  P = { x: 30, y: GY - 11, w: 8, h: 11, vy: 0, ground: true, canDouble: true, coyote: 0, buf: 0, inv: 0, shield: false, magnet: 0,
-        hearts: 3, maxHearts: 3, combo: 0, spd: 62, anim: 0, demoT: 1, fever: 0, fm: 0 };
-  while (genX < LW + 200) gen(demo);
+  rand = rng(seed); segs = []; coins = []; traffic = []; cones = []; items = []; marks = []; parts = []; pops = []; weather = []; trail = [];
+  pathEnd = { x: 0, y: 0 }; pathS = 0; lastDir = { x: 0, y: -1 }; district = 0; banner = null; shake = 0; flash = 0; bestPassed = false;
+  const first = addSeg({ x: 0, y: -1 }, 7); coinsAlong(first, 120, first.len - RW - 6, 0);
+  P = { x: 0, y: -10, h: 0, body: 0, v: 70, s: 10, cur: first, inv: 0, shield: false, magnet: 0, hearts: 3, maxHearts: 3,
+        combo: 0, fever: 0, fm: 0, turbo: 0, recover: 1, drifting: false, cornerHeld: false };
+  camX = P.x - LW / 2; camY = P.y - LH * .62;
+  while (pathS < 900) gen(demo);
 }
 
 // ================= RUN FLOW =================
@@ -592,8 +482,8 @@ function newRun(m, boost = false) {
   newWorld(seed, false);
   const pk = PERKS();
   P.maxHearts = P.hearts = pk.hearts;
-  run = { coins: 0, stomps: 0, djumps: 0, maxCombo: 0, items: 0, meters: 0, fevers: 0, vents: 0, revives: 0, doubled: false, banked: 0, nextEvent: 22, speedTier: 0, rainT: 0 };
-  state = 'play'; T = 0; hintT = D.runs < 3 ? 7 : 0; held = false;
+  run = { coins: 0, corners: 0, maxCombo: 0, nearMiss: 0, perfects: 0, items: 0, meters: 0, fevers: 0, revives: 0, doubled: false, banked: 0, nextEvent: 20, speedTier: 0 };
+  state = 'play'; T = 0; hintT = D.runs < 3 ? 8 : 0; held = false;
   ensureMissions();
   show(null); Music.start(); Music.setTempo(1);
   if (boost) { startFever(true); banner = { text: 'BOOST!', t: 1.5 }; }
@@ -640,37 +530,32 @@ function outOfRuns() {
   tick(); clearInterval(nrIv); nrIv = setInterval(tick, 1000);
   SFX.hurt(); show('sNoRuns');
 }
+
 function startFever(silent) {
   P.fever = PERKS().fever; P.fm = 0; run.fevers++;
-  if (!silent) { banner = { text: 'FEVER!', t: 1.6 }; }
+  if (!silent) banner = { text: 'FEVER!', t: 1.6 };
   SFX.fever(); flash = .7; shake = 5; buzz([20, 30, 20]);
 }
-function doJump(dbl) {
-  P.vy = dbl ? DJUMP : JUMP; P.buf = 0; P.coyote = 0; P.ground = false;
-  if (dbl) { P.canDouble = false; if (run) run.djumps++; SFX.djump(); puff(P.x + 4, P.y + P.h, 8, '#ffffff'); }
-  else { SFX.jump(); puff(P.x + 4, P.y + P.h, 4, '#ffffff'); }
+function press() { if (state === 'play') held = true; }
+function release() { held = false; }
+function snapToRoad() {
+  let s = P.cur, u = (P.x - s.x0) * s.dx + (P.y - s.y0) * s.dy;
+  const i = segs.indexOf(s);
+  if (u > s.len - RW && segs[i + 1]) { s = segs[i + 1]; u = RW + 4; }
+  u = clamp(u, 4, s.len - RW - 2);
+  const p = at(s, u, 0); P.x = p.x; P.y = p.y; P.h = P.body = angOf(s); P.cur = s;
 }
-function press() {
+function crash(why) {
   if (state !== 'play') return;
-  held = true; P.buf = .13;
-  if (!P.ground && P.coyote <= 0 && P.canDouble) doJump(true);
+  if (P.fever > 0 || P.inv > 0) { snapToRoad(); return; }
+  if (P.shield) { P.shield = false; P.inv = 1; snapToRoad(); SFX.hurt(); puff(P.x, P.y, 14, '#3ef0ff'); shake = 4; return; }
+  P.hearts--; P.combo = 0; shake = 8; flash = .5; SFX.hurt(); buzz(50);
+  puff(P.x, P.y, 18, '#ffcc33'); puff(P.x, P.y, 10, '#ffffff');
+  if (P.hearts <= 0) { die(); return; }
+  snapToRoad(); P.inv = 1.6; P.recover = .5;
+  pop(P.x, P.y - 14, why || 'CRASH!', '#ff3d5a');
 }
-function release() { held = false; if (state === 'play' && P.vy < -90 && !P.launched) P.vy *= .5; }
-
-function hurt() {
-  if (P.inv > 0 || P.fever > 0 || state !== 'play') return;
-  if (P.shield) { P.shield = false; P.inv = 1; SFX.hurt(); puff(P.x + 4, P.y + 5, 14, '#3ef0ff'); shake = 4; return; }
-  P.hearts--; P.inv = 1.6; P.vy = -170; shake = 7; flash = .5; SFX.hurt(); buzz(40); P.combo = 0;
-  if (P.hearts <= 0) die();
-}
-function respawnAhead() {
-  const s = segs.find(s => s.x1 > P.x + 30);
-  if (s) { P.x = Math.max(P.x, s.x0 + 6); P.y = s.y - 50; }
-  P.vy = 0; P.inv = 1.8; P.canDouble = true;
-  foes = foes.filter(f => f.x < P.x - 10 || f.x > P.x + 120);
-  hazards = hazards.filter(f => f.x < P.x - 10 || f.x > P.x + 90);
-}
-function die() { state = 'dying'; dyingT = 0; P.vy = -240; Music.stop(); SFX.die(); buzz([40, 60, 80]); }
+function die() { state = 'dying'; dyingT = 0; Music.stop(); SFX.die(); buzz([40, 60, 80]); }
 function gameOver() {
   state = 'over';
   const m = meters(); run.meters = m;
@@ -685,7 +570,7 @@ function gameOver() {
   $('oMode').textContent = (mode === 'daily' ? `DAILY #${dayNum()}` : DISTRICTS[district].name) + (isBest ? ' · NEW BEST!' : '');
   $('oDist').textContent = m + 'M';
   const gap = D.best - m;
-  $('oInfo').innerHTML = `<span class="tag">●</span> +${earned}${pk.mult > 1 ? ' (PRO 2X)' : ''} · FEVERS ${run.fevers}` +
+  $('oInfo').innerHTML = `<span class="tag">●</span> +${earned}${pk.mult > 1 ? ' (PRO 2X)' : ''} · CORNERS ${run.corners}` +
     (!isBest && gap > 0 && gap <= 80 ? `<br><br><span style="color:var(--gold)">ONLY ${gap}M FROM YOUR BEST!</span>` : '');
   renderMissions($('oMissions'), true);
   const hint = $('oProHint');
@@ -701,20 +586,22 @@ function gameOver() {
   show('sOver');
   D.missions = D.missions.map(ms => ms.done ? newMission(D.missions) : ms); save();
 }
+
 function revive() {
-  run.revives++; P.hearts = Math.min(2, P.maxHearts); respawnAhead(); P.inv = 2.2;
+  run.revives++; P.hearts = Math.min(2, P.maxHearts); snapToRoad(); P.inv = 2.2; P.recover = .5;
+  traffic = traffic.filter(t => t.s < P.s - 20 || t.s > P.s + 140);
   state = 'play'; show(null); Music.start(); banner = { text: 'GO GO GO!', t: 1.2 };
 }
 
 // ================= MISSIONS =================
 const MT = {
-  meters: { txt: n => `RUN ${n}M`, tiers: [100, 200, 350, 550, 800, 1100] },
+  meters: { txt: n => `DRIVE ${n}M`, tiers: [100, 200, 350, 550, 800, 1100] },
   coins: { txt: n => `GET ${n} COINS`, tiers: [20, 40, 60, 90, 130, 180] },
-  stomps: { txt: n => n === 1 ? 'STOMP A ROBOT' : `STOMP ${n} ROBOTS`, tiers: [1, 3, 5, 8, 12, 18] },
-  djumps: { txt: n => `DOUBLE JUMP ${n}X`, tiers: [3, 8, 15, 25, 40, 60] },
+  corners: { txt: n => `DRIFT ${n} CORNERS`, tiers: [5, 12, 25, 40, 60, 90] },
+  maxCombo: { txt: n => `${n}X DRIFT COMBO`, tiers: [3, 5, 8, 12, 16, 22] },
+  perfects: { txt: n => n === 1 ? 'ONE PERFECT DRIFT' : `${n} PERFECT DRIFTS`, tiers: [1, 2, 4, 6, 9, 13] },
+  nearMiss: { txt: n => n === 1 ? 'ONE NEAR MISS' : `${n} NEAR MISSES`, tiers: [1, 3, 5, 8, 12, 16] },
   fevers: { txt: n => n === 1 ? 'TRIGGER FEVER' : `TRIGGER FEVER ${n}X`, tiers: [1, 1, 2, 2, 3, 4] },
-  vents: { txt: n => n === 1 ? 'LAUNCH OFF A VENT' : `LAUNCH OFF ${n} VENTS`, tiers: [1, 2, 3, 4, 6, 8] },
-  items: { txt: n => n === 1 ? 'GRAB A POWER-UP' : `GRAB ${n} POWER-UPS`, tiers: [1, 1, 2, 3, 4, 5] },
 };
 function newMission(existing) {
   const used = existing.filter(m => !m.done).map(m => m.type);
@@ -746,142 +633,145 @@ function renderMissions(el, live) {
   }).join('');
 }
 
+
 // ================= EVENTS =================
-const EVENTS = ['COIN RAIN', 'DRONE SWARM', 'BULLET TRAIN', 'NEON RUSH'];
+const EVENTS = ['COIN RUSH', 'TRAFFIC WAVE', 'TURBO ZONE', 'NEON RUSH'];
 function fireEvent() {
   const e = EVENTS[(Math.random() * EVENTS.length) | 0];
   banner = { text: e + '!', t: 2 }; SFX.event();
-  if (e === 'COIN RAIN') run.rainT = 5;
-  if (e === 'DRONE SWARM') for (let k = 0; k < 3; k++) foes.push({ t: 'drone', x: camX + LW + 30 + k * 46, y: 0, by: lastY - 24 - k * 8, w: 12, h: 7, vx: -22, ph: k * 2, dead: 0 });
-  if (e === 'BULLET TRAIN') { train = { x: LW + 20, t: 0 }; const y0 = GY - 62; for (let k = 0; k < 12; k++) coins.push({ x: camX + LW + 40 + k * 10, y: y0 + Math.sin(k * .6) * 6 }); }
-  if (e === 'NEON RUSH') { P.fm = Math.min(FEVER_MAX - 1, P.fm + 22); pop(P.x + 4, P.y - 10, '+22 FEVER', '#3ef0ff'); }
-  run.nextEvent = T + 22 + Math.random() * 14;
+  if (e === 'COIN RUSH') segs.filter(s => s.s0 > P.s + 30 && s.s0 < P.s + 420).forEach(s => coinsAlong(s, RW + 4, s.len - RW - 4, 0, 8));
+  if (e === 'TRAFFIC WAVE') for (let k = 0; k < 4; k++) traffic.push({ s: P.s + 120 + k * 55, v: baseSpd(diff()) * .4, k: k % 3, near: false, done: false });
+  if (e === 'TURBO ZONE') P.turbo = 6;
+  if (e === 'NEON RUSH') { P.fm = Math.min(FEVER_MAX - 1, P.fm + 22); pop(P.x, P.y - 12, '+22 FEVER', '#3ef0ff'); }
+  run.nextEvent = T + 20 + Math.random() * 14;
 }
 
 // ================= FX =================
-function puff(x, y, n, c) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = 20 + Math.random() * 50; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 20, l: .3 + Math.random() * .3, c }); } }
-function pop(x, y, text, c = '#ffcc33') { pops.push({ x, y, text, c, l: .8 }); }
+function puff(x, y, n, c) { for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = 20 + Math.random() * 50; parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: .3 + Math.random() * .3, c, s: 1 }); } }
+function smoke(x, y) { parts.push({ x, y, vx: (Math.random() - .5) * 10, vy: (Math.random() - .5) * 10, l: .6, c: 'rgba(220,220,240,.35)', s: 2, grow: true }); }
+function pop(x, y, text, c = '#ffcc33') { pops.push({ x, y, text, c, l: .9 }); }
+function addFever(n) { if (P.fever <= 0 && (P.fm += n) >= FEVER_MAX) startFever(); }
 function gotCoin(c, demo) {
   c.got = true; puff(c.x, c.y, 3, '#ffcc33');
   if (demo) return;
-  run.coins += P.fever > 0 ? 2 : 1; coinPitch = Math.min(coinPitch + 1, 12); coinPitchT = .5; SFX.coin();
-  if (P.fever <= 0 && ++P.fm >= FEVER_MAX) startFever();
+  run.coins += (P.fever > 0 || P.turbo > 0) ? 2 : 1; coinPitch = Math.min(coinPitch + 1, 12); coinPitchT = .5; SFX.coin(); addFever(1);
+}
+function cornerDone() {
+  if (!run) return;
+  const s = P.cur, lat = Math.abs(-(P.x - s.x0) * s.dy + (P.y - s.y0) * s.dx);
+  run.corners++; P.combo++; run.maxCombo = Math.max(run.maxCombo, P.combo);
+  const reward = Math.min(P.combo, 10);
+  let txt = `DRIFT X${P.combo} +${reward}`;
+  if (lat < 4.5) { run.perfects++; run.coins += 3; addFever(5); txt = `PERFECT! X${P.combo} +${reward + 3}`; SFX.best(); }
+  else tone(500 + Math.min(P.combo, 12) * 60, .08, 'square', .04);
+  run.coins += reward; addFever(3);
+  pop(P.x, P.y - 14, txt, lat < 4.5 ? '#3ef0ff' : '#ffcc33');
 }
 
 // ================= UPDATE =================
 function update(dt) {
   T += dt;
-  parts = parts.filter(p => (p.l -= dt) > 0); parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 200 * dt; });
-  pops = pops.filter(p => (p.l -= dt) > 0); pops.forEach(p => { p.y -= 18 * dt; });
+  parts = parts.filter(p => (p.l -= dt) > 0); parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; if (p.grow) p.s += dt * 6; });
+  pops = pops.filter(p => (p.l -= dt) > 0); pops.forEach(p => { p.y -= 16 * dt; });
   shake *= .85; flash *= .88; if (banner && (banner.t -= dt) <= 0) banner = null;
   if (hintT > 0) hintT -= dt;
   if (coinPitchT > 0) { coinPitchT -= dt; if (coinPitchT <= 0) coinPitch = 0; }
-  // weather
   const dd = DISTRICTS[district];
-  if ((dd.rain || dd.petals) && weather.length < (dd.rain ? 70 : 30)) weather.push({ x: Math.random() * (LW + 60), y: -5, v: dd.rain ? 180 + Math.random() * 60 : 18 + Math.random() * 20, s: Math.random() * 6, rain: !!dd.rain });
-  weather = weather.filter(w => { w.y += w.v * dt; w.x -= (w.rain ? 40 : 14 + Math.sin(T * 2 + w.s) * 10) * dt; return w.y < LH && (dd.rain ? w.rain : !w.rain || w.y < LH); });
-  if (!dd.rain && !dd.petals) weather = [];
-  if (train) { train.x -= 260 * dt; if (train.x < -200) train = null; }
+  if ((dd.rain || dd.petals) && weather.length < (dd.rain ? 80 : 30)) weather.push({ x: Math.random() * (LW + 40), y: -4, v: dd.rain ? 200 + Math.random() * 60 : 16 + Math.random() * 16, s: Math.random() * 6, rain: !!dd.rain });
+  weather = weather.filter(w => { w.y += w.v * dt; w.x -= (w.rain ? 30 : 10 + Math.sin(T * 2 + w.s) * 8) * dt; return w.y < LH && w.rain === !!dd.rain; });
+  marks = marks.filter(m => T - m.t < 5);
 
-  if (state === 'dying') { dyingT += dt; P.vy += GRAV * dt; P.y += P.vy * dt; if (dyingT > 1.3) gameOver(); return; }
+  if (state === 'dying') {
+    dyingT += dt; P.h += 9 * dt; P.body = P.h; P.v *= Math.pow(.2, dt);
+    P.x += Math.sin(P.h) * P.v * dt; P.y -= Math.cos(P.h) * P.v * dt;
+    if (Math.random() < .5) smoke(P.x, P.y);
+    if (dyingT > 1.3) gameOver();
+    return;
+  }
   if (state !== 'play' && state !== 'menu') return;
   const demo = state === 'menu';
-
-  if (P.fever > 0) { P.fever -= dt; if (P.fever <= 0) { banner = { text: 'FEVER OVER', t: .8 }; } }
+  if (P.fever > 0 && (P.fever -= dt) <= 0) banner = { text: 'FEVER OVER', t: .8 };
+  if (P.turbo > 0) P.turbo -= dt;
+  P.recover = Math.min(1, P.recover + dt * .5);
   const feverOn = P.fever > 0;
-  P.spd = demo ? 54 : baseSpd(diff()) * (feverOn ? 1.4 : 1);
+  P.v = demo ? 62 : baseSpd(diff()) * (feverOn ? 1.35 : 1) * (P.turbo > 0 ? 1.2 : 1) * P.recover;
   if (!demo) Music.setTempo(1 + diff() * .25 + (feverOn ? .3 : 0));
-  const prevX = P.x;
-  P.x += P.spd * dt;
-  P.anim += dt * P.spd / 9;
 
+  // steering
+  const ci = segs.indexOf(P.cur), cur = P.cur, nxt = segs[ci + 1];
+  const sign = nxt ? Math.sign(cur.dx * nxt.dy - cur.dy * nxt.dx) : 0;
+  let hold = held;
   if (demo) {
-    const gapAhead = !segs.some(s => P.x + 20 >= s.x0 && P.x + 20 <= s.x1);
-    const wallAhead = segs.some(s => s.x0 > P.x + 6 && s.x0 < P.x + 26 && s.y < P.y + P.h - 2);
-    if (P.ground && (gapAhead || wallAhead)) doJumpQuiet();
-    else if (!P.ground && P.vy > 40 && P.canDouble && !segs.some(s => P.x + 4 >= s.x0 && P.x + 4 <= s.x1 && s.y >= P.y)) { P.vy = DJUMP; P.canDouble = false; }
+    const rem = cur.s0 + cur.len - P.s;
+    hold = !!nxt && rem < 15 && Math.abs(wrapA(angOf(nxt) - P.h)) > .12;
   }
+  const turn = 2.7 + P.v / 55;
+  if (hold) P.h += sign * turn * dt;
+  else { const dA = wrapA(angOf(cur) - P.h); if (Math.abs(dA) < .55) P.h += clamp(dA, -4.5 * dt, 4.5 * dt); }
+  P.h = wrapA(P.h);
+  P.body += (P.h + (hold ? sign * .5 : 0) - P.body) * Math.min(1, dt * 10);
+  P.x += Math.sin(P.h) * P.v * dt; P.y -= Math.cos(P.h) * P.v * dt;
 
-  if (P.buf > 0) { P.buf -= dt; if (P.ground || P.coyote > 0) doJump(false); }
-  P.vy = Math.min(P.vy + GRAV * dt, 420);
-  const prevB = P.y + P.h; P.y += P.vy * dt; const nb = P.y + P.h;
-  // walls: bump into the side of a taller building
-  for (const s of segs) if (P.x + P.w > s.x0 && prevX + P.w <= s.x0 + .5 && nb > s.y + 2) { P.x = s.x0 - P.w; break; }
-  const wasGround = P.ground; P.ground = false;
-  if (P.vy >= 0) for (const s of segs) {
-    if (P.x + P.w > s.x0 + 1 && P.x < s.x1 - 1 && prevB <= s.y + .5 && nb >= s.y) {
-      P.y = s.y - P.h; P.vy = 0; P.ground = true; P.canDouble = true; P.coyote = .1; P.launched = false;
-      if (!wasGround) { puff(P.x + 4, s.y, 3, '#ffffff'); P.combo = 0; }
-      break;
-    }
+  // which road piece are we on
+  if (!inRect(cur, P.x, P.y, 1) && inRect(nxt, P.x, P.y, 1)) { P.cur = nxt; if (!demo) cornerDone(); }
+  const prv = segs[segs.indexOf(P.cur) - 1];
+  if (!inRect(P.cur, P.x, P.y, 2) && !inRect(segs[segs.indexOf(P.cur) + 1], P.x, P.y, 2) && !inRect(prv, P.x, P.y, 2)) {
+    if (demo) snapToRoad(); else crash('WIPEOUT!');
   }
-  if (!P.ground) P.coyote -= dt;
+  const c2 = P.cur;
+  P.s = c2.s0 + clamp((P.x - c2.x0) * c2.dx + (P.y - c2.y0) * c2.dy, 0, c2.len);
+
+  // drift fx
+  P.drifting = hold && Math.abs(wrapA(P.body - P.h)) > .15;
+  if (P.drifting) {
+    const bx = -Math.sin(P.body) * 4, by = Math.cos(P.body) * 4, sx = Math.cos(P.body) * 3, sy = Math.sin(P.body) * 3;
+    marks.push({ x: P.x + bx + sx, y: P.y + by + sy, t: T }, { x: P.x + bx - sx, y: P.y + by - sy, t: T });
+    if (Math.random() < .6) smoke(P.x + bx, P.y + by);
+    if (!demo && (screechT -= dt) <= 0) { screechT = .1; tone(850 + Math.random() * 250, .07, 'sawtooth', .01); }
+  }
+  if (marks.length > 900) marks.splice(0, marks.length - 900);
   if (P.inv > 0) P.inv -= dt;
   if (P.magnet > 0) P.magnet -= dt;
+  if (!demo || Billing.isPro()) { trail.push({ x: P.x, y: P.y, a: P.body, t: T }); trail = trail.filter(t => T - t.t < .22); }
+  if (Billing.isPro() && Math.random() < .5) parts.push({ x: P.x + (Math.random() - .5) * 6, y: P.y + (Math.random() - .5) * 6, vx: 0, vy: 0, l: .3, c: Math.random() < .5 ? '#ffcc33' : '#fff2b0', s: 1 });
 
-  // trail (fever rainbow / PRO gold)
-  if (!demo || Billing.isPro()) { trail.push({ x: P.x, y: P.y, t: T }); trail = trail.filter(t => T - t.t < .25); }
-  if (Billing.isPro() && Math.random() < .5) parts.push({ x: P.x + 2 + Math.random() * 4, y: P.y + P.h - 2, vx: -20, vy: -10, l: .35, c: Math.random() < .5 ? '#ffcc33' : '#fff2b0' });
-
-  // fell between buildings
-  if (P.y > LH + 20) {
-    if (demo) respawnAhead();
-    else if (feverOn) { P.y = LH; P.vy = -470; P.canDouble = true; puff(P.x + 4, LH - 4, 20, '#3ef0ff'); SFX.vent(); pop(P.x + 4, LH - 40, 'SAVED!', '#3ef0ff'); }
-    else { P.hearts--; shake = 6; SFX.hurt(); buzz(40); if (P.hearts <= 0) { die(); return; } respawnAhead(); }
-  }
-
-  // vents
-  for (const v of vents) {
-    if (P.ground && P.x + P.w > v.x + 2 && P.x < v.x + 14 && Math.abs(P.y + P.h - v.y) < 1) {
-      P.vy = -420; P.ground = false; P.launched = true; P.canDouble = true; SFX.vent(); puff(v.x + 8, v.y - 2, 16, '#3ef0ff'); shake = 3;
-      if (!demo) { run.vents++; pop(v.x + 8, v.y - 16, 'WHOOSH!', '#3ef0ff'); }
-    }
-  }
   // coins
-  const pcx = P.x + 4, pcy = P.y + 5, magR = feverOn ? 80 : 60;
-  if (!demo && run.rainT > 0) { run.rainT -= dt; if (Math.random() < dt * 14) coins.push({ x: camX + LW * (.35 + Math.random() * .7), y: -4, vy: 50 + Math.random() * 30 }); }
+  const magR = (P.magnet > 0 || feverOn) ? 55 : 0;
   for (const c of coins) {
     if (c.got) continue;
-    if (c.vy) c.y += c.vy * dt;
-    const dx = pcx - c.x, dy = pcy - c.y;
-    if ((P.magnet > 0 || feverOn) && dx * dx + dy * dy < magR * magR) { const d = Math.hypot(dx, dy) || 1; c.x += dx / d * 180 * dt; c.y += dy / d * 180 * dt; }
-    if (Math.abs(dx) < 8 && Math.abs(dy) < 10) gotCoin(c, demo);
+    const dx = P.x - c.x, dy = P.y - c.y, d2 = dx * dx + dy * dy;
+    if (magR && d2 < magR * magR) { const d = Math.sqrt(d2) || 1; c.x += dx / d * 190 * dt; c.y += dy / d * 190 * dt; }
+    if (d2 < 49) gotCoin(c, demo);
   }
   if (!demo) {
     for (const it of items) {
-      if (it.got) continue;
-      const iy = it.y + Math.sin(T * 4 + it.ph) * 2;
-      if (Math.abs(pcx - it.x) < 9 && Math.abs(pcy - iy) < 10) {
-        it.got = true; run.items++; SFX.power(); puff(it.x, iy, 12, '#ffffff');
-        if (it.t === 'magnet') { P.magnet = 9; pop(it.x, iy - 8, 'MAGNET!'); }
-        else if (it.t === 'shield') { P.shield = true; pop(it.x, iy - 8, 'SHIELD!', '#3ef0ff'); }
-        else { const full = P.hearts >= P.maxHearts; if (!full) P.hearts++; else run.coins += 10; pop(it.x, iy - 8, full ? '+10' : '+1 ♥', '#ff7fa0'); }
+      if (it.got || (P.x - it.x) ** 2 + (P.y - it.y) ** 2 > 64) continue;
+      it.got = true; run.items++; SFX.power(); puff(it.x, it.y, 12, '#ffffff');
+      if (it.t === 'magnet') { P.magnet = 9; pop(it.x, it.y - 8, 'MAGNET!'); }
+      else if (it.t === 'shield') { P.shield = true; pop(it.x, it.y - 8, 'SHIELD!', '#3ef0ff'); }
+      else { const full = P.hearts >= P.maxHearts; if (!full) P.hearts++; else run.coins += 10; pop(it.x, it.y - 8, full ? '+10' : '+1 ♥', '#ff7fa0'); }
+    }
+    for (const t of traffic) {
+      t.s += t.v * dt;
+      const p = posAt(t.s, 0); if (!p) continue;
+      t.x = p.x; t.y = p.y; t.a = p.a;
+      const d2 = (P.x - t.x) ** 2 + (P.y - t.y) ** 2;
+      if (d2 < 49) {
+        if (feverOn) { t.dead = true; run.coins += 3; pop(t.x, t.y - 8, 'SMASH +3', '#3ef0ff'); SFX.stomp(4); puff(t.x, t.y, 14, '#ffcc33'); shake = 4; }
+        else { t.dead = true; crash('CRASH!'); }
+      } else if (d2 < 15 * 15) t.near = true;
+      if (t.near && !t.done && !t.dead && P.s > t.s + 10) {
+        t.done = true; run.nearMiss++; run.coins += 4; addFever(4); pop(t.x, t.y - 10, 'NEAR MISS +4', '#ff5fd2'); tone(1200, .12, 'square', .04, 600);
       }
     }
-    for (const f of foes) {
-      if (f.dead) { f.dead += dt; f.y += 90 * dt; continue; }
-      if (f.t === 'drone') { f.x += f.vx * dt; f.y = f.by + Math.sin(T * 3 + f.ph) * 9; }
-      else { f.x += f.vx * dt; if (f.x < f.x0 + 2 || f.x + f.w > f.x1 - 2) f.vx *= -1; }
-      if (P.x + P.w > f.x + 1 && P.x < f.x + f.w - 1 && P.y + P.h > f.y + 1 && P.y < f.y + f.h) {
-        if (feverOn) { f.dead = .01; run.coins += 3; run.stomps++; pop(f.x + 6, f.y - 4, 'SMASH +3', '#3ef0ff'); SFX.stomp(4); puff(f.x + 6, f.y + 4, 12, '#ffcc33'); shake = 3; }
-        else if (f.t !== 'zap' && P.vy > 0 && P.y + P.h - f.y < 8) {
-          f.dead = .01; P.vy = held ? -270 : -200; P.canDouble = true; P.combo++;
-          run.stomps++; run.maxCombo = Math.max(run.maxCombo, P.combo);
-          const bonus = P.combo * 2; run.coins += bonus; P.fm = Math.min(FEVER_MAX, P.fm + 4); if (P.fm >= FEVER_MAX) startFever();
-          pop(f.x + 6, f.y - 4, P.combo > 1 ? `COMBO X${P.combo} +${bonus}` : `+${bonus}`);
-          SFX.stomp(P.combo); buzz(15); shake = 3; puff(f.x + 6, f.y + 4, 10, '#c9ced9');
-        } else hurt();
-      }
+    for (const c of cones) {
+      if (c.hit || (P.x - c.x) ** 2 + (P.y - c.y) ** 2 > 30) continue;
+      c.hit = true; c.vx = Math.sin(P.h) * 120 + (Math.random() - .5) * 60; c.vy = -Math.cos(P.h) * 120 + (Math.random() - .5) * 60;
+      SFX.stomp(1); puff(c.x, c.y, 6, '#ff8a1f');
+      if (!feverOn) { P.combo = 0; P.recover = .7; pop(c.x, c.y - 8, 'CONE! COMBO LOST', '#ff8a1f'); }
     }
-    for (const hz of hazards) {
-      if (hz.dead) continue;
-      if (P.x + P.w > hz.x + 1 && P.x < hz.x + 7 && P.y + P.h > hz.y + 2 && P.y < hz.y + 10) {
-        if (feverOn) { hz.dead = true; puff(hz.x + 4, hz.y + 4, 10, '#ff3d8b'); SFX.stomp(2); } else hurt();
-      }
-    }
-    // district, speed tiers, best flag, events
     const m = meters();
-    const nd = Math.floor(m / 350) % DISTRICTS.length;
+    const nd = Math.floor(m / 400) % DISTRICTS.length;
     if (nd !== district) { district = nd; banner = { text: DISTRICTS[district].name, t: 2.2 }; flash = .6; SFX.power(); }
     const tier = Math.floor(m / 250);
     if (tier > run.speedTier) { run.speedTier = tier; if (!banner) banner = { text: 'SPEED UP!', t: 1.4 }; }
@@ -890,15 +780,19 @@ function update(dt) {
     if (T >= run.nextEvent) fireEvent();
     if (T - lastMis > .3) { lastMis = T; checkMissions(false); }
   }
+  for (const c of cones) if (c.hit) { c.x += c.vx * dt; c.y += c.vy * dt; c.vx *= .94; c.vy *= .94; }
 
-  camX = P.x - LW * .25;
-  while (genX < camX + LW + 160) gen(demo);
-  const cut = camX - 60;
-  segs = segs.filter(s => s.x1 > cut); coins = coins.filter(c => !c.got && c.x > cut && c.y < LH + 10);
-  foes = foes.filter(f => f.x > cut && f.dead < 1); hazards = hazards.filter(s => s.x > cut && !s.dead); items = items.filter(i => !i.got && i.x > cut);
-  vents = vents.filter(v => v.x > cut); decos = decos.filter(d => d.x > cut - 20);
+  // camera looks ahead in the driving direction
+  const lead = Math.min(LW, LH) * .3;
+  const tx = P.x + Math.sin(P.h) * lead - LW / 2, ty = P.y - Math.cos(P.h) * lead - LH * .55;
+  const k = Math.min(1, dt * 5); camX += (tx - camX) * k; camY += (ty - camY) * k;
+
+  while (pathS < P.s + 700) gen(demo);
+  segs = segs.filter(s => s.s0 + s.len > P.s - 260 || s === P.cur);
+  const near = (o, r = 220) => Math.abs(o.x - P.x) < r && Math.abs(o.y - P.y) < r + 600;
+  coins = coins.filter(c => !c.got && near(c)); items = items.filter(i => !i.got && near(i)); cones = cones.filter(c => near(c));
+  traffic = traffic.filter(t => !t.dead && t.s > P.s - 120);
 }
-function doJumpQuiet() { P.vy = JUMP; P.ground = false; P.coyote = 0; }
 
 // ================= RENDER =================
 function text(s, x, y, size = 8, col = '#fff6e0', align = 'left') {
@@ -907,99 +801,71 @@ function text(s, x, y, size = 8, col = '#fff6e0', align = 'left') {
   g.fillStyle = col; g.fillText(s, x, y);
 }
 const R = v => Math.round(v);
-function drawStrip(c, par, bottom) {
-  const o = ((camX * par) % 400 + 400) % 400;
-  for (let x = -o; x < LW; x += 400) g.drawImage(c, R(x), bottom - c.height);
-}
+function rotDraw(img, x, y, a) { g.save(); g.translate(R(x), R(y)); g.rotate(a); g.drawImage(img, -Math.floor(img.width / 2), -Math.floor(img.height / 2)); g.restore(); }
 function render() {
-  const b = DISTRICTS[district];
-  g.drawImage(sky(district), 0, 0);
-  drawStrip(strip(district, 'far'), .12, GY + 6);
-  if (train) { // bullet train on an elevated track
-    const ty = GY - 22, tx = R(train.x);
-    g.fillStyle = shade(b.mid, -.2); g.fillRect(0, ty + 9, LW, 2);
-    g.fillStyle = K; g.fillRect(tx - 1, ty - 1, 172, 10);
-    g.fillStyle = '#f4f6ff'; g.fillRect(tx + 6, ty, 164, 8); for (let i = 0; i < 6; i++) g.fillRect(tx + 6 - i, ty + 8 - Math.min(8, i * 2), 1, Math.min(8, i * 2));
-    g.fillStyle = '#2a63ff'; g.fillRect(tx + 4, ty + 5, 166, 1);
-    g.fillStyle = '#3a4060'; for (let i = 14; i < 166; i += 6) g.fillRect(tx + i, ty + 2, 3, 2);
-  }
-  drawStrip(strip(district, 'mid'), .3, GY + 14);
-
+  const b = DISTRICTS[district], ox = R(camX), oy = R(camY);
   g.save();
   if (shake > .4) g.translate(R((Math.random() - .5) * shake), R((Math.random() - .5) * shake));
-
-  // buildings
-  for (const s of segs) {
-    const sx = R(s.x0 - camX), w = s.x1 - s.x0;
-    if (sx > LW || sx + w < 0) continue;
-    if (!s.img) s.img = buildingImg(s);
-    g.drawImage(s.img, sx, s.y);
-    for (const z of s.signs) {
-      const zx = R(z.x - camX), on = Math.sin(T * 3 + z.ph) > -.85;
-      if (DISTRICTS[s.di].glow && on) { g.globalAlpha = .25; g.fillStyle = z.c; g.fillRect(zx - 2, z.y - 2, 12, z.h + 4); g.globalAlpha = 1; }
-      g.fillStyle = K; g.fillRect(zx - 1, z.y - 1, 10, z.h + 2);
-      g.fillStyle = on ? z.c : shade(z.c, -.5); g.fillRect(zx, z.y, 8, z.h);
-      g.fillStyle = K; z.gl.forEach((gi, k) => { const gy = z.y + 2 + k * 6; if (gy + 4 > z.y + z.h) return; GLYPHS[gi].forEach((row, j) => [...row].forEach((ch, i) => { if (ch === '1') g.fillRect(zx + 2 + i, gy + j, 1, 1); })); });
-    }
+  // city
+  const tile = cityTile(district), tx0 = -(((ox % 128) + 128) % 128), ty0 = -(((oy % 128) + 128) % 128);
+  for (let y = ty0 - 128; y < LH + 128; y += 128) for (let x = tx0 - 128; x < LW + 128; x += 128) g.drawImage(tile, x, y);
+  // road: outline, sidewalk, asphalt, markings
+  const vis = segs.filter(s => Math.max(s.x0, s.x1) + 30 > ox && Math.min(s.x0, s.x1) - 30 < ox + LW && Math.max(s.y0, s.y1) + 30 > oy && Math.min(s.y0, s.y1) - 30 < oy + LH);
+  const rect = (s, pad, col) => { g.fillStyle = col; g.fillRect(Math.min(s.x0, s.x1) - pad - ox, Math.min(s.y0, s.y1) - pad - oy, Math.abs(s.x1 - s.x0) + pad * 2, Math.abs(s.y1 - s.y0) + pad * 2); };
+  vis.forEach(s => rect(s, RW + 6, K));
+  vis.forEach(s => rect(s, RW + 5, b.walk));
+  vis.forEach(s => rect(s, RW, K));
+  vis.forEach(s => rect(s, RW - 1, b.asphalt));
+  for (const s of vis) {
+    g.fillStyle = b.line;
+    for (let u = RW + 4; u < s.len - RW - 2; u += 12) { const p = at(s, u, 0); g.fillRect(R(p.x - ox) - (s.dx ? 0 : 0), R(p.y - oy), s.dx ? 6 : 1, s.dx ? 1 : 6); }
+    g.fillStyle = 'rgba(255,255,255,.55)';
+    for (let k = -RW + 3; k <= RW - 4; k += 3) { const p = at(s, RW + 2, k); g.fillRect(R(p.x - ox), R(p.y - oy), s.dx ? 3 : 2, s.dx ? 2 : 3); }
   }
-  for (const d of decos) {
-    const dx = R(d.x - camX); if (dx < -20 || dx > LW + 10) continue;
-    if (d.t === 'antenna') { g.fillStyle = K; g.fillRect(dx + 1, d.y - 18, 1, 18); g.fillRect(dx - 2, d.y - 12, 7, 1); g.fillRect(dx - 1, d.y - 7, 5, 1); if (Math.floor(T * 2) % 2) { g.fillStyle = '#ff3d3d'; g.fillRect(dx, d.y - 20, 3, 2); } }
-    else { const sp = SPR[d.t]; g.drawImage(sp, dx, d.y - sp.height); }
-  }
-  for (const v of vents) { const vx = R(v.x - camX); g.drawImage(SPR.vent, vx, v.y - 6); if (Math.floor(T * 8) % 2) { g.fillStyle = 'rgba(62,240,255,.5)'; g.fillRect(vx + 3, v.y - 10, 1, 3); g.fillRect(vx + 8, v.y - 12, 1, 4); g.fillRect(vx + 12, v.y - 9, 1, 2); } }
-  // best flag
+  // skid marks
+  g.fillStyle = 'rgba(0,0,0,.45)';
+  for (const m of marks) g.fillRect(R(m.x - ox), R(m.y - oy), 1, 1);
+  // best line
   if (state !== 'menu' && run) {
     const best = mode === 'daily' ? (D.daily[dayKey()] || 0) : D.best;
-    if (best > 20) {
-      const fx = R(startX + best * T16 - camX);
-      if (fx > -20 && fx < LW + 10) {
-        g.fillStyle = K; g.fillRect(fx, 0, 2, LH);
-        g.fillStyle = '#ffcc33'; g.fillRect(fx + 2, GY - 64, 14, 9);
-        text('BEST', fx + 9, GY - 76, 8, '#ffcc33', 'center');
-      }
-    }
+    if (best > 20) { const p = posAt(best * 16, 0); if (p) { const s = segs.find(z => best * 16 >= z.s0 && best * 16 < z.s0 + z.len); for (let k = -RW; k <= RW; k += 2) { const q = at(s, best * 16 - s.s0, k); g.fillStyle = (k / 2) % 2 ? '#ffcc33' : K; g.fillRect(R(q.x - ox), R(q.y - oy), 2, 2); } const q = at(s, best * 16 - s.s0, RW + 8); text('BEST', R(q.x - ox), R(q.y - oy) - 4, 8, '#ffcc33', 'center'); } }
   }
-  for (const hz of hazards) { const hx = R(hz.x - camX); g.drawImage(SPR.barrier, hx, R(hz.y)); if (Math.floor(T * 10) % 3 === 0) { g.fillStyle = '#ffffff'; g.fillRect(hx + 1 + (Math.random() * 6 | 0), R(hz.y) - 1, 1, 2); } }
   const cf = Math.floor(T * 8);
-  for (const c of coins) g.drawImage(SPR.coin[(cf + (c.x / 10 | 0)) % 4], R(c.x - camX - 4), R(c.y - 5));
-  for (const it of items) {
-    const iy = it.y + Math.sin(T * 4 + it.ph) * 2, spr = it.t === 'magnet' ? SPR.magnet : it.t === 'shield' ? SPR.shield : SPR.heart;
-    if (Math.floor(T * 6) % 2) { g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(R(it.x - camX - 6), R(iy - 6), 12, 12); }
-    g.drawImage(spr, R(it.x - camX - spr.width / 2), R(iy - spr.height / 2));
+  for (const c of coins) g.drawImage(SPR.coin[(((cf + ((c.x + c.y) / 10 | 0)) % 4) + 4) % 4], R(c.x - ox - 4), R(c.y - oy - 5));
+  for (const it of items) { const spr = it.t === 'magnet' ? SPR.magnet : it.t === 'shield' ? SPR.shield : SPR.heart; if (Math.floor(T * 6) % 2) { g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(R(it.x - ox - 6), R(it.y - oy - 6), 12, 12); } g.drawImage(spr, R(it.x - ox - spr.width / 2), R(it.y - oy - spr.height / 2)); }
+  for (const c of cones) g.drawImage(SPR.cone, R(c.x - ox - 2), R(c.y - oy - 2));
+  for (const t of traffic) if (t.x !== undefined) {
+    rotDraw(TRAFFIC[t.k], t.x - ox, t.y - oy, t.a);
+    if (t.k === 0) { g.fillStyle = '#ffffff'; const p = { x: t.x - ox, y: t.y - oy }; g.fillRect(R(p.x) - 1, R(p.y) - 1, 2, 2); }
   }
-  for (const f of foes) {
-    const spr = f.t === 'drone' ? SPR.drone[Math.floor(T * 12) % 2] : (f.t === 'zap' ? SPR.zap : SPR.bot)[Math.floor(T * 5) % 2];
-    const fx = R(f.x - camX - (spr.width - f.w) / 2), fy = R(f.y + f.h - spr.height);
-    if (f.dead) { g.globalAlpha = Math.max(0, 1 - f.dead); g.drawImage(spr, fx, fy); g.globalAlpha = 1; }
-    else { g.drawImage(spr, fx, fy); if (f.t === 'zap' && Math.floor(T * 12) % 2) { g.fillStyle = '#fff6a0'; g.fillRect(fx + (Math.random() * 12 | 0), fy + (Math.random() * 8 | 0), 1, 2); } }
-  }
-  // player + trail
+  // player
   if (P) {
-    const fr = heroFrames(D.hero), sp = state === 'dying' ? fr[2] : P.ground ? fr[Math.floor(P.anim) % 2] : fr[2];
-    const feverOn = P.fever > 0;
-    if (feverOn || Billing.isPro()) trail.forEach((t, i) => {
-      g.globalAlpha = (i / trail.length) * (feverOn ? .55 : .25);
+    const ci = carInfo(), feverOn = P.fever > 0;
+    trail.forEach((t, i) => {
+      if (!(feverOn || Billing.isPro())) return;
+      g.globalAlpha = (i / trail.length) * (feverOn ? .5 : .22);
       g.fillStyle = feverOn ? `hsl(${(T * 600 + i * 40) % 360},100%,60%)` : '#ffcc33';
-      g.fillRect(R(t.x - camX - 2), R(t.y - 2), 12, 13);
+      g.fillRect(R(t.x - ox - 4), R(t.y - oy - 4), 8, 8);
     });
     g.globalAlpha = 1;
-    if (!(P.inv > 0 && state === 'play' && Math.floor(T * 16) % 2)) {
-      const px = R(P.x - 4 - camX), py = R(P.y + P.h - 16);
-      if (state === 'dying') { g.save(); g.translate(px + 8, py + 8); g.scale(1, -1); g.drawImage(sp, -8, -8); g.restore(); }
-      else g.drawImage(sp, px, py);
-      if (P.shield) { g.strokeStyle = Math.floor(T * 8) % 2 ? '#3ef0ff' : '#bdf7ff'; g.lineWidth = 1; g.strokeRect(px - 2.5, py - 1.5, 20, 19); }
-    }
+    const px = P.x - ox, py = P.y - oy;
+    // underglow + headlights
+    g.save(); g.globalCompositeOperation = 'lighter';
+    g.translate(R(px), R(py)); g.rotate(P.body);
+    g.fillStyle = Billing.isPro() ? '#ffcc33' : ci.N; g.globalAlpha = .28; g.fillRect(-6, -7, 12, 14); g.globalAlpha = .14; g.fillRect(-8, -9, 16, 18);
+    g.rotate(P.h - P.body); g.globalAlpha = .09; g.fillStyle = '#fff6c0';
+    g.beginPath(); g.moveTo(-3, -6); g.lineTo(-11, -40); g.lineTo(11, -40); g.lineTo(3, -6); g.closePath(); g.fill();
+    g.restore();
+    if (!(P.inv > 0 && state === 'play' && Math.floor(T * 16) % 2)) rotDraw(carSprite(D.hero), px, py, P.body);
+    if (P.shield) { g.strokeStyle = Math.floor(T * 8) % 2 ? '#3ef0ff' : '#bdf7ff'; g.lineWidth = 1; g.strokeRect(R(px) - 9.5, R(py) - 9.5, 19, 19); }
   }
-  for (const p of parts) { g.fillStyle = p.c; g.fillRect(R(p.x - camX), R(p.y), 1, 1); }
-  for (const p of pops) { g.globalAlpha = Math.min(1, p.l * 2); text(p.text, R(p.x - camX), R(p.y), 8, p.c, 'center'); g.globalAlpha = 1; }
+  for (const p of parts) { g.fillStyle = p.c; const s = R(p.s); g.fillRect(R(p.x - ox - s / 2), R(p.y - oy - s / 2), s, s); }
+  for (const p of pops) { g.globalAlpha = Math.min(1, p.l * 2); text(p.text, R(p.x - ox), R(p.y - oy), 8, p.c, 'center'); g.globalAlpha = 1; }
   g.restore();
-  // weather
-  for (const w of weather) { if (w.rain) { g.fillStyle = 'rgba(140,200,255,.55)'; g.fillRect(R(w.x), R(w.y), 1, 4); } else { g.fillStyle = '#ffb7d5'; g.fillRect(R(w.x), R(w.y), 2, 1); g.fillRect(R(w.x) + 1, R(w.y) + 1, 1, 1); } }
-  // fever tint + speed lines
-  if (P && P.fever > 0 && state === 'play') {
-    g.globalAlpha = .12; g.fillStyle = `hsl(${(T * 200) % 360},100%,60%)`; g.fillRect(0, 0, LW, LH); g.globalAlpha = 1;
-    g.fillStyle = 'rgba(255,255,255,.6)'; for (let i = 0; i < 6; i++) { const ly = (i * 53 + Math.floor(T * 60) * 7) % LH; g.fillRect(((i * 97 - T * 900) % LW + LW) % LW, ly, 14, 1); }
+  for (const w of weather) { if (w.rain) { g.fillStyle = 'rgba(140,200,255,.5)'; g.fillRect(R(w.x), R(w.y), 1, 4); } else { g.fillStyle = '#ffb7d5'; g.fillRect(R(w.x), R(w.y), 2, 1); g.fillRect(R(w.x) + 1, R(w.y) + 1, 1, 1); } }
+  if (P && (P.fever > 0 || P.turbo > 0) && state === 'play') {
+    if (P.fever > 0) { g.globalAlpha = .1; g.fillStyle = `hsl(${(T * 200) % 360},100%,60%)`; g.fillRect(0, 0, LW, LH); g.globalAlpha = 1; }
+    g.fillStyle = 'rgba(255,255,255,.55)'; for (let i = 0; i < 7; i++) { const lx = (i * 53 + 11) % LW; g.fillRect(lx, ((i * 97 + T * 700) % (LH + 30)) - 20, 1, 12); }
   }
 
   // HUD
@@ -1008,11 +874,10 @@ function render() {
     for (let i = 0; i < P.maxHearts; i++) g.drawImage(i < P.hearts ? SPR.heart : SPR.heartE, 5 + i * 9, hy + 1);
     text(meters() + 'M', R(LW / 2), hy, 16, '#fff6e0', 'center');
     const narrow = LW < 175, dy2 = narrow ? hy + 31 : hy + 19;
-    text(DISTRICTS[district].name, R(LW / 2), dy2, 8, '#3ef0ff', 'center');
+    text(`${DISTRICTS[district].name} ${R(P.v * 1.4)}KM/H`, R(LW / 2), dy2, 8, '#3ef0ff', 'center');
     const cs = String(run.coins); g.font = '8px "Press Start 2P", monospace';
     const tw = g.measureText(cs).width;
     text(cs, LW - 5, hy + 1, 8, '#ffcc33', 'right'); g.drawImage(SPR.coin[0], R(LW - 5 - tw - 10), hy - 1);
-    // fever meter
     const fy = hy + 11, fw = 30;
     g.fillStyle = K; g.fillRect(5, fy, fw + 2, 6);
     if (P.fever > 0) { g.fillStyle = `hsl(${(T * 400) % 360},100%,60%)`; g.fillRect(6, fy + 1, R(fw * P.fever / PERKS().fever), 4); }
@@ -1022,15 +887,15 @@ function render() {
     if (P.magnet > 0) { g.drawImage(SPR.magnet, 5, iy); g.fillStyle = K; g.fillRect(15, iy + 2, 26, 5); g.fillStyle = '#ff3d5a'; g.fillRect(16, iy + 3, R(24 * P.magnet / 9), 3); iy += 11; }
     if (P.shield) g.drawImage(SPR.shield, 5, iy);
     if (Billing.isPro()) text('★PRO', LW - 5, hy + 12, 8, '#ffcc33', 'right');
-    if (P.combo > 1) text(`COMBO X${P.combo}`, R(LW / 2), dy2 + 12, 8, '#ffcc33', 'center');
+    if (P.combo > 1) text(`DRIFT X${P.combo}`, R(LW / 2), dy2 + 12, 8, '#ffcc33', 'center');
     if (hintT > 0 && state === 'play') {
       g.globalAlpha = Math.min(1, hintT);
-      text(T < 3 ? 'TAP TO JUMP' : 'TAP IN AIR =', R(LW / 2), GY - 80, 8, '#fff6e0', 'center');
-      if (T >= 3) text('DOUBLE JUMP', R(LW / 2), GY - 68, 8, '#fff6e0', 'center');
+      const l1 = T < 4 ? 'HOLD = DRIFT' : 'LET GO =', l2 = T < 4 ? 'AROUND CORNERS' : 'GO STRAIGHT';
+      text(l1, R(LW / 2), R(LH * .7), 8, '#fff6e0', 'center'); text(l2, R(LW / 2), R(LH * .7) + 12, 8, '#fff6e0', 'center');
       g.globalAlpha = 1;
     }
   }
-  if (banner) { g.globalAlpha = Math.min(1, banner.t * 2); text(banner.text, R(LW / 2), R(GY * .36), banner.text.length > 10 ? 8 : 16, banner.text.startsWith('FEVER') ? '#3ef0ff' : '#ffcc33', 'center'); g.globalAlpha = 1; }
+  if (banner) { g.globalAlpha = Math.min(1, banner.t * 2); text(banner.text, R(LW / 2), R(LH * .3), banner.text.length > 10 ? 8 : 16, banner.text.startsWith('FEVER') ? '#3ef0ff' : '#ffcc33', 'center'); g.globalAlpha = 1; }
   if (flash > .03) { g.fillStyle = `rgba(255,255,255,${flash * .5})`; g.fillRect(0, 0, LW, LH); }
 
   cx.imageSmoothingEnabled = false;
@@ -1115,7 +980,7 @@ function renderShop() {
     const owned = D.owned.includes(h.id) || (h.cost === -1 && Billing.isPro());
     const el = document.createElement('button');
     el.className = `hero ${D.hero === h.id ? 'sel' : ''} ${owned ? '' : 'lock'}`;
-    const c = document.createElement('canvas'); c.width = 16; c.height = 16; c.getContext('2d').drawImage(heroFrames(h.id)[0], 0, 0);
+    const c = document.createElement('canvas'); c.width = 16; c.height = 16; c.getContext('2d').drawImage(heroFrames(h.id)[0], 3, 2);
     el.appendChild(c);
     el.insertAdjacentHTML('beforeend', `<span>${h.name}</span><span class="price">${owned ? (D.hero === h.id ? 'PLAYING' : 'OWNED') : h.cost === -1 ? '★ PRO' : '●' + h.cost}</span>`);
     el.onclick = () => {
@@ -1167,7 +1032,7 @@ $('bShare').onclick = async () => {
   const m = run ? run.meters : 0;
   const bar = '🟪'.repeat(Math.min(10, Math.ceil(m / 100))) + '⬛'.repeat(Math.max(0, 10 - Math.ceil(m / 100)));
   const label = mode === 'daily' ? `Daily #${dayNum()}` : DISTRICTS[district].name;
-  const txt = `PIXEL PIP: TOKYO RUN 🗼 ${label}\n🏃 ${m}m  🪙 ${run ? run.coins : 0}  🔥 ${run ? run.fevers : 0} fevers\n${bar}\nCan you beat me?`;
+  const txt = `PIXEL PIP: TOKYO DRIFT 🏎️ ${label}\n🛣️ ${m}m  🌀 ${run ? run.corners : 0} drifts  🔥 ${run ? run.maxCombo : 0}x combo\n${bar}\nCan you beat me?`;
   const url = location.href.split('#')[0];
   try { if (!navigator.share) throw 0; await navigator.share({ text: txt, url }); }
   catch (e) {

@@ -1,15 +1,16 @@
-# Pixel Pip: Tokyo Run 🗼
+# Pixel Pip: Tokyo Drift 🏎️
 
-Pixel-art rooftop runner set in Tokyo. Pip runs on their own across the rooftops of Shibuya, Shinjuku, Asakusa and Akihabara.
-**Tap to jump, tap again in the air to double jump, hold for higher.**
+Top-down pixel-art drift racer through Tokyo at night. Your car drives on its own:
+**hold to drift around the corner, let go to straighten out.** Miss the timing and you wipe out.
 
-What keeps it from getting boring:
-- **FEVER mode**: fill the meter with coins and stomps → turbo speed, invincible, smash everything, 2× coins, and a rainbow trail.
-- **Random events** every ~30s: Coin Rain, Drone Swarm, Bullet Train, Neon Rush.
-- **Air vents** launch you sky-high over huge gaps.
-- **Enemies**: robots you can stomp, electric zap-bots you can't, and flying drones.
-- **SPEED UP** every 250m, plus a new district every 350m.
-- **⚡ BOOST**: start a run in FEVER.
+What makes it addictive:
+- **Drift combos**: every corner adds to the combo. A **PERFECT** drift (staying near the center line) pays a bonus.
+- **Near misses**: shave past traffic for coins and FEVER.
+- **FEVER mode**: turbo speed, smash through traffic, 2× coins, rainbow trail.
+- **Random events**: Coin Rush, Traffic Wave, Turbo Zone, Neon Rush.
+- **Cones** on the outside of corners: hit one and your combo is gone.
+- **4 districts**: Shibuya, Shinjuku (rain), Asakusa (cherry blossoms), Akihabara. Speed keeps climbing.
+- **8 cars** to unlock (2 are PRO-only).
 
 ## Play
 Open `index.html` in a phone browser, or host the folder (GitHub Pages / Netlify). It's a PWA, so "Add to Home Screen" makes it feel like an app.
@@ -47,8 +48,8 @@ No forced ads. There are only two optional "watch ad" buttons after a run: **Rev
 | Fever time | 6s | 10s |
 | Revives | 1 (watch ad) | 2 free |
 | ⚡ Boost | 150 coins | Free |
-| Heroes | 6 | All 8 |
-| Gold trail + ★PRO badge | — | ✓ |
+| Cars | 6 | All 8 |
+| Gold underglow + ★PRO badge | — | ✓ |
 | Ads | Optional | None |
 
 After every run, free players see exactly what PRO would have given them on that run.
