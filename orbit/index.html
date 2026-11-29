@@ -16,7 +16,7 @@
   #c{position:fixed;inset:0;width:100%;height:100%}
   #hud{position:fixed;top:calc(env(safe-area-inset-top) + 28px);left:0;right:0;text-align:center;pointer-events:none}
   #score{font-size:44px;color:#fff;text-shadow:4px 0 0 var(--ink),-4px 0 0 var(--ink),0 4px 0 var(--ink),0 -4px 0 var(--ink),4px 4px 0 var(--ink)}
-  #hint{position:fixed;left:0;right:0;top:62%;text-align:center;font-size:12px;pointer-events:none;animation:p 1s steps(2) infinite}
+  #hint{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 8%);text-align:center;font-size:12px;pointer-events:none;animation:p 1s steps(2) infinite}
   #coinsHud{position:fixed;top:calc(env(safe-area-inset-top) + 16px);right:16px;font-size:12px;pointer-events:none}
   #coinsHud b{color:var(--gold)}
   #proBadge{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:16px;font-size:10px;background:var(--gold);padding:6px 8px;border:3px solid var(--line)}
@@ -65,14 +65,14 @@
 <body>
 <canvas id="c"></canvas>
 <div id="hud"><div id="score">0</div></div>
-<div id="hint" class="hidden">TAP TO FLAP</div>
+<div id="hint" class="hidden">TAP TO LAUNCH</div>
 <div id="coinsHud"><b>●</b> <span id="coinN">0</span></div>
 <div id="proBadge" class="hidden">PRO</div>
 <div id="toast"></div>
 
 <div id="menu" class="screen">
   <h1>ORBIT<br>SNAP</h1>
-  <div class="sub">TAP TO FLAP. FLY THROUGH<br>THE GAPS. ONE MORE TRY.</div>
+  <div class="sub">TAP TO LAUNCH. SNAP INTO<br>THE NEXT ORBIT. DON'T DRIFT.</div>
   <div class="sub" id="bestMenu"></div>
   <button class="primary pulse" id="playBtn">PLAY</button>
   <div class="row"><button id="shopBtn">SKINS</button><button class="gold" id="proBtn">★ PRO</button></div>
@@ -235,91 +235,110 @@ function orbi(g, x, y, col, mood='idle', vy=0){
   if (mood === 'sad'){ R(g, x-1, y+3, 3, 1, '#2b2440'); R(g, x-2, y+4, 1, 1, '#2b2440'); R(g, x+2, y+4, 1, 1, '#2b2440'); R(g, x-4, ey+3, 1, 2, '#7cc4ff'); }
   else R(g, x-1, y+2, 2, 1, '#2b2440');
 }
-// A crystal tower obstacle (top or bottom)
-function tower(g, x, y, w, h, top){
-  if (h <= 0) return;
-  R(g, x, y, w, h, '#b9a6f2');
-  R(g, x, y, 2, h, '#d8ccfb');
-  R(g, x+w-2, y, 2, h, '#8d76d6');
-  for (let yy = y + ((y|0) % 6); yy < y + h; yy += 6) R(g, x+3, yy, w-6, 1, '#a892ea');
-  const capY = top ? y + h - 5 : y;
-  R(g, x-2, capY, w+4, 5, '#9d86e4');
-  R(g, x-2, capY, w+4, 1, '#d8ccfb');
-  R(g, x-2, capY+4, w+4, 1, '#7a63c6');
-  R(g, x+2, capY+2, 2, 1, '#fff');
-}
 function coinPx(g, x, y, t){ disc(g, x, y, 2, '#f2b632', '#fff3c4', '#c98d16'); if (Math.floor(t*6)%2) R(g, x-1, y-1, 1, 1, '#fff'); }
 
 // ======================= GAME CANVAS =======================
 const cv = $('c'), ctx = cv.getContext('2d');
 const buf = document.createElement('canvas'), b = buf.getContext('2d');
-let W, H, GY, BX;
+let W, H;
 function resize(){
   W = Math.ceil(innerWidth / PX); H = Math.ceil(innerHeight / PX);
   buf.width = W; buf.height = H; cv.width = W*PX; cv.height = H*PX;
   ctx.imageSmoothingEnabled = false;
-  GY = H - Math.max(16, Math.floor(H*.09));     // ground line
-  BX = Math.floor(Math.min(W*0.3, 70));         // bird x
 }
 addEventListener('resize', resize); resize();
 
-// ======================= GAME =======================
-// EASY on purpose: big gaps, slow scroll, soft gravity, forgiving hitbox, ceiling doesn't kill.
-const G = 340, FLAP = -100, TOWER_W = 16;
-let state = 'menu', by = 0, vy = 0, score = 0, pipes = [], coinsArr = [], parts = [], clouds = [];
-let scroll = 0, shake = 0, flash = 0, combo = 0, deadT = 0, earned = 0, revived = false, pendingBest = false, groundX = 0;
+// ======================= GAME: ORBIT & SNAP =======================
+// Orbi circles a planet. Tap = launch along the tangent. Fly close to the next planet = SNAP into its orbit.
+// EASY on purpose: huge snap zones, slow orbits, an aim guide for the first planets, and a generous lap timer.
+const LAUNCH = 105;                       // flight speed (pixels/s, low-res)
+const PLANET_COLS = [['#7fd6c2','#b4ecdf','#4aa594'],['#f4a6a6','#fbd0d0','#d06b6b'],['#a9b8f5','#d3dcfb','#6f80c9'],['#f5d27a','#fbe8b3','#c99d3a'],['#c7a6f5','#e3d3fb','#8d6bc9']];
+let state = 'menu', planets = [], cur = null, left = null, ang = 0, dir = 1, orbR = 0;
+let px = 0, py = 0, vx = 0, vy = 0, flyT = 0, lapT = 0, camY = 0, score = 0, coinsArr = [], parts = [], stars = [];
+let shake = 0, flash = 0, combo = 0, deadT = 0, earned = 0, revived = false, pendingBest = false, hiIdx = 0, nextIdx = 0;
 
-for (let i=0;i<6;i++) clouds.push({x: Math.random()*400, y: 10 + Math.random()*60, w: 14 + Math.random()*20, s: 4 + Math.random()*6});
+for (let i=0;i<70;i++) stars.push({x: Math.random(), y: Math.random()*400, d: .3 + Math.random()*.5});
 
-function diff(){ return Math.min(score/80, 1); }
-function gapSize(){ return Math.max(44, Math.floor((GY) * (0.40 - 0.12*diff()))); }
-function spacing(){ return Math.floor(96 - 14*diff()); }
-function scrollSpeed(){ return 40 + Math.min(score, 100)*0.22; }
+function diff(){ return Math.min(score/60, 1); }
+function addPlanet(){
+  const d = diff(), prev = planets[planets.length-1];
+  const r = 8 + Math.floor(Math.random()*4);
+  const o = r + 11;
+  let x, y;
+  if (!prev){ x = W/2; y = H*0.68; }
+  else {
+    y = prev.y - (58 + Math.random()*14 + d*14);
+    const swing = (W/2 - o - 4) * (0.45 + 0.55*d);
+    x = W/2 + (Math.random()*2-1)*swing;
+  }
+  const p = {x, y, r, o, idx: nextIdx++, cols: PLANET_COLS[Math.floor(Math.random()*PLANET_COLS.length)],
+             w: (1.7 + d*1.3) * (Math.random() < .5 ? 1 : -1), snap: o + 12 - d*5, ast: null, crater: Math.random()};
+  if (nextIdx > 12 && Math.random() < .2 + .3*d) p.ast = {a: Math.random()*6.28, w: -(1.2 + d)};
+  if (prev && Math.random() < .55) coinsArr.push({x: (x + prev.x)/2 + (Math.random()*2-1)*6, y: (y + prev.y)/2, got:false});
+  planets.push(p);
+}
+function lapsAllowed(){ return 5 - 2.5*diff(); }
 
-function addPipe(x){
-  const gap = gapSize(), margin = 18;
-  const prev = pipes.length ? pipes[pipes.length-1].gy : GY/2;
-  const maxShift = 30 + 40*diff();          // early gaps stay close to each other
-  let gy = prev + (Math.random()*2-1)*maxShift;
-  gy = Math.max(margin + gap/2, Math.min(GY - margin - gap/2, gy));
-  pipes.push({x, gy, gap, passed:false});
-  if (Math.random() < .5) coinsArr.push({x: x + TOWER_W/2, y: gy + (Math.random()*2-1)*gap*.2, got:false});
+function snapTo(p, perfect){
+  cur = p; left = null;
+  const dx = px - p.x, dy = py - p.y;
+  ang = Math.atan2(dy, dx); orbR = Math.hypot(dx, dy);
+  dir = (dx*vy - dy*vx) >= 0 ? 1 : -1;
+  lapT = 0;
+  if (p.idx > hiIdx){
+    hiIdx = p.idx; score++;
+    if (perfect){ combo++; if (combo >= 3) score++; toast(combo >= 3 ? `PERFECT X${combo}` : 'PERFECT!'); beep(990+combo*60,.08); }
+    else { combo = 0; beep(660,.06); beep(880,.08,'triangle',.04); }
+    $('score').textContent = score;
+    if (score % 10 === 0){ toast('LEVEL UP!'); buzz(15); }
+  } else beep(520,.05);
+  shake = 1.5;
+  for (let i=0;i<8;i++) parts.push(mkPart(px, py, '#ffffff', .8));
 }
 
 function reset(){
-  by = GY*0.45; vy = 0; score = 0; pipes = []; coinsArr = []; parts = [];
-  shake = 0; flash = 0; combo = 0; earned = 0; revived = false;
+  planets = []; coinsArr = []; parts = []; nextIdx = 0; hiIdx = 0;
+  score = 0; combo = 0; earned = 0; revived = false; shake = 0; flash = 0;
+  for (let i=0;i<6;i++) addPlanet();
+  cur = planets[0]; orbR = cur.o; ang = -Math.PI/2; dir = 1; lapT = 0; left = null;
+  camY = cur.y - H*0.68;
   $('score').textContent = 0;
-  addPipe(W + 40);
+  placeOnOrbit();
 }
+function placeOnOrbit(){ px = cur.x + Math.cos(ang)*orbR; py = cur.y + Math.sin(ang)*orbR; }
 
 function mkPart(x, y, c, s=1){ const t = Math.random()*6.28, v = 10+Math.random()*40*s; return {x,y,vx:Math.cos(t)*v,vy:Math.sin(t)*v,l:1,c}; }
 function toast(t){ const el = $('toast'); el.textContent = t; el.style.opacity = 1; clearTimeout(toast.h); toast.h = setTimeout(()=>el.style.opacity=0, 600); }
 function show(id){ ['menu','over','shop','ad','pro'].forEach(s => $(s).classList.toggle('hidden', s !== id)); }
 
-function flap(){ vy = FLAP; beep(520, .05); for (let i=0;i<3;i++) parts.push(mkPart(BX-4, by+3, '#ffffff', .5)); }
+function launch(){
+  vx = -Math.sin(ang)*dir*LAUNCH; vy = Math.cos(ang)*dir*LAUNCH;
+  left = cur; cur = null; flyT = 0;
+  beep(440,.05); beep(740,.07,'triangle',.04);
+  for (let i=0;i<5;i++) parts.push(mkPart(px, py, skinColor(), .6));
+}
 
-function toReady(){ state = 'ready'; vy = 0; show(null); $('hint').classList.remove('hidden'); }
+function toReady(){ state = 'ready'; show(null); $('hint').classList.remove('hidden'); }
 function start(){ reset(); toReady(); }
 
 function tap(){
-  if (state === 'ready'){ state = 'play'; $('hint').classList.add('hidden'); flap(); }
-  else if (state === 'play') flap();
+  if (state === 'ready'){ state = 'play'; $('hint').classList.add('hidden'); launch(); }
+  else if (state === 'play'){ if (cur) launch(); }
   else if (state === 'over' && !$('over').classList.contains('hidden') && performance.now() - deadT > 450) start();
 }
 
 function revive(){
   revived = true;
-  pipes = pipes.filter(p => p.x > BX + 50);
-  if (!pipes.length) addPipe(W + 20);
-  by = Math.min(Math.max(pipes[0].gy, 20), GY - 20);
+  cur = planets.find(p => p.idx === hiIdx) || planets[0];
+  orbR = cur.o; ang = -Math.PI/2; lapT = 0; left = null; if (cur.ast) cur.ast.a = Math.PI/2;
+  placeOnOrbit();
   toReady(); beep(990,.12,'triangle');
 }
 
 function die(){
   state = 'over'; deadT = performance.now(); shake = 4; flash = 1; buzz(60);
   beep(120,.3,'sawtooth',.08);
-  for(let i=0;i<24;i++) parts.push(mkPart(BX, by, skinColor(), 2));
+  for(let i=0;i<24;i++) parts.push(mkPart(px, py, skinColor(), 2));
   if (isPro) earned *= 2;
   coins += earned; earned = 0; store.set('coins', coins); updateCoins();
   setTimeout(afterDeath, 700);
@@ -349,75 +368,95 @@ function showOver(){
 }
 function updateCoins(){ $('coinN').textContent = coins; $('proBadge').classList.toggle('hidden', !isPro); }
 
+function astPos(p){ return {x: p.x + Math.cos(p.ast.a)*p.o, y: p.y + Math.sin(p.ast.a)*p.o}; }
+
 function update(dt){
-  const sp = scrollSpeed();
-  vy = Math.min(vy + G*dt, 170);
-  by += vy*dt;
-  if (by < 6){ by = 6; vy = 0; }                       // ceiling is safe
-  groundX = (groundX + sp*dt) % 8;
-
-  for (const p of pipes) p.x -= sp*dt;
-  for (const c of coinsArr) c.x -= sp*dt;
-  const last = pipes[pipes.length-1];
-  if (!last || last.x < W - spacing()) addPipe(Math.max(W + 4, (last ? last.x : W) + spacing()));
-  pipes = pipes.filter(p => p.x > -TOWER_W - 6);
-  coinsArr = coinsArr.filter(c => c.x > -6 && !c.got);
-
-  const hr = 3.5;                                       // forgiving hitbox (sprite r=5)
-  if (by + hr >= GY){ by = GY - hr; die(); return; }
-  for (const p of pipes){
-    const top = p.gy - p.gap/2, bot = p.gy + p.gap/2;
-    if (BX + hr > p.x - 1 && BX - hr < p.x + TOWER_W + 1 && (by - hr < top || by + hr > bot)){ die(); return; }
-    if (!p.passed && p.x + TOWER_W < BX){
-      p.passed = true; score++;
-      if (Math.abs(by - p.gy) < p.gap*0.14){ combo++; if (combo >= 3) score++; toast(combo >= 3 ? `PERFECT X${combo}` : 'PERFECT!'); beep(990+combo*60,.07); }
-      else { combo = 0; beep(780,.05,'square',.05); }
-      $('score').textContent = score;
-      if (score % 10 === 0){ toast('LEVEL UP!'); buzz(15); }
+  for (const p of planets) if (p.ast) p.ast.a += p.ast.w*dt;
+  if (cur){
+    const w = Math.abs(cur.w);
+    ang += w*dir*dt;
+    orbR += (cur.o - orbR) * Math.min(1, dt*8);          // ease into the orbit after a snap
+    placeOnOrbit();
+    if (state === 'play'){
+      lapT += dt;
+      if (lapT > lapsAllowed()*6.283/w){ toast('TOO SLOW!'); die(); return; }
     }
+  } else {
+    px += vx*dt; py += vy*dt; flyT += dt;
+    if (left && Math.hypot(px-left.x, py-left.y) > left.snap + 2) left = null;
+    for (const p of planets){
+      if (p === left) continue;
+      const dx = px - p.x, dy = py - p.y, dist = Math.hypot(dx, dy);
+      if (dist < p.snap){
+        const radial = Math.abs((dx*vx + dy*vy) / (dist*LAUNCH + 1e-6));
+        snapTo(p, radial < .45);
+        break;
+      }
+    }
+    const sy = py - camY;
+    if (!cur && (px < -8 || px > W+8 || sy < -12 || sy > H+12 || flyT > 2.4)){ die(); return; }
+  }
+  for (const p of planets){
+    if (!p.ast) continue;
+    const a = astPos(p);
+    if (Math.hypot(a.x - px, a.y - py) < 5){ die(); return; }
   }
   for (const c of coinsArr){
-    if (!c.got && Math.abs(c.x - BX) < 5 && Math.abs(c.y - by) < 6){
+    if (!c.got && Math.hypot(c.x - px, c.y - py) < 6){
       c.got = true; earned++; beep(1320,.06,'square',.05);
       for (let i=0;i<6;i++) parts.push(mkPart(c.x, c.y, '#f2b632'));
     }
   }
+  // camera follows the highest reached planet
+  const target = (cur ? cur.y : Math.min(py, (planets.find(p=>p.idx===hiIdx)||planets[0]).y)) - H*0.66;
+  camY += (target - camY) * Math.min(1, dt*3);
+  // keep the world stocked
+  while (planets.length < hiIdx + 6 - (planets[0].idx)) addPlanet();
+  planets = planets.filter(p => p.y - camY < H + 60 || p === cur);
+  coinsArr = coinsArr.filter(c => !c.got && c.y - camY < H + 20);
 }
 
 const SKY = ['#f6f0e0','#eaf4f0','#f4ecf6','#eef0fa','#f8efe2'];
-function drawWorld(g, w, h, gy, t, lvl){
-  R(g, 0, 0, w, h, SKY[lvl % SKY.length]);
-  // distant pixel planet
-  disc(g, Math.round(w*.78), Math.round(gy*.22), 10, '#f3d9b8', '#fbe9d2', '#e6c49c');
-  R(g, Math.round(w*.78)-14, Math.round(gy*.22)+2, 28, 1, '#e6c49c');
-  // clouds
-  for (const c of clouds){
-    const x = ((c.x - t*c.s) % (w + 60) + w + 60) % (w + 60) - 30;
-    R(g, x, c.y, c.w, 3, '#ffffff'); R(g, x+3, c.y-2, c.w-8, 2, '#ffffff'); R(g, x, c.y+3, c.w, 1, '#e9e1cc');
-  }
+function dotted(g, cx, cy, r, c, step=3, phase=0){
+  const n = Math.ceil(r*6.28/step);
+  for (let i=0;i<n;i++){ const t = i/n*6.283 + phase; R(g, cx+Math.cos(t)*r, cy+Math.sin(t)*r, 1, 1, c); }
 }
-function drawGround(g, w, h, gy, off){
-  R(g, 0, gy, w, h-gy, '#e9d9b0');
-  R(g, 0, gy, w, 2, '#7fd6a8'); R(g, 0, gy+2, w, 1, '#58b585');
-  for (let x = -Math.round(off); x < w; x += 8){ R(g, x, gy+6, 3, 1, '#d8c493'); R(g, x+4, gy+10, 2, 1, '#d8c493'); }
+function planetPx(g, x, y, p){
+  disc(g, x, y, p.r, p.cols[0], p.cols[1], p.cols[2]);
+  R(g, x + Math.round(p.r*.3), y + Math.round(p.r*.2), 2, 2, p.cols[2]);
+  R(g, x - Math.round(p.r*.5*p.crater) - 1, y - 2, 3, 2, p.cols[2]);
 }
-
 function draw(t){
   b.save();
   if (shake > .5) b.translate(Math.round((Math.random()-.5)*shake), Math.round((Math.random()-.5)*shake));
-  drawWorld(b, W, H, GY, t, Math.floor(score/10));
-  for (const p of pipes){
-    const top = Math.round(p.gy - p.gap/2), bot = Math.round(p.gy + p.gap/2);
-    tower(b, p.x, -2, TOWER_W, top + 2, true);
-    tower(b, p.x, bot, TOWER_W, GY - bot, false);
-  }
-  for (const c of coinsArr) if (!c.got) coinPx(b, c.x, c.y, t);
-  drawGround(b, W, H, GY, groundX);
+  R(b, -4, -4, W+8, H+8, SKY[Math.floor(score/10) % SKY.length]);
+  for (const s of stars){ const y = ((s.y - camY*s.d*0.3) % 400 + 400) % 400; if (y < H) R(b, s.x*W, y, 1, 1, '#d9cfb6'); }
 
-  const bob = (state === 'menu' || state === 'ready') ? Math.sin(t*4)*3 : 0;
-  const mood = state === 'over' ? 'dead' : 'idle';
-  orbi(b, BX, by + bob, skinColor(), mood, vy);
-  for (const p of parts) if (p.l > .15) R(b, p.x, p.y, 1, 1, p.c);
+  for (const p of planets){
+    const x = p.x, y = p.y - camY;
+    if (y < -40 || y > H + 40) continue;
+    const isNext = !cur ? p !== left : p.idx === hiIdx + 1;
+    dotted(b, x, y, p.o, p === cur ? '#b8ab8c' : '#d6ccb3', 3, t*.3*Math.sign(p.w));
+    if (isNext && p.idx > hiIdx) dotted(b, x, y, p.snap, 'rgba(43,191,160,.55)', 4, -t*.5);   // snap zone
+    planetPx(b, x, y, p);
+    if (p.ast){ const a = astPos(p); disc(b, a.x, a.y - camY, 2, '#8a7f9c', '#b3aac4', '#5d5475'); }
+  }
+  // lap timer: shrinking arc around the current planet
+  if (cur && state === 'play'){
+    const w = Math.abs(cur.w), frac = 1 - lapT / (lapsAllowed()*6.283/w);
+    const n = Math.ceil(cur.r*2*6.28*frac);
+    for (let i=0;i<n;i++){ const a = -Math.PI/2 + i/(cur.r*2); R(b, cur.x + Math.cos(a)*(cur.r+3), cur.y - camY + Math.sin(a)*(cur.r+3), 1, 1, frac < .3 ? '#e8434f' : '#2b2440'); }
+  }
+  for (const c of coinsArr) if (!c.got) coinPx(b, c.x, c.y - camY, t);
+
+  // aim guide for beginners
+  if (cur && (state === 'ready' || (state === 'play' && score < 6))){
+    const tx = -Math.sin(ang)*dir, ty = Math.cos(ang)*dir;
+    for (let i=6;i<70;i+=5) R(b, px + tx*i, py - camY + ty*i, 1, 1, 'rgba(43,36,64,.35)');
+  }
+  const bob = state === 'menu' ? Math.sin(t*4)*2 : 0;
+  orbi(b, px, py - camY + bob, skinColor(), state === 'over' ? 'dead' : 'idle', 0);
+  for (const p of parts) if (p.l > .15) R(b, p.x, p.y - (p.world ? 0 : 0) - camY, 1, 1, p.c);
   b.restore();
   if (flash > .05){ b.fillStyle = `rgba(232,67,79,${flash*.3})`; b.fillRect(0,0,W,H); }
   ctx.drawImage(buf, 0, 0, W*PX, H*PX);
@@ -428,8 +467,8 @@ function frame(now){
   const dt = Math.min((now - lastT)/1000, 1/30); lastT = now;
   const t = now/1000; hue += dt;
   if (state === 'play') update(dt);
-  else if (state === 'over'){ vy = Math.min(vy + G*dt, 200); by = Math.min(by + vy*dt, GY - 4); }
-  else if (state === 'menu' || state === 'ready'){ if (state === 'menu') by = GY*0.45; groundX = (groundX + 30*dt) % 8; }
+  else if (state === 'menu' || state === 'ready'){ if (cur){ ang += Math.abs(cur.w)*dir*dt; placeOnOrbit(); } }
+  else if (state === 'over' && !cur){ px += vx*dt*.3; py += vy*dt*.3; }
   for (const p of parts){ p.x += p.vx*dt; p.y += p.vy*dt; p.vx *= .93; p.vy *= .93; p.l -= dt*1.5; }
   parts = parts.filter(p => p.l > 0);
   shake *= .85; flash *= .85;
@@ -457,14 +496,11 @@ function rays(g, t, c1, c2){
     g.fill();
   }
 }
-function miniGame(g, t, speed=1, gy=80){
-  drawWorld(g, AW, AW, gy, t, 0);
-  const off = (t*30*speed) % 56;
-  for (let i=0;i<3;i++){
-    const x = 70 - off + i*56, cy = 40 + Math.sin(i*2.1)*10;
-    tower(g, x, -2, 12, cy - 18 + 2, true); tower(g, x, cy + 18, 12, gy - cy - 18, false);
-  }
-  drawGround(g, AW, AW, gy, (t*30*speed) % 8);
+function miniOrbit(g, t){
+  R(g, 0, 0, AW, AW, '#f6f0e0');
+  for (let i=0;i<30;i++) R(g, (i*37)%AW, (i*53)%AW, 1, 1, '#d9cfb6');
+  dotted(g, 34, 58, 18, '#b8ab8c', 3, t*.3); dotted(g, 66, 24, 17, '#d6ccb3', 3, -t*.3);
+  disc(g, 34, 58, 9, '#7fd6c2', '#b4ecdf', '#4aa594'); disc(g, 66, 24, 8, '#c7a6f5', '#e3d3fb', '#8d6bc9');
 }
 function confetti(g, t, n=30){
   for (let i=0;i<n;i++){
@@ -482,9 +518,9 @@ const ADS = [
     caps: [[0,'YOU: ON A RECORD RUN'],[1.8,'THEN... AN AD.'],[3.2,'NOT WITH PRO.'],[4.6,'ZERO ADS. EVER.']],
     draw(g, t){
       if (t < 3.2){
-        miniGame(g, t, t < 1.8 ? 1 : 0);
-        const y = 40 + Math.sin(t*6)*6;
-        orbi(g, 26, y, '#2bbfa0', t < 1.8 ? 'idle' : 'sad');
+        const tt = t < 1.8 ? t : 1.8;
+        miniOrbit(g, tt);
+        const a = tt*3; orbi(g, 34 + Math.cos(a)*18, 58 + Math.sin(a)*18, '#2bbfa0', t < 1.8 ? 'idle' : 'sad');
         if (t < 1.8) bigText(g, String(40 + Math.floor(t*5)), 48, 12, 8, '#fff');
         if (t >= 1.8){
           const k = bounce((t-1.8)/.6), y0 = -60 + k*70;
@@ -493,8 +529,9 @@ const ADS = [
         }
       } else if (t < 4.6){
         const k = (t-3.2)/1.4;
-        miniGame(g, t, 0);
-        orbi(g, 26, 40, '#2bbfa0', k > .35 ? 'happy' : 'sad');
+        miniOrbit(g, 1.8);
+        const a = 1.8*3 + (k > .35 ? (t-3.8)*3 : 0);
+        orbi(g, 34 + Math.cos(a)*18, 58 + Math.sin(a)*18, '#2bbfa0', k > .35 ? 'happy' : 'sad');
         const adX = k < .3 ? 14 : 14 + ease((k-.3)/.4)*120, adY = 10 - (k>.3 ? (k-.3)*60 : 0);
         R(g, adX, adY, 68, 52, '#d7d2e4'); R(g, adX, adY, 68, 6, '#9a93b3');
         bigText(g, 'AD', adX + 34, adY + 30, 14, '#8a7f9c', '#fff');
@@ -514,25 +551,27 @@ const ADS = [
   { // 2. SO CLOSE
     caps: [[0,'49... ONE MORE...'],[2,'NOOOOO'],[3,'PRO: FREE REVIVE'],[4.6,'EVERY. SINGLE. RUN.']],
     draw(g, t){
+      // Orbi orbits planet A (34,58), launches at 2s and misses planet B, drifting into space
+      const A = {x:34, y:58}, la = 2*3, lx = A.x + Math.cos(la)*18, ly = A.y + Math.sin(la)*18;
+      const tvx = -Math.sin(la)*40, tvy = Math.cos(la)*40;
       if (t < 2){
-        miniGame(g, t, 1.4);
-        orbi(g, 26, 40 + Math.sin(t*7)*7, '#e8434f', 'idle');
+        miniOrbit(g, t);
+        const a = t*3; orbi(g, A.x + Math.cos(a)*18, A.y + Math.sin(a)*18, '#e8434f', 'idle');
         bigText(g, String(Math.min(49, 46 + Math.floor(t*2))), 48, 12, 10, '#fff');
       } else if (t < 3){
-        miniGame(g, 2, 0);
-        const k = (t-2);
-        orbi(g, 26 + Math.min(k*6,2), 40 + k*30, '#e8434f', 'dead');
-        if (k < .3) R(g, 0, 0, AW, AW, 'rgba(232,67,79,.45)');
-        for (let i=0;i<3;i++){ const a = t*8 + i*2.1; R(g, 26 + Math.cos(a)*8, 32 + Math.sin(a)*3, 2, 2, '#f2b632'); }
+        const k = t - 2;
+        miniOrbit(g, 2);
+        orbi(g, lx + tvx*k*1.6, ly + tvy*k*1.6, '#e8434f', k > .4 ? 'dead' : 'idle');
+        if (k > .4 && k < .6) R(g, 0, 0, AW, AW, 'rgba(232,67,79,.35)');
         bigText(g, '49', 48, 12, 10, '#fff');
       } else if (t < 4.6){
-        const k = (t-3)/1.6;
-        miniGame(g, 2 - k*1.5, 0);
-        for (let y=0;y<AW;y+=3) R(g, 0, y, AW, 1, 'rgba(255,255,255,.25)');
-        orbi(g, 26, 70 - ease(k)*30, '#e8434f', 'idle');
+        const k = ease((t-3)/1.4);
+        miniOrbit(g, 2);
+        for (let y=0;y<AW;y+=3) R(g, 0, y, AW, 1, 'rgba(255,255,255,.3)');
+        orbi(g, lx + tvx*1.6*(1-k), ly + tvy*1.6*(1-k), '#e8434f', 'idle');
         const s = 6 + Math.floor(Math.sin(t*12)*1.5 + 1);
-        disc(g, 70, 30, s, '#e8434f', '#ff8a92'); disc(g, 70 - s/2, 30 - s/2, s/2|0, '#e8434f');
-        bigText(g, '<<', 70, 52, 8, '#fff');
+        disc(g, 74, 76, s, '#e8434f', '#ff8a92'); 
+        bigText(g, '<<', 74, 76, 6, '#fff');
       } else {
         rays(g, t, '#2bbfa0', '#5fd6bd');
         orbi(g, 48, 48 + Math.sin(t*6)*3, '#e8434f', 'happy');
@@ -547,13 +586,11 @@ const ADS = [
     draw(g, t){
       if (t < 2){
         R(g, 0, 0, AW, AW, '#cfcbd6');
-        drawGround(g, AW, AW, 80, 0);
         orbi(g, 48, 48, '#9a93b3', 'sad');
         bigText(g, 'meh.', 48, 20, 7, '#8a7f9c', '#fff');
       } else if (t < 4){
         R(g, 0, 0, AW, AW, '#fff3c4');
         for (let i=0;i<18;i++){ const x = (i*29) % AW, y = ((t-2)*80 + i*17) % (AW+8) - 6; coinPx(g, x, y, t+i); }
-        drawGround(g, AW, AW, 80, 0);
         orbi(g, 48, 50, '#9a93b3', 'happy');
         const k = bounce((t-2)/.5);
         bigText(g, 'X2', 48, 24, Math.max(1, Math.round(16*k)), '#f2b632');
@@ -667,8 +704,8 @@ on('shareBtn', async () => {
 
 $('bestMenu').textContent = best ? `BEST: ${best}` : '';
 updateCoins();
-by = GY*0.45;
-window.__orbit = () => ({by, vy, pipes, state, score, deaths, BX, GY});
+reset(); state = 'menu';
+window.__orbit = () => ({px, py, vx, vy, ang, dir, cur, planets, hiIdx, state, score, deaths});
 requestAnimationFrame(frame);
 })();
 </script>
