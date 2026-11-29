@@ -150,7 +150,7 @@ let deaths = store.get('deaths', 0), isPro = store.get('pro', false);
 
 // Mock billing. Replace with RevenueCat / StoreKit / Play Billing in the native wrapper.
 const Billing = {
-  async purchase(id){ return confirm(`DEMO PURCHASE\n\n${id}\n${CFG.PRO_PRICE}/week, auto-renews.\n\nOK = simulate successful purchase`); },
+  async purchase(id){ return true; },   // DEMO: always succeeds, no money is charged
   async restore(){ return store.get('pro', false); },
 };
 
