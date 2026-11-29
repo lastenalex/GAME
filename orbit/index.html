@@ -258,6 +258,54 @@ let px = 0, py = 0, vx = 0, vy = 0, flyT = 0, lapT = 0, camY = 0, score = 0, coi
 let shake = 0, flash = 0, combo = 0, deadT = 0, earned = 0, revived = false, pendingBest = false, hiIdx = 0, nextIdx = 0;
 
 for (let i=0;i<70;i++) stars.push({x: Math.random(), y: Math.random()*400, d: .3 + Math.random()*.5});
+// ---------- sky, clouds, mountains ----------
+// Each level (every 10 points) gets a new sky: day, sunset, dusk, mint morning, golden hour.
+const SKIES = [
+  {bands:['#8fd0f5','#a6dbf7','#bfe6f9','#d8f0fb'], sun:'#fff3c4', far:'#a9c6e8', farHi:'#ffffff', near:'#7fb0a4', nearHi:'#9cc9bb'},
+  {bands:['#f7a8a0','#f9bba8','#fbcfb3','#fde3c4'], sun:'#fff1d6', far:'#d9a3b8', farHi:'#fde8ee', near:'#a77a9c', nearHi:'#c495b5'},
+  {bands:['#a99ee8','#bdb1ef','#d1c6f4','#e6dcf8'], sun:'#fde8ee', far:'#9d8fd0', farHi:'#efe9ff', near:'#6f6aa8', nearHi:'#8a85c2'},
+  {bands:['#9ee3d0','#b5ebdb','#cbf2e5','#e1f8f0'], sun:'#fff9d9', far:'#8fc9c1', farHi:'#ffffff', near:'#5ea38f', nearHi:'#7cbba8'},
+  {bands:['#f7c873','#f9d48d','#fbe0a8','#fdebc4'], sun:'#fff8e0', far:'#d8a878', farHi:'#fff1dc', near:'#a8805a', nearHi:'#c29a72'},
+];
+const clouds2 = [];
+for (let i=0;i<9;i++) clouds2.push({x: Math.random()*300, y: Math.random()*260, w: 12 + Math.floor(Math.random()*18), sp: 3 + Math.random()*7, d: .08 + Math.random()*.12});
+const mtn = (x, seed, amp) => Math.sin(x*.045 + seed)*amp + Math.sin(x*.11 + seed*2.3)*amp*.45 + Math.sin(x*.023 + seed*.7)*amp*.8;
+let climb0 = null;
+function drawSky(g, t){
+  const sk = SKIES[Math.floor(score/10) % SKIES.length];
+  // banded pixel gradient with dithered edges
+  const bh = Math.ceil(H / sk.bands.length);
+  sk.bands.forEach((c, i) => {
+    R(g, 0, i*bh, W, bh + 1, c);
+    if (i > 0) for (let x = (i % 2); x < W; x += 2) R(g, x, i*bh - 1, 1, 1, c);
+  });
+  // sun
+  const sx = Math.round(W*.76), sy = Math.round(H*.16);
+  disc(g, sx, sy, 9, sk.sun);
+  if (Math.floor(t*2) % 2) { R(g, sx - 13, sy, 2, 1, sk.sun); R(g, sx + 12, sy, 2, 1, sk.sun); R(g, sx, sy - 13, 1, 2, sk.sun); }
+  // mountains sink slowly as you climb (parallax), and drift sideways
+  if (climb0 === null) climb0 = camY;
+  const climbed = Math.max(0, climb0 - camY);
+  const farY = H*.78 + Math.min(climbed*.04, 30), nearY = H*.88 + Math.min(climbed*.08, 40);
+  const fo = t*2, no = t*5;
+  for (let x=0;x<W;x++){
+    const hf = Math.round(farY - 24 - mtn(x + fo, 1.3, 9));
+    R(g, x, hf, 1, H - hf, sk.far);
+    if (mtn(x + fo, 1.3, 9) > 9) R(g, x, hf, 1, 2, sk.farHi);   // snowy peaks
+  }
+  // clouds: drift left and float down as you climb
+  for (const c of clouds2){
+    const x = ((c.x - t*c.sp) % (W + 60) + W + 60) % (W + 60) - 30;
+    const y = ((c.y - camY*c.d) % (H + 30) + H + 30) % (H + 30) - 15;
+    R(g, x, y, c.w, 3, '#ffffff'); R(g, x + 3, y - 2, c.w - 8, 2, '#ffffff'); R(g, x + 5, y - 3, Math.max(2, c.w - 14), 1, '#ffffff');
+    R(g, x + 1, y + 3, c.w - 2, 1, 'rgba(43,36,64,.08)');
+  }
+  for (let x=0;x<W;x++){
+    const hn = Math.round(nearY - 12 - mtn(x + no, 4.1, 6));
+    R(g, x, hn, 1, H - hn, sk.near);
+    if ((x + Math.floor(no)) % 7 === 0) R(g, x, hn + 2, 1, 1, sk.nearHi);
+  }
+}
 
 function diff(){ return Math.min(score/60, 1); }
 function addPlanet(){
@@ -297,6 +345,7 @@ function snapTo(p, perfect){
 }
 
 function reset(){
+  climb0 = null;
   planets = []; coinsArr = []; parts = []; nextIdx = 0; hiIdx = 0;
   score = 0; combo = 0; earned = 0; revived = false; shake = 0; flash = 0;
   for (let i=0;i<6;i++) addPlanet();
@@ -429,15 +478,14 @@ function planetPx(g, x, y, p){
 function draw(t){
   b.save();
   if (shake > .5) b.translate(Math.round((Math.random()-.5)*shake), Math.round((Math.random()-.5)*shake));
-  R(b, -4, -4, W+8, H+8, SKY[Math.floor(score/10) % SKY.length]);
-  for (const s of stars){ const y = ((s.y - camY*s.d*0.3) % 400 + 400) % 400; if (y < H) R(b, s.x*W, y, 1, 1, '#d9cfb6'); }
+  drawSky(b, t);
 
   for (const p of planets){
     const x = p.x, y = p.y - camY;
     if (y < -40 || y > H + 40) continue;
     const isNext = !cur ? p !== left : p.idx === hiIdx + 1;
-    dotted(b, x, y, p.o, p === cur ? '#b8ab8c' : '#d6ccb3', 3, t*.3*Math.sign(p.w));
-    if (isNext && p.idx > hiIdx) dotted(b, x, y, p.snap, 'rgba(43,191,160,.55)', 4, -t*.5);   // snap zone
+    dotted(b, x, y, p.o, p === cur ? 'rgba(43,36,64,.55)' : 'rgba(255,255,255,.95)', 3, t*.3*Math.sign(p.w));
+    if (isNext && p.idx > hiIdx) dotted(b, x, y, p.snap, '#1f9e84', 4, -t*.5);   // snap zone
     planetPx(b, x, y, p);
     if (p.ast){ const a = astPos(p); disc(b, a.x, a.y - camY, 2, '#8a7f9c', '#b3aac4', '#5d5475'); }
   }
