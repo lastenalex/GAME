@@ -12,12 +12,14 @@
   :root{--bg:#f6f0e0;--ink:#2b2440;--dim:#8a7f9c;--acc:#2bbfa0;--bad:#e8434f;--gold:#f2b632;--card:#fffaf0;--line:#2b2440}
   *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
   html,body{height:100%;background:var(--bg);color:var(--ink);font-family:"Press Start 2P",ui-monospace,monospace;overflow:hidden;touch-action:manipulation}
-  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
-  #hud{position:fixed;top:calc(env(safe-area-inset-top) + 22px);left:0;right:0;text-align:center;pointer-events:none}
-  #score{font-size:44px;text-shadow:4px 4px 0 rgba(43,36,64,.15)}
-  #coinsHud{position:fixed;top:calc(env(safe-area-inset-top) + 16px);right:16px;font-size:12px;color:var(--ink);pointer-events:none}
+  canvas{display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+  #c{position:fixed;inset:0;width:100%;height:100%}
+  #hud{position:fixed;top:calc(env(safe-area-inset-top) + 28px);left:0;right:0;text-align:center;pointer-events:none}
+  #score{font-size:44px;color:#fff;text-shadow:4px 0 0 var(--ink),-4px 0 0 var(--ink),0 4px 0 var(--ink),0 -4px 0 var(--ink),4px 4px 0 var(--ink)}
+  #hint{position:fixed;left:0;right:0;top:62%;text-align:center;font-size:12px;pointer-events:none;animation:p 1s steps(2) infinite}
+  #coinsHud{position:fixed;top:calc(env(safe-area-inset-top) + 16px);right:16px;font-size:12px;pointer-events:none}
   #coinsHud b{color:var(--gold)}
-  #proBadge{position:fixed;top:calc(env(safe-area-inset-top) + 16px);left:16px;font-size:10px;background:var(--gold);color:var(--ink);padding:6px 8px;border:3px solid var(--line)}
+  #proBadge{position:fixed;top:calc(env(safe-area-inset-top) + 12px);left:16px;font-size:10px;background:var(--gold);padding:6px 8px;border:3px solid var(--line)}
   .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px 16px;text-align:center;background:rgba(246,240,224,.82)}
   .hidden{display:none!important}
   h1{font-size:36px;line-height:1.15;text-shadow:4px 4px 0 var(--acc)}
@@ -30,40 +32,52 @@
   button.primary{background:var(--acc);color:#fff;font-size:15px;padding:16px 28px;text-shadow:2px 2px 0 rgba(0,0,0,.2)}
   button.gold{background:var(--gold);color:var(--ink)}
   .pulse{animation:p 1s steps(2) infinite}
-  @keyframes p{50%{transform:scale(1.05)}}
+  @keyframes p{50%{transform:scale(1.06)}}
   .new{color:var(--bad);font-size:14px;animation:p .5s steps(2) infinite}
   #shop .grid{display:grid;grid-template-columns:repeat(4,64px);gap:12px;margin:4px 0}
   .skin{width:64px;height:68px;background:var(--card);border:3px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:8px;color:var(--dim);cursor:pointer}
   .skin.sel{background:#d8f5ec;box-shadow:inset 0 0 0 3px var(--acc)}
-  .skin i{display:block;width:20px;height:20px;border:3px solid var(--line)}
+  .skin i{display:block;width:20px;height:20px;border:3px solid var(--line);border-radius:50%}
   .skin.locked i{opacity:.35}
   .card{background:var(--card);border:3px solid var(--line);box-shadow:6px 6px 0 var(--line);padding:20px 16px;max-width:340px;width:100%}
   .perks{list-style:none;text-align:left;font-size:10px;line-height:2.2;margin:12px 0}
   .perks li::before{content:"■ ";color:var(--acc)}
   .tag{display:inline-block;font-size:8px;background:var(--ink);color:var(--bg);padding:4px 6px;margin-bottom:10px}
   .fine{font-size:7px;color:var(--dim);line-height:1.8;max-width:320px}
-  #adTimer{position:absolute;top:calc(env(safe-area-inset-top) + 16px);right:16px;font-size:10px}
-  #toast{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);font-size:16px;color:var(--bad);text-shadow:3px 3px 0 var(--bg);pointer-events:none;opacity:0;white-space:nowrap}
-  a{color:var(--dim)}
+  #toast{position:fixed;left:50%;top:24%;transform:translate(-50%,-50%);font-size:16px;color:var(--bad);text-shadow:3px 3px 0 var(--bg);pointer-events:none;opacity:0;white-space:nowrap}
+
+  /* ---------- video ad player ---------- */
+  #ad{background:#1b1730;gap:12px;justify-content:flex-start;padding-top:calc(env(safe-area-inset-top) + 14px)}
+  #adBar{width:100%;max-width:400px;display:flex;align-items:center;gap:10px;font-size:9px;color:#fff}
+  #adBar .tag{margin:0;background:var(--gold);color:var(--ink)}
+  #adProg{flex:1;height:6px;background:#3a3456}
+  #adProg i{display:block;height:100%;width:0;background:var(--gold)}
+  #adSkip{font-size:9px;padding:8px 10px;box-shadow:none;border-color:#fff;background:transparent;color:#fff}
+  #adStage{position:relative;width:min(100%,400px);flex:1;max-height:640px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+  #adCv{width:min(100%,360px);aspect-ratio:1;border:4px solid #fff;box-shadow:6px 6px 0 #000}
+  #adCap{color:#fff;font-size:17px;line-height:1.45;min-height:52px;text-shadow:3px 3px 0 #000;padding:0 8px}
+  #adCap.pop{animation:pop .25s steps(3)}
+  @keyframes pop{0%{transform:scale(1.5)}100%{transform:scale(1)}}
+  #adEnd{display:flex;flex-direction:column;gap:12px;align-items:center;padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
+  #adEnd .fine{color:#a59fbf}
 </style>
 </head>
 <body>
 <canvas id="c"></canvas>
 <div id="hud"><div id="score">0</div></div>
+<div id="hint" class="hidden">TAP TO FLAP</div>
 <div id="coinsHud"><b>●</b> <span id="coinN">0</span></div>
 <div id="proBadge" class="hidden">PRO</div>
 <div id="toast"></div>
 
-<!-- MENU -->
 <div id="menu" class="screen">
   <h1>ORBIT<br>SNAP</h1>
-  <div class="sub">TAP TO SWITCH RINGS<br>DODGE THE RED</div>
+  <div class="sub">TAP TO FLAP. FLY THROUGH<br>THE GAPS. ONE MORE TRY.</div>
   <div class="sub" id="bestMenu"></div>
   <button class="primary pulse" id="playBtn">PLAY</button>
   <div class="row"><button id="shopBtn">SKINS</button><button class="gold" id="proBtn">★ PRO</button></div>
 </div>
 
-<!-- GAME OVER -->
 <div id="over" class="screen hidden">
   <div class="sub">SCORE</div>
   <div class="big" id="finalScore">0</div>
@@ -75,7 +89,6 @@
   <div class="row"><button id="shareBtn">SHARE</button><button id="shopBtn2">SKINS</button><button class="gold" id="proBtn2">★ PRO</button></div>
 </div>
 
-<!-- SKINS -->
 <div id="shop" class="screen hidden">
   <h2>SKINS</h2>
   <div class="sub" id="shopCoins"></div>
@@ -83,15 +96,19 @@
   <button id="closeShop">BACK</button>
 </div>
 
-<!-- IN-HOUSE AD (shown every 2nd death for free players) -->
-<div id="ad" class="screen hidden" style="background:var(--bg)">
-  <div id="adTimer"></div>
-  <div class="card" id="adCard"></div>
-  <button class="gold" id="adPro">GET PRO · $2.99/WEEK</button>
-  <button id="adSkip" class="hidden">SKIP ✕</button>
+<!-- VIDEO AD PLAYER (in-house ads that sell PRO) -->
+<div id="ad" class="screen hidden">
+  <div id="adBar"><span class="tag" id="adTag">AD</span><div id="adProg"><i></i></div><button id="adSkip">SKIP IN 4</button></div>
+  <div id="adStage">
+    <canvas id="adCv"></canvas>
+    <div id="adCap"></div>
+  </div>
+  <div id="adEnd" class="hidden">
+    <button class="gold pulse" id="adPro">GET PRO · $2.99/WEEK</button>
+    <div class="fine">Auto-renews weekly. Cancel anytime.</div>
+  </div>
 </div>
 
-<!-- PRO PAYWALL -->
 <div id="pro" class="screen hidden">
   <div class="card">
     <span class="tag">ORBIT PRO</span>
@@ -112,17 +129,16 @@
 <script>
 (() => {
 const $ = id => document.getElementById(id);
-const cv = $('c'), ctx = cv.getContext('2d');
 
-// ======================= CONFIG (tweak here) =======================
+// ======================= CONFIG =======================
 const CFG = {
-  AD_EVERY_N_DEATHS: 2,     // in-house ad after every 2nd death
-  AD_FREE_FIRST_GAMES: 0,   // set to 2-3 to give brand-new players a clean start
-  AD_SKIP_AFTER: 4,         // seconds before "skip" appears
+  AD_EVERY_N_DEATHS: 2,     // in-house video ad after every 2nd death
+  AD_FREE_FIRST_GAMES: 0,   // set to 2-3 so brand-new players get a clean start
+  AD_SKIP_AFTER: 4,         // seconds
   PRO_PRICE: '$2.99',
   PRO_PRODUCT_ID: 'orbit_pro_weekly',
 };
-const PX = 4;               // size of one "pixel"
+const PX = 4;
 
 // ======================= STORAGE =======================
 const store = {
@@ -132,8 +148,7 @@ const store = {
 let best = store.get('best', 0), coins = store.get('coins', 0), games = store.get('games', 0);
 let deaths = store.get('deaths', 0), isPro = store.get('pro', false);
 
-// ======================= BILLING (mock) =======================
-// Replace with RevenueCat / StoreKit / Google Play Billing when wrapping with Capacitor.
+// Mock billing. Replace with RevenueCat / StoreKit / Play Billing in the native wrapper.
 const Billing = {
   async purchase(id){ return confirm(`DEMO PURCHASE\n\n${id}\n${CFG.PRO_PRICE}/week, auto-renews.\n\nOK = simulate successful purchase`); },
   async restore(){ return store.get('pro', false); },
@@ -146,11 +161,14 @@ const SKINS = [
   {id:'sky',   c:'#3d8bff', cost:50},
   {id:'grape', c:'#8a5cf6', cost:90},
   {id:'sun',   c:'#f28a1c', cost:140},
-  {id:'ink',   c:'#2b2440', cost:220},
+  {id:'ink',   c:'#4a4266', cost:220},
   {id:'gold',  c:'#f2b632', pro:true},
   {id:'rainbow', c:'rainbow', pro:true},
 ];
 let owned = store.get('owned', ['mint']), skin = store.get('skin', 'mint');
+let hue = 0;
+const RAINBOW = ['#e8434f','#f28a1c','#f2b632','#2bbfa0','#3d8bff','#8a5cf6'];
+function skinColor(id = skin){ return id === 'rainbow' ? RAINBOW[Math.floor(hue*6) % 6] : SKINS.find(s=>s.id===id).c; }
 
 // ======================= AUDIO =======================
 let ac;
@@ -166,288 +184,435 @@ function beep(f, d=.08, type='square', v=.06){
 }
 const buzz = ms => { try{ navigator.vibrate && navigator.vibrate(ms); }catch(e){} };
 
-// ======================= LAYOUT (low-res pixel buffer) =======================
+// ======================= PIXEL HELPERS (shared by game + ads) =======================
+const R = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
+function disc(g, x, y, r, c, hi, lo){
+  x = Math.round(x); y = Math.round(y);
+  for (let j=-r;j<=r;j++) for (let i=-r;i<=r;i++){
+    if (i*i + j*j > r*r + r*.5) continue;
+    let col = c;
+    if (hi && (i+j) < -r*.7) col = hi;
+    if (lo && (i+j) > r*.6) col = lo;
+    g.fillStyle = col; g.fillRect(x+i, y+j, 1, 1);
+  }
+}
+function shade(hex, f){
+  if (hex[0] !== '#') return hex;
+  const n = parseInt(hex.slice(1), 16);
+  const ch = s => Math.max(0, Math.min(255, Math.round(((n >> s) & 255) * f)));
+  return `rgb(${ch(16)},${ch(8)},${ch(0)})`;
+}
+// Orbi: the mascot. A tiny pixel planet with a ring and big eyes.
+// mood: 'idle' | 'happy' | 'sad' | 'dead' | 'cool'
+function orbi(g, x, y, col, mood='idle', vy=0){
+  x = Math.round(x); y = Math.round(y);
+  const r = 5;
+  disc(g, x+1, y+1, r, 'rgba(43,36,64,.22)');
+  disc(g, x, y, r, col, shade(col, 1.25), shade(col, .75));
+  // ring
+  R(g, x-r-2, y+1, 2, 1, '#2b2440'); R(g, x+r+1, y-1, 2, 1, '#2b2440');
+  R(g, x-r, y+1, 2, 1, '#fff3c4'); R(g, x+r-1, y, 1, 1, '#fff3c4');
+  const ey = y - 2 + (vy > 60 ? 1 : vy < -60 ? -1 : 0);
+  if (mood === 'dead'){
+    [[x-3,ey],[x+1,ey]].forEach(([ex,ey2]) => { R(g,ex,ey2,1,1,'#2b2440'); R(g,ex+2,ey2,1,1,'#2b2440'); R(g,ex+1,ey2+1,1,1,'#2b2440'); R(g,ex,ey2+2,1,1,'#2b2440'); R(g,ex+2,ey2+2,1,1,'#2b2440'); });
+    return;
+  }
+  if (mood === 'cool'){
+    R(g, x-4, ey, 9, 1, '#2b2440'); R(g, x-4, ey+1, 3, 2, '#2b2440'); R(g, x+1, ey+1, 3, 2, '#2b2440');
+    R(g, x-3, ey+1, 1, 1, '#fff');
+    R(g, x-1, y+3, 3, 1, '#2b2440');
+    return;
+  }
+  if (mood === 'happy'){
+    R(g, x-3, ey+1, 1, 1, '#2b2440'); R(g, x-2, ey, 1, 1, '#2b2440'); R(g, x-1, ey+1, 1, 1, '#2b2440');
+    R(g, x+1, ey+1, 1, 1, '#2b2440'); R(g, x+2, ey, 1, 1, '#2b2440'); R(g, x+3, ey+1, 1, 1, '#2b2440');
+    R(g, x-1, y+2, 3, 1, '#2b2440'); R(g, x, y+3, 1, 1, '#e8434f');
+    return;
+  }
+  // eyes
+  R(g, x-3, ey, 2, 3, '#fff'); R(g, x+1, ey, 2, 3, '#fff');
+  R(g, x-2, ey+1, 1, 2, '#2b2440'); R(g, x+2, ey+1, 1, 2, '#2b2440');
+  if (mood === 'sad'){ R(g, x-1, y+3, 3, 1, '#2b2440'); R(g, x-2, y+4, 1, 1, '#2b2440'); R(g, x+2, y+4, 1, 1, '#2b2440'); R(g, x-4, ey+3, 1, 2, '#7cc4ff'); }
+  else R(g, x-1, y+2, 2, 1, '#2b2440');
+}
+// A crystal tower obstacle (top or bottom)
+function tower(g, x, y, w, h, top){
+  if (h <= 0) return;
+  R(g, x, y, w, h, '#b9a6f2');
+  R(g, x, y, 2, h, '#d8ccfb');
+  R(g, x+w-2, y, 2, h, '#8d76d6');
+  for (let yy = y + ((y|0) % 6); yy < y + h; yy += 6) R(g, x+3, yy, w-6, 1, '#a892ea');
+  const capY = top ? y + h - 5 : y;
+  R(g, x-2, capY, w+4, 5, '#9d86e4');
+  R(g, x-2, capY, w+4, 1, '#d8ccfb');
+  R(g, x-2, capY+4, w+4, 1, '#7a63c6');
+  R(g, x+2, capY+2, 2, 1, '#fff');
+}
+function coinPx(g, x, y, t){ disc(g, x, y, 2, '#f2b632', '#fff3c4', '#c98d16'); if (Math.floor(t*6)%2) R(g, x-1, y-1, 1, 1, '#fff'); }
+
+// ======================= GAME CANVAS =======================
+const cv = $('c'), ctx = cv.getContext('2d');
 const buf = document.createElement('canvas'), b = buf.getContext('2d');
-let W, H, CX, CY, R1, R2;
+let W, H, GY, BX;
 function resize(){
   W = Math.ceil(innerWidth / PX); H = Math.ceil(innerHeight / PX);
-  buf.width = W; buf.height = H;
-  cv.width = W*PX; cv.height = H*PX;
+  buf.width = W; buf.height = H; cv.width = W*PX; cv.height = H*PX;
   ctx.imageSmoothingEnabled = false;
-  const m = Math.min(W, H*0.8);
-  CX = Math.floor(W/2); CY = Math.floor(H*0.55);
-  R2 = Math.floor(m*0.40); R1 = Math.floor(m*0.25);
+  GY = H - Math.max(16, Math.floor(H*.09));     // ground line
+  BX = Math.floor(Math.min(W*0.3, 70));         // bird x
 }
 addEventListener('resize', resize); resize();
 
-// ======================= GAME STATE =======================
-const PLAYER_SCREEN = -Math.PI/2;
-let state = 'menu', a = 0, speed = 1, ring = 1, rT = 1, score = 0, obs = [], parts = [], trail = [];
-let nextSpawn = 0, shake = 0, flash = 0, combo = 0, lastSwitchA = -9, hue = 0, deadT = 0, earned = 0, revived = false;
+// ======================= GAME =======================
+// EASY on purpose: big gaps, slow scroll, soft gravity, forgiving hitbox, ceiling doesn't kill.
+const G = 340, FLAP = -100, TOWER_W = 16;
+let state = 'menu', by = 0, vy = 0, score = 0, pipes = [], coinsArr = [], parts = [], clouds = [];
+let scroll = 0, shake = 0, flash = 0, combo = 0, deadT = 0, earned = 0, revived = false, pendingBest = false, groundX = 0;
+
+for (let i=0;i<6;i++) clouds.push({x: Math.random()*400, y: 10 + Math.random()*60, w: 14 + Math.random()*20, s: 4 + Math.random()*6});
+
+function diff(){ return Math.min(score/80, 1); }
+function gapSize(){ return Math.max(44, Math.floor((GY) * (0.40 - 0.12*diff()))); }
+function spacing(){ return Math.floor(96 - 14*diff()); }
+function scrollSpeed(){ return 40 + Math.min(score, 100)*0.22; }
+
+function addPipe(x){
+  const gap = gapSize(), margin = 18;
+  const prev = pipes.length ? pipes[pipes.length-1].gy : GY/2;
+  const maxShift = 30 + 40*diff();          // early gaps stay close to each other
+  let gy = prev + (Math.random()*2-1)*maxShift;
+  gy = Math.max(margin + gap/2, Math.min(GY - margin - gap/2, gy));
+  pipes.push({x, gy, gap, passed:false});
+  if (Math.random() < .5) coinsArr.push({x: x + TOWER_W/2, y: gy + (Math.random()*2-1)*gap*.2, got:false});
+}
 
 function reset(){
-  a = 0; ring = 1; rT = 1; score = 0; obs = []; parts = []; trail = [];
-  nextSpawn = 3.6; shake = 0; flash = 0; combo = 0; lastSwitchA = -9; earned = 0; revived = false;
+  by = GY*0.45; vy = 0; score = 0; pipes = []; coinsArr = []; parts = [];
+  shake = 0; flash = 0; combo = 0; earned = 0; revived = false;
   $('score').textContent = 0;
-  for(let i=0;i<6;i++) spawn();
+  addPipe(W + 40);
 }
 
-// EASY by design: slow start, wide gaps, very gentle ramp, forgiving hitbox.
-function difficulty(){ return Math.min(score/150, 1); }
-function spawn(){
-  const d = difficulty();
-  const gap = 1.35 - d*0.5 + Math.random()*0.4;
-  const r = Math.random() < .5 ? 0 : 1;
-  const roll = Math.random();
-  if (score > 40 && roll < .12*d + .04) {
-    const len = .5 + d*.2;
-    obs.push({a: nextSpawn, ring: r, len, type:'wall'});
-    nextSpawn += len;
-  } else if (score > 20 && roll < .28) {
-    obs.push({a: nextSpawn, ring: r, len: .18, type:'block'});
-    obs.push({a: nextSpawn + .6 - d*.12, ring: 1-r, len: .18, type:'block'});
-    nextSpawn += .6;
-  } else {
-    obs.push({a: nextSpawn, ring: r, len: .2, type:'block'});
-  }
-  if (Math.random() < .45) obs.push({a: nextSpawn + gap/2, ring: Math.random()<.5?0:1, type:'coin'});
-  nextSpawn += gap;
-}
-
-function radiusNow(){ return R1 + (R2-R1)*rT; }
-function playerXY(){ const r = radiusNow(); return {x: CX + Math.cos(PLAYER_SCREEN)*r, y: CY + Math.sin(PLAYER_SCREEN)*r}; }
-function skinColor(){ return skin === 'rainbow' ? `hsl(${Math.floor(hue*4)*40%360},85%,55%)` : SKINS.find(s=>s.id===skin).c; }
-function mkPart(p, c, s){ const t = Math.random()*6.28, v = 10+Math.random()*40*s; return {x:p.x,y:p.y,vx:Math.cos(t)*v,vy:Math.sin(t)*v,l:1,c}; }
-
-function toast(t){ const el = $('toast'); el.textContent = t; el.style.opacity = 1; clearTimeout(toast.h); toast.h = setTimeout(()=>el.style.opacity=0, 550); }
-
+function mkPart(x, y, c, s=1){ const t = Math.random()*6.28, v = 10+Math.random()*40*s; return {x,y,vx:Math.cos(t)*v,vy:Math.sin(t)*v,l:1,c}; }
+function toast(t){ const el = $('toast'); el.textContent = t; el.style.opacity = 1; clearTimeout(toast.h); toast.h = setTimeout(()=>el.style.opacity=0, 600); }
 function show(id){ ['menu','over','shop','ad','pro'].forEach(s => $(s).classList.toggle('hidden', s !== id)); }
 
-function tap(){
-  if (state === 'play'){
-    ring = 1 - ring; lastSwitchA = a;
-    beep(ring ? 660 : 495, .05);
-    for(let i=0;i<4;i++) parts.push(mkPart(playerXY(), skinColor(), 1));
-  } else if (state === 'over' && !$('over').classList.contains('hidden') && performance.now() - deadT > 450){
-    start();
-  }
-}
+function flap(){ vy = FLAP; beep(520, .05); for (let i=0;i<3;i++) parts.push(mkPart(BX-4, by+3, '#ffffff', .5)); }
 
-function start(){
-  reset(); state = 'play'; show(null); beep(880,.08);
+function toReady(){ state = 'ready'; vy = 0; show(null); $('hint').classList.remove('hidden'); }
+function start(){ reset(); toReady(); }
+
+function tap(){
+  if (state === 'ready'){ state = 'play'; $('hint').classList.add('hidden'); flap(); }
+  else if (state === 'play') flap();
+  else if (state === 'over' && !$('over').classList.contains('hidden') && performance.now() - deadT > 450) start();
 }
 
 function revive(){
-  revived = true; state = 'play'; show(null);
-  // clear obstacles near the player so the revive is fair
-  obs = obs.filter(o => o.a > a + 1.2 || o.passed);
-  beep(990,.12,'triangle');
+  revived = true;
+  pipes = pipes.filter(p => p.x > BX + 50);
+  if (!pipes.length) addPipe(W + 20);
+  by = Math.min(Math.max(pipes[0].gy, 20), GY - 20);
+  toReady(); beep(990,.12,'triangle');
 }
 
 function die(){
   state = 'over'; deadT = performance.now(); shake = 4; flash = 1; buzz(60);
   beep(120,.3,'sawtooth',.08);
-  for(let i=0;i<30;i++) parts.push(mkPart(playerXY(), skinColor(), 2));
+  for(let i=0;i<24;i++) parts.push(mkPart(BX, by, skinColor(), 2));
   if (isPro) earned *= 2;
   coins += earned; earned = 0; store.set('coins', coins); updateCoins();
-  setTimeout(afterDeath, 450);
+  setTimeout(afterDeath, 700);
 }
 
-function finishRun(){
-  games++; deaths++; store.set('games', games); store.set('deaths', deaths);
-  const isBest = score > best;
-  if (isBest){ best = score; store.set('best', best); }
-  return isBest;
-}
-
-let pendingBest = false;
 function afterDeath(){
-  // Offer a revive once per run (free for PRO, ad-gated for free players)
-  if (!revived && score >= 5){
+  if (!revived && score >= 3){
     $('reviveBtn').classList.remove('hidden');
     $('reviveBtn').textContent = isPro ? '▶ FREE REVIVE (PRO)' : '▶ REVIVE (WATCH AD)';
   } else $('reviveBtn').classList.add('hidden');
-
-  pendingBest = finishRun();
+  games++; deaths++; store.set('games', games); store.set('deaths', deaths);
+  pendingBest = score > best;
+  if (pendingBest){ best = score; store.set('best', best); }
   const showAd = !isPro && games > CFG.AD_FREE_FIRST_GAMES && deaths % CFG.AD_EVERY_N_DEATHS === 0;
-  if (showAd) runAd(showOver); else showOver();
+  if (showAd) playAd(showOver); else showOver();
 }
 
 function showOver(){
   $('finalScore').textContent = score;
   $('newBest').classList.toggle('hidden', !pendingBest || score === 0);
   $('bestOver').textContent = `BEST ${best}`;
-  const goals = [10,25,50,75,100,150,200,300,500];
+  const goals = [5,10,20,30,50,75,100,150,200,300];
   const g = goals.find(x => x > best);
-  const gap = g ? g - score : 0;
-  // "so close" nudge = one more try
-  $('nextGoal').textContent = g ? (gap <= 5 && gap > 0 ? `ONLY ${gap} TO ${g}!` : `NEXT GOAL: ${g}`) : 'LEGEND TIER';
+  const left = g ? g - score : 0;
+  $('nextGoal').textContent = g ? (left > 0 && left <= 4 ? `ONLY ${left} TO ${g}!` : `NEXT GOAL: ${g}`) : 'LEGEND TIER';
   show('over');
 }
-
 function updateCoins(){ $('coinN').textContent = coins; $('proBadge').classList.toggle('hidden', !isPro); }
 
-// ======================= IN-HOUSE ADS (sell PRO) =======================
-const ADS = [
-  {tag:'TIRED OF ADS?', h:'PRO = ZERO ADS', p:'This ad would not exist if you had PRO. Just saying.'},
-  {tag:'SO CLOSE...', h:'NEVER LOSE A RUN', p:'PRO gives you a free revive every single run. Keep your streak alive.'},
-  {tag:'GOLD DROP', h:'GOLD + RAINBOW SKINS', p:'Two exclusive skins only PRO players can wear. Flex on your friends.'},
-  {tag:'GET RICH', h:'2X COINS', p:'Every coin counts double. Unlock every skin twice as fast.'},
-  {tag:'PRO PLAYERS', h:'PLAY LIKE A LEGEND', p:'No ads. 2x coins. Free revives. Gold skins. $2.99 a week. Cancel anytime.'},
-];
-let adIdx = store.get('adIdx', 0), adCb = null, adInt = null;
-function runAd(cb, label){
-  adCb = cb;
-  const ad = ADS[adIdx % ADS.length]; adIdx++; store.set('adIdx', adIdx);
-  $('adCard').innerHTML = `<span class="tag">${label || 'AD'} · ${ad.tag}</span><h2>${ad.h}</h2><p class="sub" style="margin-top:12px">${ad.p}</p>`;
-  $('adSkip').classList.add('hidden');
-  let t = CFG.AD_SKIP_AFTER;
-  $('adTimer').textContent = `SKIP IN ${t}`;
-  show('ad');
-  clearInterval(adInt);
-  adInt = setInterval(() => {
-    t--;
-    if (t <= 0){ clearInterval(adInt); $('adTimer').textContent = ''; $('adSkip').classList.remove('hidden'); }
-    else $('adTimer').textContent = `SKIP IN ${t}`;
-  }, 1000);
+function update(dt){
+  const sp = scrollSpeed();
+  vy = Math.min(vy + G*dt, 170);
+  by += vy*dt;
+  if (by < 6){ by = 6; vy = 0; }                       // ceiling is safe
+  groundX = (groundX + sp*dt) % 8;
+
+  for (const p of pipes) p.x -= sp*dt;
+  for (const c of coinsArr) c.x -= sp*dt;
+  const last = pipes[pipes.length-1];
+  if (!last || last.x < W - spacing()) addPipe(Math.max(W + 4, (last ? last.x : W) + spacing()));
+  pipes = pipes.filter(p => p.x > -TOWER_W - 6);
+  coinsArr = coinsArr.filter(c => c.x > -6 && !c.got);
+
+  const hr = 3.5;                                       // forgiving hitbox (sprite r=5)
+  if (by + hr >= GY){ by = GY - hr; die(); return; }
+  for (const p of pipes){
+    const top = p.gy - p.gap/2, bot = p.gy + p.gap/2;
+    if (BX + hr > p.x - 1 && BX - hr < p.x + TOWER_W + 1 && (by - hr < top || by + hr > bot)){ die(); return; }
+    if (!p.passed && p.x + TOWER_W < BX){
+      p.passed = true; score++;
+      if (Math.abs(by - p.gy) < p.gap*0.14){ combo++; if (combo >= 3) score++; toast(combo >= 3 ? `PERFECT X${combo}` : 'PERFECT!'); beep(990+combo*60,.07); }
+      else { combo = 0; beep(780,.05,'square',.05); }
+      $('score').textContent = score;
+      if (score % 10 === 0){ toast('LEVEL UP!'); buzz(15); }
+    }
+  }
+  for (const c of coinsArr){
+    if (!c.got && Math.abs(c.x - BX) < 5 && Math.abs(c.y - by) < 6){
+      c.got = true; earned++; beep(1320,.06,'square',.05);
+      for (let i=0;i<6;i++) parts.push(mkPart(c.x, c.y, '#f2b632'));
+    }
+  }
 }
-function endAd(){ clearInterval(adInt); const cb = adCb; adCb = null; cb && cb(); }
+
+const SKY = ['#f6f0e0','#eaf4f0','#f4ecf6','#eef0fa','#f8efe2'];
+function drawWorld(g, w, h, gy, t, lvl){
+  R(g, 0, 0, w, h, SKY[lvl % SKY.length]);
+  // distant pixel planet
+  disc(g, Math.round(w*.78), Math.round(gy*.22), 10, '#f3d9b8', '#fbe9d2', '#e6c49c');
+  R(g, Math.round(w*.78)-14, Math.round(gy*.22)+2, 28, 1, '#e6c49c');
+  // clouds
+  for (const c of clouds){
+    const x = ((c.x - t*c.s) % (w + 60) + w + 60) % (w + 60) - 30;
+    R(g, x, c.y, c.w, 3, '#ffffff'); R(g, x+3, c.y-2, c.w-8, 2, '#ffffff'); R(g, x, c.y+3, c.w, 1, '#e9e1cc');
+  }
+}
+function drawGround(g, w, h, gy, off){
+  R(g, 0, gy, w, h-gy, '#e9d9b0');
+  R(g, 0, gy, w, 2, '#7fd6a8'); R(g, 0, gy+2, w, 1, '#58b585');
+  for (let x = -Math.round(off); x < w; x += 8){ R(g, x, gy+6, 3, 1, '#d8c493'); R(g, x+4, gy+10, 2, 1, '#d8c493'); }
+}
+
+function draw(t){
+  b.save();
+  if (shake > .5) b.translate(Math.round((Math.random()-.5)*shake), Math.round((Math.random()-.5)*shake));
+  drawWorld(b, W, H, GY, t, Math.floor(score/10));
+  for (const p of pipes){
+    const top = Math.round(p.gy - p.gap/2), bot = Math.round(p.gy + p.gap/2);
+    tower(b, p.x, -2, TOWER_W, top + 2, true);
+    tower(b, p.x, bot, TOWER_W, GY - bot, false);
+  }
+  for (const c of coinsArr) if (!c.got) coinPx(b, c.x, c.y, t);
+  drawGround(b, W, H, GY, groundX);
+
+  const bob = (state === 'menu' || state === 'ready') ? Math.sin(t*4)*3 : 0;
+  const mood = state === 'over' ? 'dead' : 'idle';
+  orbi(b, BX, by + bob, skinColor(), mood, vy);
+  for (const p of parts) if (p.l > .15) R(b, p.x, p.y, 1, 1, p.c);
+  b.restore();
+  if (flash > .05){ b.fillStyle = `rgba(232,67,79,${flash*.3})`; b.fillRect(0,0,W,H); }
+  ctx.drawImage(buf, 0, 0, W*PX, H*PX);
+}
+
+let lastT = performance.now();
+function frame(now){
+  const dt = Math.min((now - lastT)/1000, 1/30); lastT = now;
+  const t = now/1000; hue += dt;
+  if (state === 'play') update(dt);
+  else if (state === 'over'){ vy = Math.min(vy + G*dt, 200); by = Math.min(by + vy*dt, GY - 4); }
+  else if (state === 'menu' || state === 'ready'){ if (state === 'menu') by = GY*0.45; groundX = (groundX + 30*dt) % 8; }
+  for (const p of parts){ p.x += p.vx*dt; p.y += p.vy*dt; p.vx *= .93; p.vy *= .93; p.l -= dt*1.5; }
+  parts = parts.filter(p => p.l > 0);
+  shake *= .85; flash *= .85;
+  $('hud').style.visibility = state === 'menu' ? 'hidden' : 'visible';
+  draw(t);
+  if (adOn) drawAd(now);
+  requestAnimationFrame(frame);
+}
+
+// ======================= VIDEO ADS (Duolingo-style, sell PRO) =======================
+// Each ad is a ~7s mini cartoon starring Orbi: a problem, a dramatic beat, PRO fixes it, end card.
+const AW = 96, ADUR = 7;
+const adCv = $('adCv'); adCv.width = AW; adCv.height = AW;
+const ag = adCv.getContext('2d');
+const ease = x => 1 - Math.pow(1 - Math.min(Math.max(x,0),1), 3);
+const bounce = x => { x = Math.min(Math.max(x,0),1); const n=7.5625,d=2.75; if(x<1/d) return n*x*x; if(x<2/d) return n*(x-=1.5/d)*x+.75; if(x<2.5/d) return n*(x-=2.25/d)*x+.9375; return n*(x-=2.625/d)*x+.984375; };
+function rays(g, t, c1, c2){
+  R(g, 0, 0, AW, AW, c1);
+  g.fillStyle = c2;
+  for (let i=0;i<8;i++){
+    const a0 = t*.6 + i*Math.PI/4;
+    g.beginPath(); g.moveTo(AW/2, AW/2);
+    g.lineTo(AW/2 + Math.cos(a0)*90, AW/2 + Math.sin(a0)*90);
+    g.lineTo(AW/2 + Math.cos(a0+.3)*90, AW/2 + Math.sin(a0+.3)*90);
+    g.fill();
+  }
+}
+function miniGame(g, t, speed=1, gy=80){
+  drawWorld(g, AW, AW, gy, t, 0);
+  const off = (t*30*speed) % 56;
+  for (let i=0;i<3;i++){
+    const x = 70 - off + i*56, cy = 40 + Math.sin(i*2.1)*10;
+    tower(g, x, -2, 12, cy - 18 + 2, true); tower(g, x, cy + 18, 12, gy - cy - 18, false);
+  }
+  drawGround(g, AW, AW, gy, (t*30*speed) % 8);
+}
+function confetti(g, t, n=30){
+  for (let i=0;i<n;i++){
+    const x = (i*37 + Math.sin(i)*20) % AW, y = ((t*50 + i*23) % (AW+10)) - 10;
+    R(g, x, y, 2, 1 + (i%2), RAINBOW[i%6]);
+  }
+}
+function bigText(g, txt, x, y, s, c, sh='#2b2440'){
+  g.font = `${s}px "Press Start 2P", monospace`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = sh; g.fillText(txt, x+1, y+1); g.fillStyle = c; g.fillText(txt, x, y);
+}
+
+const ADS = [
+  { // 1. AD ATTACK
+    caps: [[0,'YOU: ON A RECORD RUN'],[1.8,'THEN... AN AD.'],[3.2,'NOT WITH PRO.'],[4.6,'ZERO ADS. EVER.']],
+    draw(g, t){
+      if (t < 3.2){
+        miniGame(g, t, t < 1.8 ? 1 : 0);
+        const y = 40 + Math.sin(t*6)*6;
+        orbi(g, 26, y, '#2bbfa0', t < 1.8 ? 'idle' : 'sad');
+        if (t < 1.8) bigText(g, String(40 + Math.floor(t*5)), 48, 12, 8, '#fff');
+        if (t >= 1.8){
+          const k = bounce((t-1.8)/.6), y0 = -60 + k*70;
+          R(g, 14, y0, 68, 52, '#d7d2e4'); R(g, 14, y0, 68, 6, '#9a93b3'); R(g, 76, y0+1, 4, 4, '#e8434f');
+          bigText(g, 'AD', 48, y0 + 30, 14, '#8a7f9c', '#fff');
+        }
+      } else if (t < 4.6){
+        const k = (t-3.2)/1.4;
+        miniGame(g, t, 0);
+        orbi(g, 26, 40, '#2bbfa0', k > .35 ? 'happy' : 'sad');
+        const adX = k < .3 ? 14 : 14 + ease((k-.3)/.4)*120, adY = 10 - (k>.3 ? (k-.3)*60 : 0);
+        R(g, adX, adY, 68, 52, '#d7d2e4'); R(g, adX, adY, 68, 6, '#9a93b3');
+        bigText(g, 'AD', adX + 34, adY + 30, 14, '#8a7f9c', '#fff');
+        const sx = k < .3 ? 120 - ease(k/.3)*60 : 60 + (k-.3)*30;
+        disc(g, sx, 30, 9, '#f2b632', '#fff3c4', '#c98d16');
+        bigText(g, 'PRO', sx, 31, 5, '#2b2440', '#fff3c4');
+        if (k > .3) confetti(g, t, 20);
+      } else {
+        rays(g, t, '#f2b632', '#f7cb5d');
+        orbi(g, 48, 46 + Math.sin(t*5)*2, '#2bbfa0', 'cool');
+        bigText(g, 'NO ADS', 48, 18, 9, '#fff');
+        bigText(g, '$2.99/WK', 48, 78, 7, '#fff');
+        confetti(g, t, 14);
+      }
+    }
+  },
+  { // 2. SO CLOSE
+    caps: [[0,'49... ONE MORE...'],[2,'NOOOOO'],[3,'PRO: FREE REVIVE'],[4.6,'EVERY. SINGLE. RUN.']],
+    draw(g, t){
+      if (t < 2){
+        miniGame(g, t, 1.4);
+        orbi(g, 26, 40 + Math.sin(t*7)*7, '#e8434f', 'idle');
+        bigText(g, String(Math.min(49, 46 + Math.floor(t*2))), 48, 12, 10, '#fff');
+      } else if (t < 3){
+        miniGame(g, 2, 0);
+        const k = (t-2);
+        orbi(g, 26 + Math.min(k*6,2), 40 + k*30, '#e8434f', 'dead');
+        if (k < .3) R(g, 0, 0, AW, AW, 'rgba(232,67,79,.45)');
+        for (let i=0;i<3;i++){ const a = t*8 + i*2.1; R(g, 26 + Math.cos(a)*8, 32 + Math.sin(a)*3, 2, 2, '#f2b632'); }
+        bigText(g, '49', 48, 12, 10, '#fff');
+      } else if (t < 4.6){
+        const k = (t-3)/1.6;
+        miniGame(g, 2 - k*1.5, 0);
+        for (let y=0;y<AW;y+=3) R(g, 0, y, AW, 1, 'rgba(255,255,255,.25)');
+        orbi(g, 26, 70 - ease(k)*30, '#e8434f', 'idle');
+        const s = 6 + Math.floor(Math.sin(t*12)*1.5 + 1);
+        disc(g, 70, 30, s, '#e8434f', '#ff8a92'); disc(g, 70 - s/2, 30 - s/2, s/2|0, '#e8434f');
+        bigText(g, '<<', 70, 52, 8, '#fff');
+      } else {
+        rays(g, t, '#2bbfa0', '#5fd6bd');
+        orbi(g, 48, 48 + Math.sin(t*6)*3, '#e8434f', 'happy');
+        bigText(g, '50!', 48, 20, 14, '#fff');
+        bigText(g, 'PRO', 48, 78, 9, '#f2b632');
+        confetti(g, t, 30);
+      }
+    }
+  },
+  { // 3. DRIP
+    caps: [[0,'BORING SKIN?'],[2,'2X COINS.'],[4,'GOLD. RAINBOW.'],[5.4,'PRO ONLY.']],
+    draw(g, t){
+      if (t < 2){
+        R(g, 0, 0, AW, AW, '#cfcbd6');
+        drawGround(g, AW, AW, 80, 0);
+        orbi(g, 48, 48, '#9a93b3', 'sad');
+        bigText(g, 'meh.', 48, 20, 7, '#8a7f9c', '#fff');
+      } else if (t < 4){
+        R(g, 0, 0, AW, AW, '#fff3c4');
+        for (let i=0;i<18;i++){ const x = (i*29) % AW, y = ((t-2)*80 + i*17) % (AW+8) - 6; coinPx(g, x, y, t+i); }
+        drawGround(g, AW, AW, 80, 0);
+        orbi(g, 48, 50, '#9a93b3', 'happy');
+        const k = bounce((t-2)/.5);
+        bigText(g, 'X2', 48, 24, Math.max(1, Math.round(16*k)), '#f2b632');
+      } else {
+        rays(g, t, '#8a5cf6', '#a07ef9');
+        const col = t < 5.2 ? '#f2b632' : RAINBOW[Math.floor(t*8)%6];
+        orbi(g, 48, 48 + Math.sin(t*5)*2, col, 'cool');
+        for (let i=0;i<6;i++){ const a = t*2 + i; if (Math.floor(t*10+i)%3===0){ R(g, 48 + Math.cos(a)*16, 48 + Math.sin(a)*16, 1, 3, '#fff'); R(g, 47 + Math.cos(a)*16, 49 + Math.sin(a)*16, 3, 1, '#fff'); } }
+        bigText(g, 'PRO', 48, 82, 9, '#f2b632');
+      }
+    }
+  },
+];
+
+let adOn = false, adT0 = 0, adIdx = store.get('adIdx', 0), adCur = null, adCb = null, adReward = false, adCapIdx = -1, adDone = false;
+function playAd(cb, reward=false){
+  adCb = cb; adReward = reward; adDone = false; adCapIdx = -1;
+  adCur = ADS[adIdx % ADS.length]; adIdx++; store.set('adIdx', adIdx);
+  $('adTag').textContent = reward ? 'REWARD' : 'AD';
+  $('adEnd').classList.add('hidden');
+  $('adSkip').textContent = reward ? 'WATCH TO REVIVE' : `SKIP IN ${CFG.AD_SKIP_AFTER}`;
+  $('adSkip').disabled = true;
+  show('ad'); adOn = true; adT0 = performance.now();
+}
+function drawAd(now){
+  const t = Math.min((now - adT0)/1000, ADUR);
+  adCur.draw(ag, t);
+  $('adProg').firstElementChild.style.width = (t/ADUR*100) + '%';
+  let ci = 0; adCur.caps.forEach((c,i) => { if (t >= c[0]) ci = i; });
+  if (ci !== adCapIdx){
+    adCapIdx = ci; const el = $('adCap'); el.textContent = adCur.caps[ci][1];
+    el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop');
+    beep([392,523,659,784][ci % 4], .12, 'square', .05);
+  }
+  if (!adReward){
+    const left = Math.ceil(CFG.AD_SKIP_AFTER - t);
+    if (left > 0) $('adSkip').textContent = `SKIP IN ${left}`;
+    else if ($('adSkip').disabled){ $('adSkip').disabled = false; $('adSkip').textContent = 'SKIP ✕'; }
+  }
+  if (t >= 4.6) $('adEnd').classList.remove('hidden');
+  if (t >= ADUR && !adDone){
+    adDone = true;
+    if (adReward){ $('adSkip').disabled = false; $('adSkip').textContent = 'CLAIM REVIVE ▶'; }
+  }
+}
+function endAd(){ adOn = false; const cb = adCb; adCb = null; cb && cb(); }
 
 // ======================= PRO =======================
 let proReturn = 'menu';
-function openPro(e){ e && e.stopPropagation(); clearInterval(adInt); proReturn = state === 'over' ? 'over' : 'menu'; show('pro'); }
+function openPro(){ const fromAd = adOn; adOn = false; proReturn = fromAd ? 'ad' : (state === 'over' ? 'over' : 'menu'); show('pro'); }
 async function buy(){
   if (await Billing.purchase(CFG.PRO_PRODUCT_ID)){
     isPro = true; store.set('pro', true);
     SKINS.filter(s=>s.pro).forEach(s => { if(!owned.includes(s.id)) owned.push(s.id); });
-    store.set('owned', owned); updateCoins();
+    skin = 'gold'; store.set('skin', skin); store.set('owned', owned); updateCoins();
     toast('WELCOME TO PRO!'); beep(1200,.2,'triangle');
-    adCb = null;
-    proReturn === 'over' ? showOver() : show('menu');
+    if (adCb) { const cb = adCb; adCb = null; cb(); }   // finish whatever the ad was gating (revive or game over)
+    else proReturn === 'over' ? showOver() : show('menu');
   }
-}
-
-// ======================= LOOP =======================
-let last = performance.now();
-function frame(now){
-  const dt = Math.min((now - last)/1000, 1/30); last = now;
-  hue += dt;
-  if (state === 'play') update(dt);
-  else if (state === 'menu') { a += dt*.5; rT += (1 - rT)*.1; }
-  parts.forEach(p => { p.x += p.vx*dt; p.y += p.vy*dt; p.vx *= .94; p.vy *= .94; p.l -= dt*1.5; });
-  parts = parts.filter(p => p.l > 0);
-  shake *= .85; flash *= .85;
-  draw();
-  requestAnimationFrame(frame);
-}
-
-function update(dt){
-  speed = 1.15 + Math.min(score, 150)*0.006;   // slow start, gentle ramp
-  a += speed*dt;
-  rT += (ring - rT) * Math.min(1, dt*20);
-  const p = playerXY();
-  trail.push({x:p.x,y:p.y}); if (trail.length > 8) trail.shift();
-
-  const rNow = radiusNow();
-  for (const o of obs){
-    if (o.dead) continue;
-    const oR = o.ring ? R2 : R1;
-    if (o.type === 'coin'){
-      if (Math.abs(o.a - a) < .1 && Math.abs(rNow - oR) < 4){
-        o.dead = true; earned++; beep(1320,.06,'square',.05);
-        for(let i=0;i<6;i++) parts.push(mkPart(p,'#f2b632',1));
-      } else if (o.a < a - .3) o.dead = true;
-      continue;
-    }
-    const half = o.len/2;
-    // forgiving hitbox: slightly smaller than what you see
-    const near = a > o.a - half + .02 && a < o.a + half - .02;
-    if (near && Math.abs(rNow - oR) < (R2-R1)*0.33){ die(); return; }
-    if (!o.passed && a > o.a + half){
-      o.passed = true; score++;
-      const perfect = o.ring !== ring && lastSwitchA > o.a - half - .3;
-      if (perfect){ combo++; if (combo >= 3) score++; toast(combo >= 3 ? `PERFECT X${combo}` : 'PERFECT!'); beep(990+combo*60,.06); }
-      else { combo = 0; beep(440,.03,'square',.03); }
-      $('score').textContent = score;
-      if (score % 10 === 0) { toast('LEVEL UP!'); buzz(15); }
-    }
-  }
-  obs = obs.filter(o => !(o.dead || (o.passed && o.a < a - 1)));
-  while (nextSpawn < a + Math.PI*1.7) spawn();
-}
-
-// ---------- pixel drawing helpers ----------
-const px = (x, y, c) => { b.fillStyle = c; b.fillRect(Math.round(x), Math.round(y), 1, 1); };
-function pixelRing(r, c, dotted){
-  const steps = Math.ceil(r*6.3);
-  for (let i=0;i<steps;i++){ if (dotted && i%3) continue; const t = i/steps*6.2832; px(CX+Math.cos(t)*r, CY+Math.sin(t)*r, c); }
-}
-function pixelArc(r, a0, a1, thick, c){
-  b.fillStyle = c;
-  const steps = Math.ceil(r*(a1-a0)*1.5)+2;
-  for (let i=0;i<=steps;i++){
-    const t = a0 + (a1-a0)*i/steps;
-    for (let k=-thick;k<=thick;k++){ b.fillRect(Math.round(CX+Math.cos(t)*(r+k)), Math.round(CY+Math.sin(t)*(r+k)), 1, 1); }
-  }
-}
-function pixelDisc(x, y, r, c, shade){
-  x = Math.round(x); y = Math.round(y);
-  for (let j=-r;j<=r;j++) for (let i=-r;i<=r;i++){
-    const d = i*i + j*j; if (d > r*r + r*.6) continue;
-    let col = c;
-    if (shade){ const l = (i+j)/(r*2); col = l > .25 ? shade[1] : l < -.35 ? shade[0] : c; if (l > .1 && (i+j)%2===0 && l<=.25) col = shade[1]; }
-    b.fillStyle = col; b.fillRect(x+i, y+j, 1, 1);
-  }
-}
-
-const LVL = [
-  ['#7fd6c2','#b4ecdf','#4aa594'],
-  ['#f4a6a6','#fbd0d0','#d06b6b'],
-  ['#a9b8f5','#d3dcfb','#6f80c9'],
-  ['#f5d27a','#fbe8b3','#c99d3a'],
-  ['#c7a6f5','#e3d3fb','#8d6bc9'],
-];
-function draw(){
-  b.fillStyle = '#f6f0e0'; b.fillRect(0,0,W,H);
-  // pixel stars / dust
-  for (let i=0;i<40;i++){ const x = (i*97)%W, y = (i*57 + Math.floor(hue*3)*(i%3))%H; px(x,y,'#e4dcc6'); }
-
-  const sx = shake > .5 ? Math.round((Math.random()-.5)*shake) : 0, sy = shake > .5 ? Math.round((Math.random()-.5)*shake) : 0;
-  b.save(); b.translate(sx, sy);
-
-  const L = LVL[Math.floor(score/10) % LVL.length];
-  pixelRing(R1, '#cfc4ab', true); pixelRing(R2, '#cfc4ab', true);
-  pixelDisc(CX, CY, Math.floor(R1*.55), L[0], [L[1], L[2]]);
-  // planet crater pixels
-  b.fillStyle = L[2]; b.fillRect(CX+3, CY+4, 2, 2); b.fillRect(CX-6, CY+1, 3, 2); b.fillRect(CX+1, CY-5, 2, 1);
-
-  const toScreen = wa => PLAYER_SCREEN + (wa - a);
-  for (const o of obs){
-    if (o.dead) continue;
-    const r = o.ring ? R2 : R1, sa = toScreen(o.a);
-    if (o.type === 'coin'){
-      const x = CX + Math.cos(sa)*r, y = CY + Math.sin(sa)*r;
-      const blink = Math.floor(hue*6)%2;
-      pixelDisc(x, y, 2, '#f2b632'); px(x-1+blink, y-1, '#fff3c4');
-      continue;
-    }
-    pixelArc(r, sa - o.len/2, sa + o.len/2, 2, o.type === 'wall' ? '#f28a1c' : '#e8434f');
-    pixelArc(r-2, sa - o.len/2, sa + o.len/2, 0, o.type === 'wall' ? '#fbb56a' : '#f58a92');
-  }
-
-  const col = skinColor();
-  if (state !== 'over'){
-    trail.forEach((t,i) => { if (i%2) px(t.x, t.y, col); });
-    const p = playerXY();
-    pixelDisc(p.x+1, p.y+1, 3, 'rgba(43,36,64,.25)');
-    pixelDisc(p.x, p.y, 3, col);
-    px(p.x-1, p.y-2, '#ffffff'); px(p.x-2, p.y-1, '#ffffff');
-  }
-  parts.forEach(p => { if (p.l > .15) px(p.x, p.y, p.c); });
-  b.restore();
-
-  if (flash > .05){ b.fillStyle = `rgba(232,67,79,${flash*.3})`; b.fillRect(0,0,W,H); }
-  ctx.drawImage(buf, 0, 0, W*PX, H*PX);
 }
 
 // ======================= SHOP =======================
@@ -457,7 +622,7 @@ function renderShop(){
   SKINS.forEach(s => {
     const has = owned.includes(s.id), d = document.createElement('div');
     d.className = 'skin' + (skin === s.id ? ' sel' : '') + (has ? '' : ' locked');
-    const bg = s.c === 'rainbow' ? 'linear-gradient(90deg,#e8434f 0 25%,#f2b632 0 50%,#2bbfa0 0 75%,#3d8bff 0)' : s.c;
+    const bg = s.c === 'rainbow' ? 'conic-gradient(#e8434f,#f2b632,#2bbfa0,#3d8bff,#8a5cf6,#e8434f)' : s.c;
     d.innerHTML = `<i style="background:${bg}"></i>${has ? (skin===s.id?'ON':'USE') : s.pro ? '★PRO' : '●'+s.cost}`;
     d.onclick = e => {
       e.stopPropagation();
@@ -470,7 +635,7 @@ function renderShop(){
     g.appendChild(d);
   });
 }
-function openShop(e){ e.stopPropagation(); renderShop(); show('shop'); }
+function openShop(){ renderShop(); show('shop'); }
 
 // ======================= INPUT =======================
 const isUI = t => t.closest && t.closest('button,.skin,.screen:not(#over)');
@@ -484,16 +649,16 @@ addEventListener('keydown', e => {
 const on = (id, fn) => $(id).onclick = e => { e.stopPropagation(); fn(e); };
 on('playBtn', start);
 on('retryBtn', start);
-on('reviveBtn', () => {
-  if (isPro) revive();
-  else runAd(revive, 'REWARD');   // swap for a real rewarded video ad later
-});
+on('reviveBtn', () => isPro ? revive() : playAd(revive, true));
 on('shopBtn', openShop); on('shopBtn2', openShop);
 on('proBtn', openPro); on('proBtn2', openPro); on('adPro', openPro);
-on('adSkip', endAd);
+on('adSkip', () => { if (!$('adSkip').disabled) endAd(); });
 on('buyPro', buy);
 on('restorePro', async () => { if (await Billing.restore()){ isPro = true; updateCoins(); toast('RESTORED'); } else toast('NOTHING TO RESTORE'); });
-on('closePro', () => { if (adCb) endAd(); else proReturn === 'over' ? showOver() : show('menu'); });
+on('closePro', () => {
+  if (proReturn === 'ad' && adCb){ if (adReward){ show('ad'); adOn = true; } else endAd(); }  // reward ads must finish
+  else proReturn === 'over' ? showOver() : show('menu');
+});
 on('closeShop', () => state === 'over' ? showOver() : show('menu'));
 on('shareBtn', async () => {
   const text = `I scored ${score} in Orbit Snap. Bet you can't beat it 👀`;
@@ -502,7 +667,8 @@ on('shareBtn', async () => {
 
 $('bestMenu').textContent = best ? `BEST: ${best}` : '';
 updateCoins();
-window.__orbit = () => ({a, ring, obs, state, score, deaths});
+by = GY*0.45;
+window.__orbit = () => ({by, vy, pipes, state, score, deaths, BX, GY});
 requestAnimationFrame(frame);
 })();
 </script>
