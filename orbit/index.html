@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#f6f0e0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Orbit Snap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f6f0e0;--ink:#2b2440;--dim:#8a7f9c;--acc:#2bbfa0;--bad:#e8434f;--gold:#f2b632;--card:#fffaf0;--line:#2b2440}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+  html,body{height:100%;background:var(--bg);color:var(--ink);font-family:"Press Start 2P",ui-monospace,monospace;overflow:hidden;touch-action:manipulation}
+  canvas{position:fixed;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges}
+  #hud{position:fixed;top:calc(env(safe-area-inset-top) + 22px);left:0;right:0;text-align:center;pointer-events:none}
+  #score{font-size:44px;text-shadow:4px 4px 0 rgba(43,36,64,.15)}
+  #coinsHud{position:fixed;top:calc(env(safe-area-inset-top) + 16px);right:16px;font-size:12px;color:var(--ink);pointer-events:none}
+  #coinsHud b{color:var(--gold)}
+  #proBadge{position:fixed;top:calc(env(safe-area-inset-top) + 16px);left:16px;font-size:10px;background:var(--gold);color:var(--ink);padding:6px 8px;border:3px solid var(--line)}
+  .screen{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px 16px;text-align:center;background:rgba(246,240,224,.82)}
+  .hidden{display:none!important}
+  h1{font-size:36px;line-height:1.15;text-shadow:4px 4px 0 var(--acc)}
+  h2{font-size:20px;line-height:1.3}
+  .sub{color:var(--dim);font-size:10px;line-height:1.8}
+  .big{font-size:60px;line-height:1}
+  .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  button{font:inherit;font-size:11px;border:3px solid var(--line);padding:12px 16px;background:var(--card);color:var(--ink);cursor:pointer;box-shadow:4px 4px 0 var(--line)}
+  button:active{transform:translate(4px,4px);box-shadow:none}
+  button.primary{background:var(--acc);color:#fff;font-size:15px;padding:16px 28px;text-shadow:2px 2px 0 rgba(0,0,0,.2)}
+  button.gold{background:var(--gold);color:var(--ink)}
+  .pulse{animation:p 1s steps(2) infinite}
+  @keyframes p{50%{transform:scale(1.05)}}
+  .new{color:var(--bad);font-size:14px;animation:p .5s steps(2) infinite}
+  #shop .grid{display:grid;grid-template-columns:repeat(4,64px);gap:12px;margin:4px 0}
+  .skin{width:64px;height:68px;background:var(--card);border:3px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:8px;color:var(--dim);cursor:pointer}
+  .skin.sel{background:#d8f5ec;box-shadow:inset 0 0 0 3px var(--acc)}
+  .skin i{display:block;width:20px;height:20px;border:3px solid var(--line)}
+  .skin.locked i{opacity:.35}
+  .card{background:var(--card);border:3px solid var(--line);box-shadow:6px 6px 0 var(--line);padding:20px 16px;max-width:340px;width:100%}
+  .perks{list-style:none;text-align:left;font-size:10px;line-height:2.2;margin:12px 0}
+  .perks li::before{content:"■ ";color:var(--acc)}
+  .tag{display:inline-block;font-size:8px;background:var(--ink);color:var(--bg);padding:4px 6px;margin-bottom:10px}
+  .fine{font-size:7px;color:var(--dim);line-height:1.8;max-width:320px}
+  #adTimer{position:absolute;top:calc(env(safe-area-inset-top) + 16px);right:16px;font-size:10px}
+  #toast{position:fixed;left:50%;top:30%;transform:translate(-50%,-50%);font-size:16px;color:var(--bad);text-shadow:3px 3px 0 var(--bg);pointer-events:none;opacity:0;white-space:nowrap}
+  a{color:var(--dim)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="hud"><div id="score">0</div></div>
+<div id="coinsHud"><b>●</b> <span id="coinN">0</span></div>
+<div id="proBadge" class="hidden">PRO</div>
+<div id="toast"></div>
+
+<!-- MENU -->
+<div id="menu" class="screen">
+  <h1>ORBIT<br>SNAP</h1>
+  <div class="sub">TAP TO SWITCH RINGS<br>DODGE THE RED</div>
+  <div class="sub" id="bestMenu"></div>
+  <button class="primary pulse" id="playBtn">PLAY</button>
+  <div class="row"><button id="shopBtn">SKINS</button><button class="gold" id="proBtn">★ PRO</button></div>
+</div>
+
+<!-- GAME OVER -->
+<div id="over" class="screen hidden">
+  <div class="sub">SCORE</div>
+  <div class="big" id="finalScore">0</div>
+  <div class="new hidden" id="newBest">NEW BEST!</div>
+  <div class="sub" id="bestOver"></div>
+  <div class="sub" id="nextGoal"></div>
+  <button class="gold hidden" id="reviveBtn">▶ REVIVE</button>
+  <button class="primary" id="retryBtn">RETRY</button>
+  <div class="row"><button id="shareBtn">SHARE</button><button id="shopBtn2">SKINS</button><button class="gold" id="proBtn2">★ PRO</button></div>
+</div>
+
+<!-- SKINS -->
+<div id="shop" class="screen hidden">
+  <h2>SKINS</h2>
+  <div class="sub" id="shopCoins"></div>
+  <div class="grid" id="skinGrid"></div>
+  <button id="closeShop">BACK</button>
+</div>
+
+<!-- IN-HOUSE AD (shown every 2nd death for free players) -->
+<div id="ad" class="screen hidden" style="background:var(--bg)">
+  <div id="adTimer"></div>
+  <div class="card" id="adCard"></div>
+  <button class="gold" id="adPro">GET PRO · $2.99/WEEK</button>
+  <button id="adSkip" class="hidden">SKIP ✕</button>
+</div>
+
+<!-- PRO PAYWALL -->
+<div id="pro" class="screen hidden">
+  <div class="card">
+    <span class="tag">ORBIT PRO</span>
+    <h2>PLAY LIKE<br>A LEGEND</h2>
+    <ul class="perks">
+      <li>NO ADS. EVER.</li>
+      <li>2X COINS EVERY RUN</li>
+      <li>FREE REVIVE EVERY RUN</li>
+      <li>2 EXCLUSIVE PRO SKINS</li>
+    </ul>
+    <h2>$2.99<span class="sub"> / WEEK</span></h2>
+  </div>
+  <button class="primary" id="buyPro">START PRO</button>
+  <div class="fine">Auto-renews weekly at $2.99 until cancelled. Cancel anytime in your App Store / Google Play settings at least 24h before renewal.</div>
+  <div class="row"><button id="restorePro">RESTORE</button><button id="closePro">NOT NOW</button></div>
+</div>
+
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const cv = $('c'), ctx = cv.getContext('2d');
+
+// ======================= CONFIG (tweak here) =======================
+const CFG = {
+  AD_EVERY_N_DEATHS: 2,     // in-house ad after every 2nd death
+  AD_FREE_FIRST_GAMES: 0,   // set to 2-3 to give brand-new players a clean start
+  AD_SKIP_AFTER: 4,         // seconds before "skip" appears
+  PRO_PRICE: '$2.99',
+  PRO_PRODUCT_ID: 'orbit_pro_weekly',
+};
+const PX = 4;               // size of one "pixel"
+
+// ======================= STORAGE =======================
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem('orbit_'+k); return v === null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('orbit_'+k, JSON.stringify(v)); }catch(e){} }
+};
+let best = store.get('best', 0), coins = store.get('coins', 0), games = store.get('games', 0);
+let deaths = store.get('deaths', 0), isPro = store.get('pro', false);
+
+// ======================= BILLING (mock) =======================
+// Replace with RevenueCat / StoreKit / Google Play Billing when wrapping with Capacitor.
+const Billing = {
+  async purchase(id){ return confirm(`DEMO PURCHASE\n\n${id}\n${CFG.PRO_PRICE}/week, auto-renews.\n\nOK = simulate successful purchase`); },
+  async restore(){ return store.get('pro', false); },
+};
+
+// ======================= SKINS =======================
+const SKINS = [
+  {id:'mint',  c:'#2bbfa0', cost:0},
+  {id:'berry', c:'#e8434f', cost:25},
+  {id:'sky',   c:'#3d8bff', cost:50},
+  {id:'grape', c:'#8a5cf6', cost:90},
+  {id:'sun',   c:'#f28a1c', cost:140},
+  {id:'ink',   c:'#2b2440', cost:220},
+  {id:'gold',  c:'#f2b632', pro:true},
+  {id:'rainbow', c:'rainbow', pro:true},
+];
+let owned = store.get('owned', ['mint']), skin = store.get('skin', 'mint');
+
+// ======================= AUDIO =======================
+let ac;
+function beep(f, d=.08, type='square', v=.06){
+  try{
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.type = type; o.frequency.value = f;
+    g.gain.setValueAtTime(v, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d);
+    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + d);
+  }catch(e){}
+}
+const buzz = ms => { try{ navigator.vibrate && navigator.vibrate(ms); }catch(e){} };
+
+// ======================= LAYOUT (low-res pixel buffer) =======================
+const buf = document.createElement('canvas'), b = buf.getContext('2d');
+let W, H, CX, CY, R1, R2;
+function resize(){
+  W = Math.ceil(innerWidth / PX); H = Math.ceil(innerHeight / PX);
+  buf.width = W; buf.height = H;
+  cv.width = W*PX; cv.height = H*PX;
+  ctx.imageSmoothingEnabled = false;
+  const m = Math.min(W, H*0.8);
+  CX = Math.floor(W/2); CY = Math.floor(H*0.55);
+  R2 = Math.floor(m*0.40); R1 = Math.floor(m*0.25);
+}
+addEventListener('resize', resize); resize();
+
+// ======================= GAME STATE =======================
+const PLAYER_SCREEN = -Math.PI/2;
+let state = 'menu', a = 0, speed = 1, ring = 1, rT = 1, score = 0, obs = [], parts = [], trail = [];
+let nextSpawn = 0, shake = 0, flash = 0, combo = 0, lastSwitchA = -9, hue = 0, deadT = 0, earned = 0, revived = false;
+
+function reset(){
+  a = 0; ring = 1; rT = 1; score = 0; obs = []; parts = []; trail = [];
+  nextSpawn = 3.6; shake = 0; flash = 0; combo = 0; lastSwitchA = -9; earned = 0; revived = false;
+  $('score').textContent = 0;
+  for(let i=0;i<6;i++) spawn();
+}
+
+// EASY by design: slow start, wide gaps, very gentle ramp, forgiving hitbox.
+function difficulty(){ return Math.min(score/150, 1); }
+function spawn(){
+  const d = difficulty();
+  const gap = 1.35 - d*0.5 + Math.random()*0.4;
+  const r = Math.random() < .5 ? 0 : 1;
+  const roll = Math.random();
+  if (score > 40 && roll < .12*d + .04) {
+    const len = .5 + d*.2;
+    obs.push({a: nextSpawn, ring: r, len, type:'wall'});
+    nextSpawn += len;
+  } else if (score > 20 && roll < .28) {
+    obs.push({a: nextSpawn, ring: r, len: .18, type:'block'});
+    obs.push({a: nextSpawn + .6 - d*.12, ring: 1-r, len: .18, type:'block'});
+    nextSpawn += .6;
+  } else {
+    obs.push({a: nextSpawn, ring: r, len: .2, type:'block'});
+  }
+  if (Math.random() < .45) obs.push({a: nextSpawn + gap/2, ring: Math.random()<.5?0:1, type:'coin'});
+  nextSpawn += gap;
+}
+
+function radiusNow(){ return R1 + (R2-R1)*rT; }
+function playerXY(){ const r = radiusNow(); return {x: CX + Math.cos(PLAYER_SCREEN)*r, y: CY + Math.sin(PLAYER_SCREEN)*r}; }
+function skinColor(){ return skin === 'rainbow' ? `hsl(${Math.floor(hue*4)*40%360},85%,55%)` : SKINS.find(s=>s.id===skin).c; }
+function mkPart(p, c, s){ const t = Math.random()*6.28, v = 10+Math.random()*40*s; return {x:p.x,y:p.y,vx:Math.cos(t)*v,vy:Math.sin(t)*v,l:1,c}; }
+
+function toast(t){ const el = $('toast'); el.textContent = t; el.style.opacity = 1; clearTimeout(toast.h); toast.h = setTimeout(()=>el.style.opacity=0, 550); }
+
+function show(id){ ['menu','over','shop','ad','pro'].forEach(s => $(s).classList.toggle('hidden', s !== id)); }
+
+function tap(){
+  if (state === 'play'){
+    ring = 1 - ring; lastSwitchA = a;
+    beep(ring ? 660 : 495, .05);
+    for(let i=0;i<4;i++) parts.push(mkPart(playerXY(), skinColor(), 1));
+  } else if (state === 'over' && !$('over').classList.contains('hidden') && performance.now() - deadT > 450){
+    start();
+  }
+}
+
+function start(){
+  reset(); state = 'play'; show(null); beep(880,.08);
+}
+
+function revive(){
+  revived = true; state = 'play'; show(null);
+  // clear obstacles near the player so the revive is fair
+  obs = obs.filter(o => o.a > a + 1.2 || o.passed);
+  beep(990,.12,'triangle');
+}
+
+function die(){
+  state = 'over'; deadT = performance.now(); shake = 4; flash = 1; buzz(60);
+  beep(120,.3,'sawtooth',.08);
+  for(let i=0;i<30;i++) parts.push(mkPart(playerXY(), skinColor(), 2));
+  if (isPro) earned *= 2;
+  coins += earned; earned = 0; store.set('coins', coins); updateCoins();
+  setTimeout(afterDeath, 450);
+}
+
+function finishRun(){
+  games++; deaths++; store.set('games', games); store.set('deaths', deaths);
+  const isBest = score > best;
+  if (isBest){ best = score; store.set('best', best); }
+  return isBest;
+}
+
+let pendingBest = false;
+function afterDeath(){
+  // Offer a revive once per run (free for PRO, ad-gated for free players)
+  if (!revived && score >= 5){
+    $('reviveBtn').classList.remove('hidden');
+    $('reviveBtn').textContent = isPro ? '▶ FREE REVIVE (PRO)' : '▶ REVIVE (WATCH AD)';
+  } else $('reviveBtn').classList.add('hidden');
+
+  pendingBest = finishRun();
+  const showAd = !isPro && games > CFG.AD_FREE_FIRST_GAMES && deaths % CFG.AD_EVERY_N_DEATHS === 0;
+  if (showAd) runAd(showOver); else showOver();
+}
+
+function showOver(){
+  $('finalScore').textContent = score;
+  $('newBest').classList.toggle('hidden', !pendingBest || score === 0);
+  $('bestOver').textContent = `BEST ${best}`;
+  const goals = [10,25,50,75,100,150,200,300,500];
+  const g = goals.find(x => x > best);
+  const gap = g ? g - score : 0;
+  // "so close" nudge = one more try
+  $('nextGoal').textContent = g ? (gap <= 5 && gap > 0 ? `ONLY ${gap} TO ${g}!` : `NEXT GOAL: ${g}`) : 'LEGEND TIER';
+  show('over');
+}
+
+function updateCoins(){ $('coinN').textContent = coins; $('proBadge').classList.toggle('hidden', !isPro); }
+
+// ======================= IN-HOUSE ADS (sell PRO) =======================
+const ADS = [
+  {tag:'TIRED OF ADS?', h:'PRO = ZERO ADS', p:'This ad would not exist if you had PRO. Just saying.'},
+  {tag:'SO CLOSE...', h:'NEVER LOSE A RUN', p:'PRO gives you a free revive every single run. Keep your streak alive.'},
+  {tag:'GOLD DROP', h:'GOLD + RAINBOW SKINS', p:'Two exclusive skins only PRO players can wear. Flex on your friends.'},
+  {tag:'GET RICH', h:'2X COINS', p:'Every coin counts double. Unlock every skin twice as fast.'},
+  {tag:'PRO PLAYERS', h:'PLAY LIKE A LEGEND', p:'No ads. 2x coins. Free revives. Gold skins. $2.99 a week. Cancel anytime.'},
+];
+let adIdx = store.get('adIdx', 0), adCb = null, adInt = null;
+function runAd(cb, label){
+  adCb = cb;
+  const ad = ADS[adIdx % ADS.length]; adIdx++; store.set('adIdx', adIdx);
+  $('adCard').innerHTML = `<span class="tag">${label || 'AD'} · ${ad.tag}</span><h2>${ad.h}</h2><p class="sub" style="margin-top:12px">${ad.p}</p>`;
+  $('adSkip').classList.add('hidden');
+  let t = CFG.AD_SKIP_AFTER;
+  $('adTimer').textContent = `SKIP IN ${t}`;
+  show('ad');
+  clearInterval(adInt);
+  adInt = setInterval(() => {
+    t--;
+    if (t <= 0){ clearInterval(adInt); $('adTimer').textContent = ''; $('adSkip').classList.remove('hidden'); }
+    else $('adTimer').textContent = `SKIP IN ${t}`;
+  }, 1000);
+}
+function endAd(){ clearInterval(adInt); const cb = adCb; adCb = null; cb && cb(); }
+
+// ======================= PRO =======================
+let proReturn = 'menu';
+function openPro(e){ e && e.stopPropagation(); clearInterval(adInt); proReturn = state === 'over' ? 'over' : 'menu'; show('pro'); }
+async function buy(){
+  if (await Billing.purchase(CFG.PRO_PRODUCT_ID)){
+    isPro = true; store.set('pro', true);
+    SKINS.filter(s=>s.pro).forEach(s => { if(!owned.includes(s.id)) owned.push(s.id); });
+    store.set('owned', owned); updateCoins();
+    toast('WELCOME TO PRO!'); beep(1200,.2,'triangle');
+    adCb = null;
+    proReturn === 'over' ? showOver() : show('menu');
+  }
+}
+
+// ======================= LOOP =======================
+let last = performance.now();
+function frame(now){
+  const dt = Math.min((now - last)/1000, 1/30); last = now;
+  hue += dt;
+  if (state === 'play') update(dt);
+  else if (state === 'menu') { a += dt*.5; rT += (1 - rT)*.1; }
+  parts.forEach(p => { p.x += p.vx*dt; p.y += p.vy*dt; p.vx *= .94; p.vy *= .94; p.l -= dt*1.5; });
+  parts = parts.filter(p => p.l > 0);
+  shake *= .85; flash *= .85;
+  draw();
+  requestAnimationFrame(frame);
+}
+
+function update(dt){
+  speed = 1.15 + Math.min(score, 150)*0.006;   // slow start, gentle ramp
+  a += speed*dt;
+  rT += (ring - rT) * Math.min(1, dt*20);
+  const p = playerXY();
+  trail.push({x:p.x,y:p.y}); if (trail.length > 8) trail.shift();
+
+  const rNow = radiusNow();
+  for (const o of obs){
+    if (o.dead) continue;
+    const oR = o.ring ? R2 : R1;
+    if (o.type === 'coin'){
+      if (Math.abs(o.a - a) < .1 && Math.abs(rNow - oR) < 4){
+        o.dead = true; earned++; beep(1320,.06,'square',.05);
+        for(let i=0;i<6;i++) parts.push(mkPart(p,'#f2b632',1));
+      } else if (o.a < a - .3) o.dead = true;
+      continue;
+    }
+    const half = o.len/2;
+    // forgiving hitbox: slightly smaller than what you see
+    const near = a > o.a - half + .02 && a < o.a + half - .02;
+    if (near && Math.abs(rNow - oR) < (R2-R1)*0.33){ die(); return; }
+    if (!o.passed && a > o.a + half){
+      o.passed = true; score++;
+      const perfect = o.ring !== ring && lastSwitchA > o.a - half - .3;
+      if (perfect){ combo++; if (combo >= 3) score++; toast(combo >= 3 ? `PERFECT X${combo}` : 'PERFECT!'); beep(990+combo*60,.06); }
+      else { combo = 0; beep(440,.03,'square',.03); }
+      $('score').textContent = score;
+      if (score % 10 === 0) { toast('LEVEL UP!'); buzz(15); }
+    }
+  }
+  obs = obs.filter(o => !(o.dead || (o.passed && o.a < a - 1)));
+  while (nextSpawn < a + Math.PI*1.7) spawn();
+}
+
+// ---------- pixel drawing helpers ----------
+const px = (x, y, c) => { b.fillStyle = c; b.fillRect(Math.round(x), Math.round(y), 1, 1); };
+function pixelRing(r, c, dotted){
+  const steps = Math.ceil(r*6.3);
+  for (let i=0;i<steps;i++){ if (dotted && i%3) continue; const t = i/steps*6.2832; px(CX+Math.cos(t)*r, CY+Math.sin(t)*r, c); }
+}
+function pixelArc(r, a0, a1, thick, c){
+  b.fillStyle = c;
+  const steps = Math.ceil(r*(a1-a0)*1.5)+2;
+  for (let i=0;i<=steps;i++){
+    const t = a0 + (a1-a0)*i/steps;
+    for (let k=-thick;k<=thick;k++){ b.fillRect(Math.round(CX+Math.cos(t)*(r+k)), Math.round(CY+Math.sin(t)*(r+k)), 1, 1); }
+  }
+}
+function pixelDisc(x, y, r, c, shade){
+  x = Math.round(x); y = Math.round(y);
+  for (let j=-r;j<=r;j++) for (let i=-r;i<=r;i++){
+    const d = i*i + j*j; if (d > r*r + r*.6) continue;
+    let col = c;
+    if (shade){ const l = (i+j)/(r*2); col = l > .25 ? shade[1] : l < -.35 ? shade[0] : c; if (l > .1 && (i+j)%2===0 && l<=.25) col = shade[1]; }
+    b.fillStyle = col; b.fillRect(x+i, y+j, 1, 1);
+  }
+}
+
+const LVL = [
+  ['#7fd6c2','#b4ecdf','#4aa594'],
+  ['#f4a6a6','#fbd0d0','#d06b6b'],
+  ['#a9b8f5','#d3dcfb','#6f80c9'],
+  ['#f5d27a','#fbe8b3','#c99d3a'],
+  ['#c7a6f5','#e3d3fb','#8d6bc9'],
+];
+function draw(){
+  b.fillStyle = '#f6f0e0'; b.fillRect(0,0,W,H);
+  // pixel stars / dust
+  for (let i=0;i<40;i++){ const x = (i*97)%W, y = (i*57 + Math.floor(hue*3)*(i%3))%H; px(x,y,'#e4dcc6'); }
+
+  const sx = shake > .5 ? Math.round((Math.random()-.5)*shake) : 0, sy = shake > .5 ? Math.round((Math.random()-.5)*shake) : 0;
+  b.save(); b.translate(sx, sy);
+
+  const L = LVL[Math.floor(score/10) % LVL.length];
+  pixelRing(R1, '#cfc4ab', true); pixelRing(R2, '#cfc4ab', true);
+  pixelDisc(CX, CY, Math.floor(R1*.55), L[0], [L[1], L[2]]);
+  // planet crater pixels
+  b.fillStyle = L[2]; b.fillRect(CX+3, CY+4, 2, 2); b.fillRect(CX-6, CY+1, 3, 2); b.fillRect(CX+1, CY-5, 2, 1);
+
+  const toScreen = wa => PLAYER_SCREEN + (wa - a);
+  for (const o of obs){
+    if (o.dead) continue;
+    const r = o.ring ? R2 : R1, sa = toScreen(o.a);
+    if (o.type === 'coin'){
+      const x = CX + Math.cos(sa)*r, y = CY + Math.sin(sa)*r;
+      const blink = Math.floor(hue*6)%2;
+      pixelDisc(x, y, 2, '#f2b632'); px(x-1+blink, y-1, '#fff3c4');
+      continue;
+    }
+    pixelArc(r, sa - o.len/2, sa + o.len/2, 2, o.type === 'wall' ? '#f28a1c' : '#e8434f');
+    pixelArc(r-2, sa - o.len/2, sa + o.len/2, 0, o.type === 'wall' ? '#fbb56a' : '#f58a92');
+  }
+
+  const col = skinColor();
+  if (state !== 'over'){
+    trail.forEach((t,i) => { if (i%2) px(t.x, t.y, col); });
+    const p = playerXY();
+    pixelDisc(p.x+1, p.y+1, 3, 'rgba(43,36,64,.25)');
+    pixelDisc(p.x, p.y, 3, col);
+    px(p.x-1, p.y-2, '#ffffff'); px(p.x-2, p.y-1, '#ffffff');
+  }
+  parts.forEach(p => { if (p.l > .15) px(p.x, p.y, p.c); });
+  b.restore();
+
+  if (flash > .05){ b.fillStyle = `rgba(232,67,79,${flash*.3})`; b.fillRect(0,0,W,H); }
+  ctx.drawImage(buf, 0, 0, W*PX, H*PX);
+}
+
+// ======================= SHOP =======================
+function renderShop(){
+  $('shopCoins').innerHTML = `<b style="color:var(--gold)">●</b> ${coins}`;
+  const g = $('skinGrid'); g.innerHTML = '';
+  SKINS.forEach(s => {
+    const has = owned.includes(s.id), d = document.createElement('div');
+    d.className = 'skin' + (skin === s.id ? ' sel' : '') + (has ? '' : ' locked');
+    const bg = s.c === 'rainbow' ? 'linear-gradient(90deg,#e8434f 0 25%,#f2b632 0 50%,#2bbfa0 0 75%,#3d8bff 0)' : s.c;
+    d.innerHTML = `<i style="background:${bg}"></i>${has ? (skin===s.id?'ON':'USE') : s.pro ? '★PRO' : '●'+s.cost}`;
+    d.onclick = e => {
+      e.stopPropagation();
+      if (has){ skin = s.id; store.set('skin', skin); beep(700,.05); }
+      else if (s.pro){ openPro(); return; }
+      else if (coins >= s.cost){ coins -= s.cost; owned.push(s.id); skin = s.id; store.set('coins',coins); store.set('owned',owned); store.set('skin',skin); beep(1200,.15,'triangle'); updateCoins(); }
+      else { beep(150,.1); toast(`NEED ${s.cost - coins} MORE`); }
+      renderShop();
+    };
+    g.appendChild(d);
+  });
+}
+function openShop(e){ e.stopPropagation(); renderShop(); show('shop'); }
+
+// ======================= INPUT =======================
+const isUI = t => t.closest && t.closest('button,.skin,.screen:not(#over)');
+addEventListener('pointerdown', e => { if (isUI(e.target)) return; e.preventDefault(); tap(); }, {passive:false});
+addEventListener('keydown', e => {
+  if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'Enter'){
+    e.preventDefault();
+    if (state === 'menu' && !$('menu').classList.contains('hidden')) start(); else tap();
+  }
+});
+const on = (id, fn) => $(id).onclick = e => { e.stopPropagation(); fn(e); };
+on('playBtn', start);
+on('retryBtn', start);
+on('reviveBtn', () => {
+  if (isPro) revive();
+  else runAd(revive, 'REWARD');   // swap for a real rewarded video ad later
+});
+on('shopBtn', openShop); on('shopBtn2', openShop);
+on('proBtn', openPro); on('proBtn2', openPro); on('adPro', openPro);
+on('adSkip', endAd);
+on('buyPro', buy);
+on('restorePro', async () => { if (await Billing.restore()){ isPro = true; updateCoins(); toast('RESTORED'); } else toast('NOTHING TO RESTORE'); });
+on('closePro', () => { if (adCb) endAd(); else proReturn === 'over' ? showOver() : show('menu'); });
+on('closeShop', () => state === 'over' ? showOver() : show('menu'));
+on('shareBtn', async () => {
+  const text = `I scored ${score} in Orbit Snap. Bet you can't beat it 👀`;
+  try{ if (navigator.share) await navigator.share({text, url: location.href}); else { await navigator.clipboard.writeText(text + ' ' + location.href); toast('COPIED!'); } }catch(err){}
+});
+
+$('bestMenu').textContent = best ? `BEST: ${best}` : '';
+updateCoins();
+window.__orbit = () => ({a, ring, obs, state, score, deaths});
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>
