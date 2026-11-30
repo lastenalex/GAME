@@ -290,7 +290,7 @@ const SKIES = [
   {bands:['#f7c873','#f9d48d','#fbe0a8','#fdebc4'], sun:'#fff8e0', far:'#d8a878', farHi:'#fff1dc', near:'#a8805a', nearHi:'#c29a72'},
 ];
 const clouds2 = [];
-for (let i=0;i<9;i++) clouds2.push({x: Math.random()*300, y: Math.random()*260, w: 12 + Math.floor(Math.random()*18), sp: 3 + Math.random()*7, d: .08 + Math.random()*.12});
+for (let i=0;i<10;i++) clouds2.push({x: Math.random(), y: Math.random()*300, w: 12 + Math.floor(Math.random()*18), sp: 2 + Math.random()*4, d: .25 + Math.random()*.35});
 const peak = (x, seed, amp) => (1 - Math.abs(Math.sin(x*.06 + seed)))*amp + Math.sin(x*.13 + seed*2)*amp*.12;
 const mtn = (x, seed, amp) => Math.sin(x*.045 + seed)*amp + Math.sin(x*.11 + seed*2.3)*amp*.45 + Math.sin(x*.023 + seed*.7)*amp*.8;
 let climb0 = null;
@@ -309,9 +309,10 @@ function drawSky(g, t){
   // mountains sink slowly as you climb (parallax), and drift sideways
   if (climb0 === null) climb0 = camY;
   const climbed = Math.max(0, climb0 - camY);
-  const farY = H*.78 + Math.min(climbed*.04, 30), nearY = H*.88 + Math.min(climbed*.08, 40);
-  const fo = t*2, no = t*5;
-  for (let x=0;x<W;x++){
+  // mountains scroll DOWN and out of view as you fly up (near layer faster = depth)
+  const farY = H*.78 + climbed*.22, nearY = H*.88 + climbed*.4;
+  const fo = 0, no = 0;
+  if (farY - 40 < H) for (let x=0;x<W;x++){
     const hf = Math.round(farY - 14 - peak(x + fo, 1.3, 22));
     const mf = peak(x + fo, 1.3, 22);
     R(g, x, hf, 1, H - hf, '#6fb58a');                          // far mountains: soft green
@@ -323,14 +324,14 @@ function drawSky(g, t){
       R(g, x, hf, 1, 1, '#e6f2f7');
     }
   }
-  // clouds: drift left and float down as you climb
+  // clouds: stream DOWN past you as you climb (plus a slow constant rise feeling)
   for (const c of clouds2){
-    const x = ((c.x - t*c.sp) % (W + 60) + W + 60) % (W + 60) - 30;
-    const y = ((c.y - camY*c.d) % (H + 30) + H + 30) % (H + 30) - 15;
+    const x = Math.round(c.x*(W + 20) - 10);
+    const y = ((c.y + t*c.sp - camY*c.d) % (H + 30) + H + 30) % (H + 30) - 15;
     R(g, x, y, c.w, 3, '#ffffff'); R(g, x + 3, y - 2, c.w - 8, 2, '#ffffff'); R(g, x + 5, y - 3, Math.max(2, c.w - 14), 1, '#ffffff');
     R(g, x + 1, y + 3, c.w - 2, 1, 'rgba(43,36,64,.08)');
   }
-  for (let x=0;x<W;x++){
+  if (nearY - 25 < H) for (let x=0;x<W;x++){
     const hn = Math.round(nearY - 8 - peak(x*1.4 + no, 4.1, 12));
     const mn = peak(x*1.4 + no, 4.1, 12);
     R(g, x, hn, 1, H - hn, '#3f8f5f');                          // near mountains: deep green
