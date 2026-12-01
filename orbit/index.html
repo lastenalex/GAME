@@ -60,6 +60,18 @@
   @keyframes pop{0%{transform:scale(1.5)}100%{transform:scale(1)}}
   #adEnd{display:flex;flex-direction:column;gap:12px;align-items:center;padding-bottom:calc(env(safe-area-inset-bottom) + 16px)}
   #adEnd .fine{color:#a59fbf}
+  #multHud{display:flex;flex-direction:column;align-items:center;gap:6px;margin-top:10px}
+  #multTxt{font-size:14px;color:#fff;text-shadow:2px 0 0 var(--ink),-2px 0 0 var(--ink),0 2px 0 var(--ink),0 -2px 0 var(--ink)}
+  #multTxt.hot{color:var(--gold)}
+  #multTxt.fever{animation:p .25s steps(2) infinite;color:var(--bad)}
+  #multBar{width:90px;height:8px;border:2px solid var(--ink);background:rgba(255,255,255,.6)}
+  #multBar i{display:block;height:100%;width:0;background:var(--gold)}
+  .missions{list-style:none;text-align:left;font-size:8px;line-height:1.7;display:flex;flex-direction:column;gap:6px;width:100%;max-width:320px}
+  .missions li{display:flex;justify-content:space-between;gap:8px;background:var(--card);border:2px solid var(--line);padding:6px 8px}
+  .missions li b{color:var(--gold);white-space:nowrap}
+  .missions li.done{background:#d8f5ec}
+  .missions .lbl{font-size:8px;color:var(--dim)}
+  #friend{color:var(--bad);font-size:10px;line-height:1.8}
   #score.bump{animation:bump .18s steps(3)}
   @keyframes bump{0%{transform:scale(1.35)}100%{transform:scale(1)}}
   #muteBtn{position:fixed;left:16px;bottom:calc(env(safe-area-inset-bottom) + 16px);font-size:10px;padding:8px 10px;box-shadow:3px 3px 0 var(--line)}
@@ -71,7 +83,7 @@
 </head>
 <body>
 <canvas id="c"></canvas>
-<div id="hud"><div id="score">0</div></div>
+<div id="hud"><div id="score">0</div><div id="multHud"><div id="multTxt">X1</div><div id="multBar"><i></i></div></div></div>
 <div id="hint" class="hidden">TAP TO LAUNCH</div>
 <div id="coinsHud"><b>●</b> <span id="coinN">0</span></div>
 <div id="proBadge" class="hidden">PRO</div>
@@ -90,10 +102,13 @@
 
 <div id="menu" class="screen">
   <h1>ORBIT<br>SNAP</h1>
-  <div class="sub">TAP TO LAUNCH. SNAP INTO<br>THE NEXT ORBIT. DON'T DRIFT.</div>
+  <div class="sub">TAP TO LAUNCH. SNAP INTO THE NEXT ORBIT.<br>LAUNCH FAST FOR A MULTIPLIER.</div>
   <div class="sub" id="bestMenu"></div>
+  <div id="friend" class="hidden"></div>
   <button class="primary pulse" id="playBtn">PLAY</button>
   <div class="row"><button id="shopBtn">SKINS</button><button class="gold" id="proBtn">★ PRO</button></div>
+  <div class="lbl sub">MISSIONS</div>
+  <ul class="missions" id="missionsMenu"></ul>
 </div>
 
 <div id="over" class="screen hidden">
@@ -104,7 +119,8 @@
   <div class="sub" id="nextGoal"></div>
   <button class="gold hidden" id="reviveBtn">▶ REVIVE</button>
   <button class="primary" id="retryBtn">RETRY</button>
-  <div class="row"><button id="shareBtn">SHARE</button><button id="shopBtn2">SKINS</button><button class="gold" id="proBtn2">★ PRO</button></div>
+  <ul class="missions" id="missionsOver"></ul>
+  <div class="row"><button id="shareBtn">CHALLENGE A FRIEND</button><button id="shopBtn2">SKINS</button><button class="gold" id="proBtn2">★ PRO</button></div>
 </div>
 
 <div id="shop" class="screen hidden">
@@ -277,6 +293,9 @@ let state = 'menu', planets = [], cur = null, left = null, ang = 0, dir = 1, orb
 let px = 0, py = 0, vx = 0, vy = 0, flyT = 0, lapT = 0, camY = 0, score = 0, coinsArr = [], parts = [], stars = [];
 let shake = 0, flash = 0, combo = 0, deadT = 0, earned = 0, revived = false, pendingBest = false, hiIdx = 0, nextIdx = 0;
 let bestIdx = store.get('bestIdx', 0), beatBest = false, waves = [], trail = [], gt = 0;
+let mult = 1, fever = 0, lastFast = true, zone = 0, popups = [], run = {}, beatFriend = false;
+const ZONES = ['MORNING SKY','SUNSET','DUSK','MINT SKY','GOLDEN HOUR'];
+const fm = location.hash.match(/^#beat(\d+)$/), friendScore = fm ? +fm[1] : 0;
 const NOTES = [523,587,659,784,880,1047,1175,1319];
 
 for (let i=0;i<70;i++) stars.push({x: Math.random(), y: Math.random()*400, d: .3 + Math.random()*.5});
@@ -295,7 +314,7 @@ const peak = (x, seed, amp) => (1 - Math.abs(Math.sin(x*.06 + seed)))*amp + Math
 const mtn = (x, seed, amp) => Math.sin(x*.045 + seed)*amp + Math.sin(x*.11 + seed*2.3)*amp*.45 + Math.sin(x*.023 + seed*.7)*amp*.8;
 let climb0 = null;
 function drawSky(g, t){
-  const sk = SKIES[Math.floor(score/10) % SKIES.length];
+  const sk = SKIES[zone % SKIES.length];
   // banded pixel gradient with dithered edges
   const bh = Math.ceil(H / sk.bands.length);
   sk.bands.forEach((c, i) => {
@@ -341,7 +360,7 @@ function drawSky(g, t){
   }
 }
 
-function diff(){ return Math.min(score/120, 1); }
+function diff(){ return Math.min(hiIdx/100, 1); }
 function addPlanet(){
   const d = diff(), prev = planets[planets.length-1];
   const r = 8 + Math.floor(Math.random()*4);
@@ -373,9 +392,22 @@ function snapTo(p, perfect){
   dir = (dx*vy - dy*vx) >= 0 ? 1 : -1;
   lapT = 0;
   if (p.idx > hiIdx){
-    hiIdx = p.idx; score++;
-    if (perfect){ combo++; if (combo >= 3) score++; toast(combo >= 3 ? `PERFECT X${combo}` : 'PERFECT!'); beep(NOTES[Math.min(combo, NOTES.length-1)], .1); beep(NOTES[Math.min(combo, NOTES.length-1)]*1.5, .12, 'triangle', .03); }
-    else { combo = 0; beep(660,.06); beep(880,.08,'triangle',.04); }
+    const jumped = p.idx - hiIdx; hiIdx = p.idx;
+    // MULTIPLIER: launched within one lap of landing = x+1 (max x5). x5 = FEVER (x10 for 8s).
+    if (fever <= 0){
+      mult = lastFast ? Math.min(mult + 1, 5) : 1;
+      if (mult === 5){ fever = 8; run.fever = (run.fever||0) + 1; toast('FEVER!! X10'); buzz(40); flash = .6;
+        [523,659,784,1047,1319].forEach((f,i) => setTimeout(() => beep(f,.1,'square',.05), i*60)); }
+    }
+    const m = fever > 0 ? 10 : mult;
+    let gain = jumped * m;
+    if (jumped > 1){ run.skip = (run.skip||0) + 1; toast(`SKIP! +${gain}`); beep(1175,.1); beep(1568,.14,'triangle',.05); }
+    if (perfect){ combo++; gain += m; run.perfect = (run.perfect||0) + 1; if (jumped === 1 && fever <= 0) toast(combo >= 3 ? `PERFECT X${combo}` : 'PERFECT!'); beep(NOTES[Math.min(combo, NOTES.length-1)], .1); beep(NOTES[Math.min(combo, NOTES.length-1)]*1.5, .12, 'triangle', .03); }
+    else { combo = 0; beep(660 + mult*60,.06); beep(880 + mult*80,.08,'triangle',.04); }
+    score += gain;
+    run.mult = Math.max(run.mult||1, m); run.planets = hiIdx; run.score = score;
+    popups.push({x: p.x, y: p.y - p.r - 6, txt: '+' + gain, l: 1, c: m >= 10 ? '#e8434f' : m > 1 ? '#f2b632' : '#ffffff'});
+    if (friendScore && !beatFriend && score > friendScore){ beatFriend = true; toast('YOU BEAT YOUR FRIEND!'); for (let i=0;i<30;i++) parts.push(mkPart(px, py, RAINBOW[i%6], 2)); }
     if (p.gold){ earned += 5; toast('+5 COINS!'); beep(1320,.08); beep(1760,.12,'triangle',.05); for (let i=0;i<16;i++) parts.push(mkPart(p.x, p.y, '#f2b632', 1.5)); }
     if (!beatBest && bestIdx > 0 && p.idx > bestIdx){
       beatBest = true; toast('NEW BEST!'); buzz(30);
@@ -383,7 +415,7 @@ function snapTo(p, perfect){
       for (let i=0;i<40;i++) parts.push(mkPart(px, py, RAINBOW[i%6], 2.5));
     }
     const sc = $('score'); sc.textContent = score; sc.classList.remove('bump'); void sc.offsetWidth; sc.classList.add('bump');
-    if (score % 10 === 0){ toast('LEVEL UP!'); buzz(15); }
+    const z = Math.floor(hiIdx/10); if (z > zone){ zone = z; setTimeout(() => toast(`ZONE ${z+1}: ${ZONES[z % ZONES.length]}`), 650); buzz(15); }
   } else beep(520,.05);
   shake = 1.5; trail = [];
   waves.push({x: p.x, y: p.y, r: p.r, l: 1, c: perfect ? '#f2b632' : '#ffffff'});
@@ -394,6 +426,7 @@ function reset(){
   climb0 = null;
   planets = []; coinsArr = []; parts = []; nextIdx = 0; hiIdx = 0;
   score = 0; combo = 0; earned = 0; revived = false; shake = 0; flash = 0; beatBest = false; waves = []; trail = [];
+  mult = 1; fever = 0; lastFast = true; zone = 0; popups = []; run = {}; beatFriend = false;
   for (let i=0;i<6;i++) addPlanet();
   cur = planets[0]; orbR = cur.o; ang = -Math.PI/2; dir = 1; lapT = 0; left = null;
   camY = cur.y - H*0.68;
@@ -407,6 +440,7 @@ function toast(t){ const el = $('toast'); el.textContent = t; el.style.opacity =
 function show(id){ ['menu','over','shop','ad','pro','gift'].forEach(s => $(s).classList.toggle('hidden', s !== id)); }
 
 function launch(){
+  lastFast = lapT*Math.abs(cur.w) <= 6.4;
   vx = -Math.sin(ang)*dir*LAUNCH; vy = Math.cos(ang)*dir*LAUNCH;
   left = cur; cur = null; flyT = 0;
   beep(440,.05); beep(740,.07,'triangle',.04);
@@ -425,7 +459,7 @@ function tap(){
 function revive(){
   revived = true;
   cur = planets.find(p => p.idx === hiIdx) || planets[0];
-  orbR = cur.o; ang = -Math.PI/2; lapT = 0; left = null; if (cur.ast) cur.ast.a = Math.PI/2;
+  orbR = cur.o; ang = -Math.PI/2; lapT = 0; left = null; mult = 1; fever = 0;
   placeOnOrbit();
   toReady(); beep(990,.12,'triangle');
 }
@@ -445,6 +479,7 @@ function afterDeath(){
     $('reviveBtn').textContent = isPro ? '▶ FREE REVIVE (PRO)' : '▶ REVIVE (WATCH AD)';
   } else $('reviveBtn').classList.add('hidden');
   games++; deaths++; store.set('games', games); store.set('deaths', deaths);
+  run.score = score; lastDone = checkMissions();
   if (hiIdx > bestIdx){ bestIdx = hiIdx; store.set('bestIdx', bestIdx); }
   pendingBest = score > best;
   if (pendingBest){ best = score; store.set('best', best); }
@@ -456,9 +491,10 @@ function showOver(){
   $('finalScore').textContent = score;
   $('newBest').classList.toggle('hidden', !pendingBest || score === 0);
   $('bestOver').textContent = `BEST ${best}`;
-  const goals = [5,10,20,30,50,75,100,150,200,300];
+  const goals = [10,25,50,100,200,350,500,750,1000,1500,2500,5000];
   const g = goals.find(x => x > best);
   const left = g ? g - score : 0;
+  renderMissions($('missionsOver'), lastDone);
   $('nextGoal').textContent = g ? (left > 0 && left <= 4 ? `ONLY ${left} TO ${g}!` : `NEXT GOAL: ${g}`) : 'LEGEND TIER';
   show('over');
 }
@@ -468,6 +504,7 @@ function astPos(p){ return {x: p.x + Math.cos(p.ast.a)*p.o, y: p.y + Math.sin(p.
 
 function update(dt){
   gt += dt;
+  if (fever > 0){ fever -= dt; if (fever <= 0){ mult = 1; toast('FEVER OVER'); beep(330,.15,'triangle',.06); } }
   for (const p of planets){ if (p.ast) p.ast.a += p.ast.w*dt; if (p.mv) p.x = p.bx + Math.sin(gt*p.mv.sp + p.mv.ph)*p.mv.amp; }
   if (cur){
     const w = Math.abs(cur.w);
@@ -476,6 +513,7 @@ function update(dt){
     placeOnOrbit();
     if (state === 'play'){
       lapT += dt;
+      if (mult > 1 && fever <= 0 && lapT*w > 6.4){ mult = 1; toast('X1'); beep(220,.12,'triangle',.06); }
       if (lapT > lapsAllowed()*6.283/w){ toast('TOO SLOW!'); die(); return; }
     }
   } else {
@@ -485,7 +523,7 @@ function update(dt){
     for (const p of planets){
       if (p === left) continue;
       const dx = px - p.x, dy = py - p.y, dist = Math.hypot(dx, dy);
-      if (dist < p.snap){
+      if (dist < p.snap*(fever > 0 ? 1.3 : 1)){
         const radial = Math.abs((dx*vx + dy*vy) / (dist*LAUNCH + 1e-6));
         snapTo(p, radial < .45);
         break;
@@ -503,7 +541,7 @@ function update(dt){
   }
   for (const c of coinsArr){
     if (!c.got && Math.hypot(c.x - px, c.y - py) < 6){
-      c.got = true; earned++; beep(1320,.06,'square',.05);
+      c.got = true; earned += fever > 0 ? 2 : 1; run.coins = (run.coins||0) + 1; beep(1320,.06,'square',.05);
       for (let i=0;i<6;i++) parts.push(mkPart(c.x, c.y, '#f2b632'));
     }
   }
@@ -556,7 +594,7 @@ function draw(t){
   }
   for (const c of coinsArr) if (!c.got) coinPx(b, c.x, c.y - camY, t);
   for (const w of waves) if (w.l > 0) dotted(b, w.x, w.y - camY, w.r + (1 - w.l)*26, w.c, 2 + Math.round((1 - w.l)*3));
-  trail.forEach((q, i) => { if (i % 2 === 0) R(b, q.x, q.y - camY, i > 5 ? 2 : 1, i > 5 ? 2 : 1, skinColor()); });
+  trail.forEach((q, i) => { if (fever > 0 || i % 2 === 0) R(b, q.x, q.y - camY, i > 5 ? 2 : 1, i > 5 ? 2 : 1, fever > 0 ? RAINBOW[(i + Math.floor(t*12)) % 6] : skinColor()); });
 
   // aim guide for beginners
   if (cur && (state === 'ready' || state === 'play')){
@@ -568,8 +606,17 @@ function draw(t){
   orbi(b, px, py - camY + bob, skinColor(), state === 'over' ? 'dead' : 'idle', 0);
   for (const p of parts) if (p.l > .15) R(b, p.x, p.y - (p.world ? 0 : 0) - camY, 1, 1, p.c);
   b.restore();
+  if (fever > 0){ b.fillStyle = RAINBOW[Math.floor(t*4) % 6]; b.globalAlpha = .12; b.fillRect(0,0,W,H); b.globalAlpha = 1;
+    for (let i=0;i<W;i+=2){ R(b, i, 0, 1, 2, RAINBOW[(i/2 + Math.floor(t*10)) % 6]); R(b, i, H-2, 1, 2, RAINBOW[(i/2 + Math.floor(t*10)) % 6]); } }
   if (flash > .05){ b.fillStyle = `rgba(232,67,79,${flash*.3})`; b.fillRect(0,0,W,H); }
   ctx.drawImage(buf, 0, 0, W*PX, H*PX);
+  // floating +points
+  ctx.font = `${PX*3}px "Press Start 2P", monospace`; ctx.textAlign = 'center';
+  for (const q of popups){
+    const x = q.x*PX, y = (q.y - camY)*PX; ctx.globalAlpha = Math.min(1, q.l*2);
+    ctx.fillStyle = '#2b2440'; ctx.fillText(q.txt, x + 3, y + 3); ctx.fillStyle = q.c; ctx.fillText(q.txt, x, y);
+  }
+  ctx.globalAlpha = 1;
 }
 
 let lastT = performance.now();
@@ -583,7 +630,16 @@ function frame(now){
   parts = parts.filter(p => p.l > 0);
   shake *= .85; flash *= .85;
   for (const w of waves) w.l -= dt*2.2; waves = waves.filter(w => w.l > 0);
-  $('hud').style.visibility = state === 'menu' ? 'hidden' : 'visible';
+  for (const q of popups){ q.l -= dt*1.2; q.y -= dt*14; } popups = popups.filter(q => q.l > 0);
+  if (state === 'play' || state === 'ready'){
+    const mt = $('multTxt'), w = cur ? Math.abs(cur.w) : 1;
+    mt.textContent = fever > 0 ? 'FEVER X10' : 'X' + mult;
+    mt.className = fever > 0 ? 'fever' : mult > 1 ? 'hot' : '';
+    const fr = fever > 0 ? fever/8 : (cur && state === 'play') ? Math.max(0, 1 - lapT*w/6.4) : (cur ? 1 : 0);
+    $('multBar').firstElementChild.style.width = (fr*100) + '%';
+    $('multBar').firstElementChild.style.background = fever > 0 ? RAINBOW[Math.floor(t*8) % 6] : '';
+  }
+  $('hud').style.visibility = (state === 'menu' || state === 'over') ? 'hidden' : 'visible';
   draw(t);
   if (adOn) drawAd(now);
   requestAnimationFrame(frame);
@@ -795,7 +851,6 @@ addEventListener('keydown', e => {
   }
 });
 const on = (id, fn) => $(id).onclick = e => { e.stopPropagation(); fn(e); };
-on('playBtn', start);
 on('retryBtn', start);
 on('reviveBtn', () => isPro ? revive() : playAd(revive, true));
 on('shopBtn', openShop); on('shopBtn2', openShop);
@@ -809,11 +864,49 @@ on('closePro', () => {
 });
 on('closeShop', () => state === 'over' ? showOver() : show('menu'));
 on('shareBtn', async () => {
-  const text = `I scored ${score} in Orbit Snap. Bet you can't beat it 👀`;
-  try{ if (navigator.share) await navigator.share({text, url: location.href}); else { await navigator.clipboard.writeText(text + ' ' + location.href); toast('COPIED!'); } }catch(err){}
+  const url = location.href.split('#')[0] + '#beat' + score;
+  const text = `I scored ${score} in Orbit Snap. Beat me 👀`;
+  try{ if (navigator.share) await navigator.share({text, url}); else { await navigator.clipboard.writeText(text + ' ' + url); toast('LINK COPIED!'); } }
+  catch(err){ toast('COPY: #beat' + score); }
 });
 
 $('bestMenu').textContent = best ? `BEST: ${best}` : '';
+if (friendScore){ $('friend').textContent = `YOUR FRIEND SCORED ${friendScore}. BEAT IT!`; $('friend').classList.remove('hidden'); }
+
+// ======================= MISSIONS =======================
+const MISSIONS = {
+  score:   {n:[25,60,120,250,500,1000,2000], t:n=>`SCORE ${n} IN ONE RUN`},
+  mult:    {n:[2,3,4,5],                     t:n=>n >= 5 ? 'TRIGGER FEVER (X5)' : `REACH X${n} MULTIPLIER`},
+  coins:   {n:[5,10,20,35,50],               t:n=>`GRAB ${n} COINS IN ONE RUN`},
+  fever:   {n:[1,2,3,5],                     t:n=>`FEVER ${n}X IN ONE RUN`},
+  perfect: {n:[3,6,10,15],                   t:n=>`${n} PERFECTS IN ONE RUN`},
+  skip:    {n:[1,2,4,6],                     t:n=>`${n} SKIP JUMP${n > 1 ? 'S' : ''} IN ONE RUN`},
+  planets: {n:[15,30,60,100,150],            t:n=>`REACH PLANET ${n}`},
+};
+let mLv = store.get('mLv', {}), mAct = store.get('mAct', ['score','mult','coins']), lastDone = [];
+const mGoal = k => { const d = MISSIONS[k], lv = mLv[k] || 0; return d.n[Math.min(lv, d.n.length - 1)] * (lv >= d.n.length ? (lv - d.n.length + 2) : 1); };
+const mReward = k => 20 + (mLv[k] || 0) * 15;
+function checkMissions(){
+  const done = [];
+  mAct = mAct.map(k => {
+    if ((run[k] || 0) >= mGoal(k)){
+      const r = mReward(k); coins += r; done.push({t: MISSIONS[k].t(mGoal(k)), r});
+      mLv[k] = (mLv[k] || 0) + 1;
+      const pool = Object.keys(MISSIONS).filter(x => !mAct.includes(x) || x === k);
+      return pool[Math.floor(Math.random()*pool.length)];
+    }
+    return k;
+  });
+  store.set('mLv', mLv); store.set('mAct', mAct); store.set('coins', coins); updateCoins();
+  if (done.length){ setTimeout(() => { beep(1047,.1); beep(1568,.15,'triangle',.05); }, 800); }
+  return done;
+}
+function renderMissions(el, done = []){
+  el.innerHTML = done.map(d => `<li class="done"><span>✓ ${d.t}</span><b>+${d.r}</b></li>`).join('') +
+    mAct.map(k => `<li><span>${MISSIONS[k].t(mGoal(k))}</span><b>●${mReward(k)}</b></li>`).join('');
+}
+renderMissions($('missionsMenu'));
+on('playBtn', () => { renderMissions($('missionsMenu')); start(); });
 // daily gift: streak up to 7 days
 function dailyGift(){
   const today = new Date().toDateString(), last = store.get('lastDay', null);
@@ -836,7 +929,7 @@ setMute(muted);
 on('muteBtn', () => setMute(!muted));
 updateCoins();
 reset(); state = 'menu';
-window.__orbit = () => ({px, py, vx, vy, ang, dir, cur, planets, hiIdx, state, score, deaths});
+window.__orbit = () => ({mult, fever, px, py, vx, vy, ang, dir, cur, planets, hiIdx, state, score, deaths});
 requestAnimationFrame(frame);
 })();
 </script>
