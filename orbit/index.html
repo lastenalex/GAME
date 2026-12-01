@@ -519,7 +519,7 @@ function update(dt){
   } else {
     px += vx*dt; py += vy*dt; flyT += dt;
     trail.push({x: px, y: py}); if (trail.length > 10) trail.shift();
-    if (left && Math.hypot(px-left.x, py-left.y) > left.snap + 2) left = null;
+    // the planet you just launched from stays excluded until you snap somewhere else (fixes snapping back during FEVER)
     for (const p of planets){
       if (p === left) continue;
       const dx = px - p.x, dy = py - p.y, dist = Math.hypot(dx, dy);
