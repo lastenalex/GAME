@@ -146,6 +146,15 @@ svg{display:block}
 .note{color:var(--mut);font-size:14px;margin-top:18px}
 #toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:800;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 #toast.on{opacity:1}
+.chat{display:flex;flex-direction:column;height:min(78vh,720px)}
+.msgs{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px 12px}
+.msg{max-width:85%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:700}
+.msg.user{align-self:flex-end;background:var(--sea);color:#fff;border-bottom-right-radius:6px}
+.msg.assistant{align-self:flex-start;background:var(--card);border:2px solid var(--line);border-bottom-left-radius:6px}
+.msg.err{align-self:center;background:var(--badbg);color:var(--badink);font-size:14px}
+.msg .sp{width:34px;height:34px;border-radius:10px;margin-top:6px;box-shadow:0 3px 0 var(--sea2)}.msg .sp svg{width:18px;height:18px}
+.sugg{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}.sugg button{flex:none;border:2px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 12px;min-height:40px;font-weight:800}
+.cf{display:flex;gap:8px}.cf .fld{flex:1}.cf .btn{min-height:48px;padding:8px 16px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -251,7 +260,7 @@ function home(){
  <div class="hero">${mascot()}<div class="bub"><h1>${esc(c.hi)}, ${esc(S.name||'friend')}!</h1><p>${done?'Course complete. Keep it sharp with practice.':tx>=S.goal?'Daily goal done. Bravo!':`${S.goal-tx} XP to today's goal`}</p><div class="goal" title="${tx} / ${S.goal} XP today"><i style="width:${pct}%"></i></div></div></div>
  </div></div>
  <main class="wrap path">${path}</main>
- <nav class="dock"><div class="wrap"><button class="btn lem" data-open="practice"${p===0?' disabled':''}>Practice${S.miss[cid].length?` (${S.miss[cid].length} to fix)`:''}</button><button class="btn alt" data-open="words">Words</button></div></nav>`;
+ <nav class="dock"><div class="wrap"><button class="btn lem" data-open="practice"${p===0?' disabled':''}>Practice${S.miss[cid].length?` (${S.miss[cid].length} to fix)`:''}</button><button class="btn alt" data-open="tutor">Tutor</button><button class="btn alt" data-open="words">Words</button></div></nav>`;
  const cur=document.querySelector('.node.cur');
  if(cur&&!home.scrolled){home.scrolled=1;if(p>0)cur.scrollIntoView({block:'center'})}
 }
@@ -259,7 +268,7 @@ document.getElementById('app').addEventListener('click',e=>{
  const n=e.target.closest('[data-node]'),cb=e.target.closest('[data-course]'),o=e.target.closest('[data-open]');
  if(n){const i=+n.dataset.node;if(i>S.prog[S.course]){toast('Finish the lessons above to unlock this');return}startLesson(i)}
  else if(cb){S.course=cb.dataset.course;save();home.scrolled=0;home()}
- else if(o){const k=o.dataset.open;if(k==='practice')startLesson('practice');if(k==='words')words();if(k==='set')settings()}
+ else if(o){const k=o.dataset.open;if(k==='practice')startLesson('practice');if(k==='words')words();if(k==='set')settings();if(k==='tutor')tutor()}
 });
 
 // ---------- lesson building ----------
@@ -455,17 +464,20 @@ sheet.addEventListener('click',e=>{
  const b=e.target.closest('[data-s]');if(!b)return;const a=b.dataset.s;
  if(a==='close')closeSheet();
  if(a==='say')say(b.dataset.t);
+ if(a==='sg'){const i=$('#cm');i.value=b.dataset.t;send()}
+ if(a==='clr'){CH[S.course]=[];saveCH();tutor()}
  if(a==='goal'){S.goal=+b.dataset.v;save();settings()}
  if(a==='sound'){S.sound=!S.sound;save();settings()}
  if(a==='reset'){if(b.dataset.arm){S.prog[S.course]=0;S.miss[S.course]=[];save();toast(C[S.course].name+' progress reset');closeSheet()}else{b.dataset.arm=1;b.textContent='Tap again to confirm'}}
 });
-sheet.addEventListener('input',e=>{if(e.target.id==='nm'){S.name=e.target.value.slice(0,24);save()}});
+sheet.addEventListener('input',e=>{if(e.target.id==='nm'){S.name=e.target.value.slice(0,24);save()}if(e.target.id==='pc'){S.pass=e.target.value.trim();save()}});
 const head=t=>`<h2>${t}<button class="ib" data-s="close" aria-label="Close">${IC.x}</button></h2>`;
 function settings(){
  openSheet(`${head('Settings')}
  <h3>Your name</h3><input id="nm" class="fld" value="${esc(S.name)}" maxlength="24" autocomplete="off">
  <h3>Daily goal</h3><div class="chips">${[[10,'Casual'],[20,'Regular'],[30,'Serious'],[50,'Intense']].map(([v,l])=>`<button data-s="goal" data-v="${v}" aria-pressed="${S.goal===v}">${l} · ${v} XP</button>`).join('')}</div>
  <h3>Sound and voice</h3><div class="chips"><button data-s="sound" aria-pressed="${S.sound}">${S.sound?'On':'Off'}</button></div>
+ <h3>Tutor passcode</h3><input id="pc" class="fld" type="password" value="${esc(S.pass||'')}" autocomplete="off" placeholder="Passcode from your Vercel settings">
  <h3>Reset ${C[S.course].name}</h3><div class="chips"><button data-s="reset">Reset course progress</button></div>
  <p class="note">${S.lessons} lessons finished · ${S.xp} XP total. Progress is saved in this browser only.${TTS&&!canListen()?' No '+C[S.course].name+' voice found on this device, so listening exercises are swapped for writing ones.':''}</p>`);
 }
@@ -477,6 +489,39 @@ function words(){
  openSheet(h);
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
+
+// ---------- AI tutor (calls /api/chat on the Vercel deployment) ----------
+let CH;try{CH=JSON.parse(localStorage.getItem('parla.chat')||'{}')}catch(e){CH={}}
+CH={it:[],fr:[],...CH};
+const saveCH=()=>{for(const k in CH)CH[k]=CH[k].slice(-30);try{localStorage.setItem('parla.chat',JSON.stringify(CH))}catch(e){}};
+let busy=false;
+const SUGG={it:['Ordina un caffè con me','Correct me: io sono andato al spiaggia','Help me pitch my brand in Italian','Teach me 3 phrases for Milan'],fr:['Commande un café avec moi','Correct me: je suis allé à le plage','Help me pitch my brand in French','Teach me 3 phrases for Nice']};
+function msgsHtml(){
+ const c=C[S.course],m=CH[S.course];
+ if(!m.length)return`<div class="msg assistant">${esc(c.hi)}! I'm your ${esc(c.name)} tutor. Write to me in ${esc(c.name)} or English. I'll correct your mistakes and keep the chat going.</div>`;
+ return m.map(x=>`<div class="msg ${x.role}"${x.role==='assistant'?` lang="${c.lang}"`:''}>${esc(x.content)}${x.role==='assistant'&&TTS?`<button class="sp" data-s="say" data-t="${esc(x.content)}" aria-label="Play">${IC.spk}</button>`:''}</div>`).join('')+(busy?'<div class="msg assistant">…</div>':'');
+}
+function tutor(){
+ const c=C[S.course];
+ openSheet(`<div class="chat">${head(`${c.name} tutor`)}<div class="msgs" id="ms" aria-live="polite">${msgsHtml()}</div>
+ <div class="sugg">${SUGG[S.course].map(t=>`<button data-s="sg" data-t="${esc(t)}">${esc(t)}</button>`).join('')}<button data-s="clr">New chat</button></div>
+ <form class="cf" id="cf"><input id="cm" class="fld" autocomplete="off" placeholder="Write in ${esc(c.name)} or English" lang="${c.lang}" maxlength="500"><button class="btn">Send</button></form></div>`);
+ const ms=$('#ms');ms.scrollTop=ms.scrollHeight;
+}
+const redraw=()=>{const ms=$('#ms');if(!ms)return;ms.innerHTML=msgsHtml();ms.scrollTop=ms.scrollHeight};
+async function send(){
+ const i=$('#cm'),t=i&&i.value.trim();if(!t||busy)return;
+ const cid=S.course;CH[cid].push({role:'user',content:t});i.value='';busy=true;redraw();
+ let err='';
+ try{
+  const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','x-passcode':S.pass||''},body:JSON.stringify({course:cid,name:S.name,unit:Math.floor(S.prog[cid]/NODES),messages:CH[cid].slice(-16)})});
+  const j=await r.json().catch(()=>({}));
+  if(r.ok&&j.reply)CH[cid].push({role:'assistant',content:String(j.reply)});else err=j.error||'The tutor is not available here. Open the Vercel version of Parla.';
+ }catch(e){err='The tutor only works on the Vercel version of Parla.'}
+ busy=false;saveCH();redraw();
+ if(err){const ms=$('#ms');if(ms){ms.insertAdjacentHTML('beforeend',`<div class="msg err">${esc(err)}</div>`);ms.scrollTop=ms.scrollHeight}}
+}
+sheet.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='cf')send()});
 
 home();
 }
