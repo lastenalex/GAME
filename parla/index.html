@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Parla</title>
-<meta name="claude:search" content="Parla is a personal language-learning app for Italian and French. You follow a path of bite-size lessons with multiple choice, word-bank sentence building, listening, typing and match-the-pairs exercises, earning XP and keeping a daily streak. Bright Mediterranean look with azure, lemon and coral and a lemon mascot in sunglasses. Similar in spirit to gamified language apps and flashcard trainers.">
+<meta name="claude:search" content="Parla is a personal language-learning app for Italian and French. You follow a path of bite-size lessons with multiple choice, word-bank sentence building, listening, typing and match-the-pairs exercises, earning XP, lemons and levels. It plays like a game with hearts, answer combos, treasure chests, daily quests, a shop with hats for the mascot and streak freezes, confetti, and an AI tutor chat. Bright Mediterranean look with azure, lemon and coral and a lemon mascot in sunglasses. Similar in spirit to gamified language apps and flashcard trainers.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -155,6 +155,42 @@ svg{display:block}
 .msg .sp{width:34px;height:34px;border-radius:10px;margin-top:6px;box-shadow:0 3px 0 var(--sea2)}.msg .sp svg{width:18px;height:18px}
 .sugg{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px}.sugg button{flex:none;border:2px solid var(--line);background:var(--bg);border-radius:99px;padding:6px 12px;min-height:40px;font-weight:800}
 .cf{display:flex;gap:8px}.cf .fld{flex:1}.cf .btn{min-height:48px;padding:8px 16px}
+.dock .wrap{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+.tab{border:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:800;font-size:13px;color:var(--mut);min-height:56px;border-radius:14px;position:relative}
+.tab svg{width:28px;height:28px}.tab:active{transform:scale(.92)}.tab:disabled{opacity:.4}
+.tab.a svg{color:var(--cor)}.tab.b svg{color:var(--sea)}.tab.c svg{color:var(--lem2)}.tab.d svg{color:#0a8a8f}.tab.e svg{color:#c2367a}
+.dot{position:absolute;top:4px;left:calc(50% + 8px);min-width:18px;height:18px;border-radius:99px;background:var(--cor);color:#fff;font-size:11px;line-height:18px;border:2px solid var(--bg);box-sizing:content-box}
+.stat.lv{background:var(--lem);color:#4d3600}.stat svg.ln{width:22px;height:22px}
+.hero .m{animation:float 3.2s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes float{50%{transform:translateY(-7px) rotate(-4deg)}}
+.res .m,.big .m{animation:jump .7s cubic-bezier(.3,1.6,.6,1)}
+@keyframes jump{0%{transform:scale(.5) translateY(30px)}100%{transform:none}}
+.hearts,.combo{display:flex;align-items:center;gap:3px;font-weight:900;font-size:18px;flex:none}
+.hearts{color:var(--cor)}.hearts svg{width:28px;height:28px}.hearts.hit{animation:shake .4s}
+.combo{color:#ff8a00}.combo svg{width:22px;height:22px}.combo[hidden]{display:none}
+.combo.pop{animation:pop .35s}@keyframes pop{50%{transform:scale(1.35)}}
+.prog.hot i{background:linear-gradient(90deg,var(--lem),#ff8a00)}
+.fb .ic{width:66px;height:66px;padding:4px}.fb .ic svg{width:58px;height:58px}
+.node.chest{background:#c97a2b;color:#ffe2a8;box-shadow:0 7px 0 #8f5316;width:66px;height:60px;border-radius:18px}
+.node.chest.opened{background:var(--line);color:var(--mut);box-shadow:0 7px 0 var(--line2)}
+.node.chest.ready{animation:wig 1.4s ease-in-out infinite}@keyframes wig{0%,60%,100%{transform:none}70%{transform:rotate(-8deg)}80%{transform:rotate(8deg)}90%{transform:rotate(-4deg)}}
+.lockc{opacity:.6;cursor:not-allowed}
+.q{border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;padding:12px 14px;display:grid;gap:8px;margin-bottom:10px}
+.qh{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:900}
+.qb{height:16px;background:var(--line);border-radius:99px;overflow:hidden;position:relative}.qb i{display:block;height:100%;background:var(--lem);border-radius:inherit}
+.qb span{position:absolute;inset:0;text-align:center;font-size:12px;font-weight:900;line-height:16px;color:light-dark(#4d3600,#fff)}
+.qr{display:flex;align-items:center;gap:4px;font-weight:900;color:var(--mut)}.qr svg{width:20px;height:20px}
+.q .btn{min-height:44px;padding:8px 16px;font-size:15px}
+.lvbox{background:var(--sea);color:#fff;border-radius:18px;padding:14px 16px;margin-bottom:14px}.lvbox b{font-size:22px}.lvbox .qb{background:rgba(255,255,255,.25);margin-top:8px}
+.bal{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:20px;background:var(--card);border-radius:12px;padding:4px 12px}.bal svg{width:24px;height:24px}
+.shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.item{border:2px solid var(--line);border-bottom-width:5px;border-radius:18px;padding:12px;text-align:center;display:grid;gap:6px;justify-items:center;align-content:start}
+.item .m{width:92px}.item b{font-size:17px}.item small{color:var(--mut)}.item .btn{min-height:44px;width:100%;padding:6px 10px;font-size:15px;display:flex;align-items:center;justify-content:center;gap:4px}.item .btn svg{width:20px;height:20px}
+.item.wide{grid-column:1/-1;grid-template-columns:auto 1fr auto;text-align:left;justify-items:start;align-items:center}
+.ice{width:56px;height:56px;border-radius:16px;background:#bfe6ff;color:#1565e0;display:grid;place-items:center}.ice svg{width:34px;height:34px}
+.big{text-align:center;padding:10px 0}.big .m{width:150px;margin:0 auto}.big h2{justify-content:center;font-size:32px;margin:8px 0}.big p{font-size:22px;font-weight:900;display:flex;gap:6px;align-items:center;justify-content:center;margin:0 0 18px}.big p svg{width:30px;height:30px}.big .btn{width:100%}
+.nrow.cr{margin:16px 0 46px}.start{pointer-events:none}
+#cf{position:fixed;inset:0;pointer-events:none;z-index:40}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -208,18 +244,40 @@ fire:'<svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 1.
 bolt:'<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="currentColor"/></svg>',
 spk:'<svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
 x:'<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+heart:'<svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="currentColor"/></svg>',
+lemon:'<svg class="ln" viewBox="0 0 24 24"><ellipse cx="11.5" cy="13.5" rx="8.5" ry="7" fill="#ffd23f" stroke="#d9a400" stroke-width="1.8" transform="rotate(-30 11.5 13.5)"/><path d="M15 6.5c1-3 4-4.2 6.5-3-1 3-3.5 4.2-6.5 3z" fill="#2fa84f"/></svg>',
+chest:'<svg viewBox="0 0 24 24"><path d="M3 10a5 5 0 0 1 5-5h8a5 5 0 0 1 5 5v1H3z" fill="currentColor" opacity=".7"/><rect x="3" y="11" width="18" height="9" rx="2" fill="currentColor"/><rect x="10" y="9" width="4" height="5" rx="1" fill="#fff"/></svg>',
+target:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="12" cy="12" r="4.5" fill="currentColor"/></svg>',
+bag:'<svg viewBox="0 0 24 24"><path d="M5 8h14l-1 13H6z" fill="currentColor"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>',
+chat:'<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="currentColor"/></svg>',
+book:'<svg viewBox="0 0 24 24"><path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z" fill="currentColor"/></svg>',
+gym:'<svg viewBox="0 0 24 24"><path d="M7 12h10" stroke="currentColor" stroke-width="3"/><rect x="2.5" y="7" width="5" height="10" rx="1.5" fill="currentColor"/><rect x="16.5" y="7" width="5" height="10" rx="1.5" fill="currentColor"/></svg>',
+snow:'<svg viewBox="0 0 24 24"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
 set:'<svg viewBox="0 0 24 24"><path d="M4 7h16M4 17h16" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="9" cy="7" r="3" fill="currentColor"/><circle cx="15" cy="17" r="3" fill="currentColor"/></svg>'};
-const mascot=(mood='')=>`<svg class="m" viewBox="0 0 140 132" aria-hidden="true"><path d="M70 30c-2-14 8-24 26-24-2 14-12 24-26 24z" fill="#2fa84f"/><path d="M70 30c4-8 10-13 20-18" stroke="#1d7a36" stroke-width="2.5" fill="none"/><ellipse cx="17" cy="76" rx="9" ry="7" fill="#ffd23f" stroke="#d9a400" stroke-width="4"/><ellipse cx="123" cy="76" rx="9" ry="7" fill="#ffd23f" stroke="#d9a400" stroke-width="4"/><ellipse cx="70" cy="76" rx="52" ry="46" fill="#ffd23f" stroke="#d9a400" stroke-width="4"/><ellipse cx="52" cy="54" rx="14" ry="7" fill="#fff" opacity=".45" transform="rotate(-20 52 54)"/>${mood==='sad'?'<circle cx="52" cy="70" r="6" fill="#122039"/><circle cx="88" cy="70" r="6" fill="#122039"/><path d="M56 100q14-10 28 0" stroke="#122039" stroke-width="4.5" fill="none" stroke-linecap="round"/>':'<rect x="36" y="60" width="30" height="20" rx="9" fill="#122039"/><rect x="74" y="60" width="30" height="20" rx="9" fill="#122039"/><path d="M66 67h8" stroke="#122039" stroke-width="4"/><rect x="41" y="64" width="9" height="4" rx="2" fill="#5ea0ff"/><rect x="79" y="64" width="9" height="4" rx="2" fill="#5ea0ff"/><path d="M52 94q18 16 36 0" stroke="#122039" stroke-width="4.5" fill="none" stroke-linecap="round"/>'}<circle cx="38" cy="92" r="7" fill="#ff5b3a" opacity=".45"/><circle cx="102" cy="92" r="7" fill="#ff5b3a" opacity=".45"/></svg>`;
+const HAT={beret:'<path d="M32 38q38-30 76 0z" fill="#1f2a44"/><ellipse cx="70" cy="38" rx="40" ry="8" fill="#1f2a44"/><circle cx="70" cy="16" r="4.5" fill="#1f2a44"/>',chef:'<circle cx="54" cy="20" r="12" fill="#fff" stroke="#c9d3e3" stroke-width="2"/><circle cx="86" cy="20" r="12" fill="#fff" stroke="#c9d3e3" stroke-width="2"/><circle cx="70" cy="13" r="14" fill="#fff" stroke="#c9d3e3" stroke-width="2"/><rect x="46" y="22" width="48" height="17" rx="3" fill="#fff" stroke="#c9d3e3" stroke-width="2"/><rect x="48" y="20" width="44" height="8" fill="#fff"/>',captain:'<path d="M38 37q32-36 64 0z" fill="#fff" stroke="#c9d3e3" stroke-width="2"/><rect x="38" y="29" width="64" height="9" rx="3" fill="#122039"/><ellipse cx="70" cy="39" rx="40" ry="6" fill="#122039"/><circle cx="70" cy="22" r="5" fill="#ffd23f"/>',crown:'<path d="M42 41L46 12l14 14 10-20 10 20 14-14 4 29z" fill="#ffc21a" stroke="#d98e00" stroke-width="3" stroke-linejoin="round"/><circle cx="70" cy="31" r="4.5" fill="#ff5b3a"/><circle cx="54" cy="34" r="3.2" fill="#1565e0"/><circle cx="86" cy="34" r="3.2" fill="#1565e0"/>'};
+const FACE={sad:'<circle cx="52" cy="70" r="6" fill="#122039"/><circle cx="88" cy="70" r="6" fill="#122039"/><path d="M44 62l14-6M96 62l-14-6" stroke="#122039" stroke-width="3.5" stroke-linecap="round"/><path d="M56 102q14-10 28 0" stroke="#122039" stroke-width="4.5" fill="none" stroke-linecap="round"/><path d="M100 76q4 8 0 12q-4-4 0-12z" fill="#5ea0ff"/>',yay:'<path d="M40 74q11-13 22 0M78 74q11-13 22 0" stroke="#122039" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M48 88q22 30 44 0z" fill="#122039"/><path d="M58 100q12 10 24 0q-12-6-24 0z" fill="#ff5b3a"/>',def:'<rect x="36" y="60" width="30" height="20" rx="9" fill="#122039"/><rect x="74" y="60" width="30" height="20" rx="9" fill="#122039"/><path d="M66 67h8" stroke="#122039" stroke-width="4"/><rect x="41" y="64" width="9" height="4" rx="2" fill="#5ea0ff"/><rect x="79" y="64" width="9" height="4" rx="2" fill="#5ea0ff"/><path d="M52 94q18 16 36 0" stroke="#122039" stroke-width="4.5" fill="none" stroke-linecap="round"/>'};
+const mascot=(mood='',o)=>{if(o===undefined)o=S.outfit;const hat=HAT[o];return`<svg class="m" viewBox="0 0 140 132" aria-hidden="true">${hat?'':'<path d="M70 30c-2-14 8-24 26-24-2 14-12 24-26 24z" fill="#2fa84f"/><path d="M70 30c4-8 10-13 20-18" stroke="#1d7a36" stroke-width="2.5" fill="none"/>'}<ellipse cx="17" cy="76" rx="9" ry="7" fill="#ffd23f" stroke="#d9a400" stroke-width="4"/><ellipse cx="123" cy="76" rx="9" ry="7" fill="#ffd23f" stroke="#d9a400" stroke-width="4"/><ellipse cx="70" cy="76" rx="52" ry="46" fill="#ffd23f" stroke="#d9a400" stroke-width="4"/><ellipse cx="52" cy="54" rx="14" ry="7" fill="#fff" opacity=".45" transform="rotate(-20 52 54)"/>${FACE[mood]||FACE.def}<circle cx="38" cy="92" r="7" fill="#ff5b3a" opacity=".45"/><circle cx="102" cy="92" r="7" fill="#ff5b3a" opacity=".45"/>${hat||''}</svg>`};
 
 // ---------- state ----------
 const KEY='parla.v1';
-const DEF={name:'Alex',course:'it',xp:0,streak:0,last:'',today:{d:'',xp:0},goal:20,sound:true,prog:{it:0,fr:0},miss:{it:[],fr:[]},lessons:0};
+const DEF={name:'Alex',course:'it',xp:0,streak:0,last:'',today:{d:'',xp:0},goal:20,sound:true,prog:{it:0,fr:0},miss:{it:[],fr:[]},lessons:0,lemons:0,freeze:0,outfit:'',owned:[],chests:[],q:null};
 let S;
 try{S={...DEF,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){S={...DEF}}
 S.prog={it:0,fr:0,...S.prog};S.miss={it:[],fr:[],...S.miss};if(!S.today||typeof S.today!=='object')S.today={d:'',xp:0};if(!C[S.course])S.course='it';
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const streakNow=()=>(S.last===today()||S.last===yday())?S.streak:0;
 const todayXp=()=>S.today.d===today()?S.today.xp:0;
+if(!Array.isArray(S.owned))S.owned=[];if(!Array.isArray(S.chests))S.chests=[];
+const lvl=x=>1+Math.floor(Math.sqrt(x/30)),lvlXp=n=>30*(n-1)*(n-1);
+// daily quests
+const QT=[{id:'xp',t:'Earn 30 XP',g:30,k:'xp',r:15},{id:'combo',t:'Get 8 answers in a row',g:8,k:'combo',r:15},{id:'les',t:'Finish 2 lessons',g:2,k:'lessons',r:10},{id:'perf',t:'Finish a lesson with no mistakes',g:1,k:'perfect',r:20},{id:'chat',t:'Send 3 messages to the tutor',g:3,k:'chat',r:10},{id:'xp2',t:'Earn 60 XP',g:60,k:'xp',r:30}];
+function Q(){const t=today();if(!S.q||S.q.d!==t){let h=7;for(const ch of t)h=(h*31+ch.charCodeAt(0))%9973;const pool=[...QT],ids=[];while(ids.length<3){ids.push(pool.splice(h%pool.length,1)[0].id);h=Math.floor(h/3)+11}S.q={d:t,ids,p:{xp:0,combo:0,lessons:0,perfect:0,chat:0},got:[]};save()}return S.q}
+const qList=()=>{const q=Q();return q.ids.map(id=>{const d=QT.find(x=>x.id===id),v=Math.min(d.g,q.p[d.k]||0);return{...d,v,done:v>=d.g,got:q.got.includes(id)}})};
+const claimable=()=>qList().filter(x=>x.done&&!x.got).length;
+const SHOP=[{id:'beret',n:'Beret',p:100},{id:'chef',n:'Chef hat',p:150},{id:'captain',n:'Captain hat',p:200},{id:'crown',n:'Crown',p:400}];
+const FREEZE=50,MAXF=2;
+function freezeCheck(){if(!S.last||!S.streak)return;const[y,m,d]=S.last.split('-').map(Number),n=new Date(),days=Math.round((new Date(n.getFullYear(),n.getMonth(),n.getDate())-new Date(y,m-1,d))/864e5),miss=days-1;if(miss>0&&S.freeze>=miss){S.freeze-=miss;S.last=yday();save();setTimeout(()=>toast(`Streak freeze used. Your ${S.streak} day streak is safe`),700)}}
+function confetti(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}const c=document.createElement('canvas');c.id='cf';document.body.appendChild(c);const W=c.width=innerWidth,H=c.height=innerHeight,x=c.getContext('2d'),cols=['#1565e0','#ffd23f','#ff5b3a','#0a8a8f','#c2367a'];const P=Array.from({length:150},()=>({x:W/2+(Math.random()-.5)*W*.4,y:H*.38,vx:(Math.random()-.5)*15,vy:-Math.random()*15-4,r:Math.random()*7+5,c:cols[Math.random()*5|0],a:Math.random()*6,va:(Math.random()-.5)*.4}));let f=0;(function tick(){x.clearRect(0,0,W,H);for(const p of P){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.a+=p.va;x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillStyle=p.c;x.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);x.restore()}if(++f<170)requestAnimationFrame(tick);else c.remove()})()}
 const IT={};
 const items=cid=>{if(IT[cid])return IT[cid];const W=[],St=[];C[cid].units.forEach((u,ui)=>{u.w.forEach(([t,e],i)=>W.push({t,e,k:ui+'w'+i,u:ui}));u.s.forEach(([t,e],i)=>St.push({t,e,k:ui+'s'+i,u:ui}))});return IT[cid]={W,St}};
 
@@ -247,6 +305,7 @@ function home(){
   for(let l=0;l<NODES;l++){
    const i=ui*NODES+l,st=i<p?'done':i===p?'cur':'lock',test=l===NODES-1;
    const ic=st==='lock'?IC.lock:st==='done'?(test?IC.cup:IC.check):(test?IC.cup:IC.star);
+   if(l===3){const ck=cid+':'+ui,op=S.chests.includes(ck),ready=p>=ui*NODES+3;path+=`<div class="nrow cr" style="--x:${ui%2?-90:90}px"><button class="node chest${op?' opened':ready?' ready':' lockc'}" data-chest="${ui}" aria-label="Treasure chest, ${op?'opened':ready?'ready to open':'locked'}">${IC.chest}</button></div>`}
    path+=`<div class="nrow" style="--x:${OFF[i%OFF.length]}px"><button class="node ${st}${test?' test':''}" data-node="${i}" aria-label="${test?'Unit review':'Lesson '+(l+1)}, ${st==='lock'?'locked':st==='done'?'completed':'start'}">${ic}</button>${st==='cur'?`<span class="start">${p===0?'Start':test?'Unit review':'Next lesson'}</span>`:''}</div>`;
   }
   path+='</div></section>';
@@ -255,20 +314,21 @@ function home(){
  $('#app').innerHTML=`<div class="band"><div class="wrap">
  <div class="top"><div class="logo"><i></i>Parla</div>
   <div class="seg" role="group" aria-label="Course">${Object.entries(C).map(([k,v])=>`<button data-course="${k}" aria-pressed="${k===cid}">${flag(v.flag)}${v.native}</button>`).join('')}</div>
-  <div class="stats"><span class="stat fire" title="Day streak">${IC.fire}${streakNow()}</span><span class="stat xp" title="Total XP">${IC.bolt}${S.xp}</span><button class="stat" data-open="set" aria-label="Settings">${IC.set}</button></div>
+  <div class="stats"><span class="stat fire" title="Day streak${S.freeze?', '+S.freeze+' streak freeze'+(S.freeze>1?'s':'')+' equipped':''}">${IC.fire}${streakNow()}${S.freeze?`<svg viewBox="0 0 24 24" style="width:14px;height:14px;color:#9fd8ff"><path d="M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`:''}</span><span class="stat" title="Lemons">${IC.lemon}${S.lemons}</span><span class="stat lv" title="Level, ${S.xp} XP total">Lv ${lvl(S.xp)}</span><button class="stat" data-open="set" aria-label="Settings">${IC.set}</button></div>
  </div>
  <div class="hero">${mascot()}<div class="bub"><h1>${esc(c.hi)}, ${esc(S.name||'friend')}!</h1><p>${done?'Course complete. Keep it sharp with practice.':tx>=S.goal?'Daily goal done. Bravo!':`${S.goal-tx} XP to today's goal`}</p><div class="goal" title="${tx} / ${S.goal} XP today"><i style="width:${pct}%"></i></div></div></div>
  </div></div>
  <main class="wrap path">${path}</main>
- <nav class="dock"><div class="wrap"><button class="btn lem" data-open="practice"${p===0?' disabled':''}>Practice${S.miss[cid].length?` (${S.miss[cid].length} to fix)`:''}</button><button class="btn alt" data-open="tutor">Tutor</button><button class="btn alt" data-open="words">Words</button></div></nav>`;
+ <nav class="dock"><div class="wrap"><button class="tab a" data-open="practice"${p===0?' disabled':''}>${IC.gym}Practice${S.miss[cid].length&&p?`<span class="dot">${S.miss[cid].length}</span>`:''}</button><button class="tab b" data-open="quests">${IC.target}Quests${claimable()?`<span class="dot">${claimable()}</span>`:''}</button><button class="tab c" data-open="shop">${IC.bag}Shop</button><button class="tab d" data-open="tutor">${IC.chat}Tutor</button><button class="tab e" data-open="words">${IC.book}Words</button></div></nav>`;
  const cur=document.querySelector('.node.cur');
  if(cur&&!home.scrolled){home.scrolled=1;if(p>0)cur.scrollIntoView({block:'center'})}
 }
 document.getElementById('app').addEventListener('click',e=>{
+ const ch=e.target.closest('[data-chest]');if(ch)return openChest(+ch.dataset.chest);
  const n=e.target.closest('[data-node]'),cb=e.target.closest('[data-course]'),o=e.target.closest('[data-open]');
  if(n){const i=+n.dataset.node;if(i>S.prog[S.course]){toast('Finish the lessons above to unlock this');return}startLesson(i)}
  else if(cb){S.course=cb.dataset.course;save();home.scrolled=0;home()}
- else if(o){const k=o.dataset.open;if(k==='practice')startLesson('practice');if(k==='words')words();if(k==='set')settings();if(k==='tutor')tutor()}
+ else if(o){const k=o.dataset.open;if(k==='practice')startLesson('practice');if(k==='words')words();if(k==='set')settings();if(k==='tutor')tutor();if(k==='quests')quests();if(k==='shop')shop()}
 });
 
 // ---------- lesson building ----------
@@ -335,15 +395,15 @@ const canCheck=ex=>ex.t==='mc'?ex.sel!==null:ex.t==='bank'?ex.pick.length>0:ex.t
 let L=null;
 function startLesson(node){
  if(TTS)voices();
- L={cid:S.course,node,q:build(S.course,node),ok:0,miss:0,t0:Date.now(),fb:null,quit:false};
+ L={cid:S.course,node,q:build(S.course,node),ok:0,miss:0,t0:Date.now(),fb:null,quit:false,hearts:node==='practice'?Infinity:5,combo:0,maxC:0};
  L.total=L.q.length;
  const el=$('#lesson');
- el.innerHTML=`<div class="lt"><button class="ib" data-act="quit" aria-label="Quit lesson">${IC.x}</button><div class="prog" role="progressbar" aria-label="Lesson progress"><i></i></div></div><div id="ex"></div><div id="foot"></div>`;
+ el.innerHTML=`<div class="lt"><button class="ib" data-act="quit" aria-label="Quit lesson">${IC.x}</button><div class="prog" role="progressbar" aria-label="Lesson progress"><i></i></div><span class="combo" hidden>${IC.fire}<b></b></span><span class="hearts" title="Hearts">${IC.heart}<b></b></span></div><div id="ex"></div><div id="foot"></div>`;
  el.hidden=false;document.body.classList.add('locked');
  next();
 }
 function next(){
- L.fb=null;L.quit=false;const sp=L.q.shift();
+ L.fb=null;L.quit=false;if(L.dead)return dead();const sp=L.q.shift();
  if(!sp){finish();return}
  L.cur={sp,ex:mk(sp)};draw();
  const ex=L.cur.ex;
@@ -351,7 +411,9 @@ function next(){
  const ti=$('.tin');if(ti)ti.focus();
 }
 function draw(){drawTop();drawEx();drawFoot()}
-function drawTop(){$('.prog i').style.width=(L.ok/L.total*100)+'%'}
+function drawTop(){$('.prog i').style.width=(L.ok/L.total*100)+'%';$('.prog').classList.toggle('hot',L.combo>=3);const cb=$('.combo');cb.hidden=L.combo<3;cb.querySelector('b').textContent=L.combo;$('.hearts b').textContent=L.hearts===Infinity?'∞':L.hearts}
+const bump=(sel,cls)=>{const e=$(sel);if(!e)return;e.classList.remove(cls);void e.offsetWidth;e.classList.add(cls)};
+function dead(){tone(SND.bad);L.over=true;const ex=$('#ex');ex.classList.remove('lockd');ex.innerHTML=`<div class="res">${mascot('sad')}<h1>Out of hearts!</h1><p>Every mistake costs a heart. You got ${L.ok} of ${L.total} right. Run it back, you've got this.</p></div>`;$('#foot').className='';$('#foot').innerHTML=`<div class="fr"><button class="btn alt" data-act="leave">Quit</button><button class="btn" data-act="retry">Try again</button></div>`;$('#foot [data-act=retry]').focus()}
 function drawEx(){
  const ex=L.cur.ex,c=C[L.cid],it=ex.it;let h='';
  if(ex.t==='mc'){
@@ -377,7 +439,7 @@ function drawFoot(){
  const f=$('#foot'),ex=L.cur.ex;f.className='';
  if(L.quit){f.innerHTML=`<div class="fr"><div class="fb"><div><h3>Leave this lesson?</h3><p>You'll lose this lesson's progress.</p></div></div><button class="btn" data-act="stay">Keep learning</button><button class="btn alt" data-act="leave">Quit</button></div>`;return}
  if(L.fb){const r=L.fb,c=C[L.cid];f.className=r.ok?'ok':'bad';
-  f.innerHTML=`<div class="fr" aria-live="polite"><div class="fb"><span class="ic">${r.ok?IC.check:IC.x}</span><div><h3>${r.ok?(r.note||c.praise[Math.random()*c.praise.length|0]):'Not quite'}</h3><p>${r.ok?(r.note?esc(r.ans):''):'Correct answer: '+esc(r.ans)}</p></div></div><button class="btn${r.ok?'':' bad'}" data-act="next">Continue</button></div>`;
+  f.innerHTML=`<div class="fr" aria-live="polite"><div class="fb"><span class="ic">${mascot(r.ok?'yay':'sad')}</span><div><h3>${r.ok?(r.note||(L.combo>=3&&L.combo%5===0?L.combo+' in a row!':c.praise[Math.random()*c.praise.length|0])):'Not quite'}</h3><p>${r.ok?(r.note?esc(r.ans):L.combo>=3?L.combo+' answer streak. Keep it going!':''):'Correct answer: '+esc(r.ans)}${!r.ok&&L.hearts!==Infinity?` · ${L.hearts} heart${L.hearts===1?'':'s'} left`:''}</p></div></div><button class="btn${r.ok?'':' bad'}" data-act="next">Continue</button></div>`;
   f.querySelector('.btn').focus({preventScroll:true});return}
  if(ex.t==='match'){f.innerHTML=`<div class="fr"><span></span><button class="btn" disabled>Match all pairs</button></div>`;return}
  f.innerHTML=`<div class="fr"><span></span><button class="btn" data-act="check"${canCheck(ex)?'':' disabled'}>Check</button></div>`;
@@ -386,36 +448,39 @@ const missKey=(k,add)=>{const m=S.miss[L.cid],i=m.indexOf(k);if(add&&i<0){m.push
 function check(){
  const ex=L.cur.ex;if(L.fb||!canCheck(ex))return;
  const r=grade(ex);L.fb=r;
- if(r.ok){L.ok++;tone(SND.ok);if(L.node==='practice')missKey(ex.it.k,false);setTimeout(()=>say(ex.it.t),200)}
- else{L.miss++;tone(SND.bad);L.q.push(L.cur.sp);missKey(ex.it.k,true)}
- save();draw();
+ if(r.ok){L.ok++;L.combo++;L.maxC=Math.max(L.maxC,L.combo);const k=Math.min(L.combo,12);tone([[660+k*25,.12,0],[990+k*40,.2,.1]]);if(L.node==='practice')missKey(ex.it.k,false);setTimeout(()=>say(ex.it.t),200)}
+ else{L.miss++;L.combo=0;tone(SND.bad);L.q.push(L.cur.sp);missKey(ex.it.k,true);if(L.hearts!==Infinity){L.hearts--;if(L.hearts<=0)L.dead=true}}
+ save();draw();if(!r.ok)bump('.hearts','hit');else if(L.combo>=3)bump('.combo','pop');
 }
 function matchTap(side,k){
  const ex=L.cur.ex;if(ex.ok.has(k)||ex.done)return;
  if(side==='l'){ex.sl=ex.sl===k?null:k;if(ex.sl){const x=ex.L.find(x=>x.k===k);say(x.t)}}else ex.sr=ex.sr===k?null:k;
  if(ex.sl&&ex.sr){
   if(ex.sl===ex.sr){ex.ok.add(ex.sl);tone(SND.pair)}
-  else{ex.bad=[ex.sl,ex.sr];L.miss++;tone(SND.bad);setTimeout(()=>{if(L&&L.cur.ex===ex){ex.bad=null;drawEx()}},450)}
+  else{ex.bad=[ex.sl,ex.sr];L.miss++;L.combo=0;drawTop();tone(SND.bad);setTimeout(()=>{if(L&&L.cur.ex===ex){ex.bad=null;drawEx()}},450)}
   ex.sl=ex.sr=null;
  }
  drawEx();
- if(ex.ok.size===ex.L.length){ex.done=1;L.ok++;drawTop();setTimeout(()=>{tone(SND.ok);if(L&&L.cur.ex===ex)next()},500)}
+ if(ex.ok.size===ex.L.length){ex.done=1;L.ok++;L.combo++;L.maxC=Math.max(L.maxC,L.combo);drawTop();setTimeout(()=>{tone(SND.ok);if(L&&L.cur.ex===ex)next()},500)}
 }
 function finish(){
- const cid=L.cid,node=L.node,prac=node==='practice',test=!prac&&node%NODES===NODES-1;
- const xp=(test?20:10)+(L.miss===0?5:0),t=today(),before=todayXp();
+ const cid=L.cid,node=L.node,prac=node==='practice',test=!prac&&node%NODES===NODES-1,perfect=L.miss===0;
+ const xp=(test?20:10)+(perfect?5:0),lem=5+(perfect?5:0)+(test?10:0),t=today(),before=todayXp(),lv0=lvl(S.xp),q0=claimable();
  if(S.today.d!==t)S.today={d:t,xp:0};
- S.today.xp+=xp;S.xp+=xp;
+ S.today.xp+=xp;S.xp+=xp;S.lemons+=lem;
  let up=false;if(S.last!==t){S.streak=S.last===yday()?S.streak+1:1;S.last=t;up=true}
  const isNew=!prac&&node===S.prog[cid];if(isNew)S.prog[cid]++;
- S.lessons++;save();
- const goalHit=before<S.goal&&S.today.xp>=S.goal;
+ S.lessons++;
+ const q=Q();q.p.xp+=xp;q.p.lessons++;if(perfect)q.p.perfect++;q.p.combo=Math.max(q.p.combo,L.maxC);
+ const lv1=lvl(S.xp);if(lv1>lv0)S.lemons+=20;
+ save();
+ const goalHit=before<S.goal&&S.today.xp>=S.goal,newQ=claimable()-q0;
  const acc=Math.round(100*L.total/(L.total+L.miss)),sec=Math.round((Date.now()-L.t0)/1000);
  const unitDone=test&&isNew,allDone=S.prog[cid]>=C[cid].units.length*NODES;
- tone(SND.done);
- $('#lesson').innerHTML=`<div id="ex"><div class="res">${mascot()}<h1>${allDone&&unitDone?'Course complete!':unitDone?`Unit ${Math.floor(node/NODES)+1} done!`:prac?'Practice done!':'Lesson complete!'}</h1><p>${L.miss===0?'Flawless. +5 bonus XP.':acc>=80?'Solid work. Mistakes come back until you nail them.':'Tough one. Hit Practice to lock these in.'}</p>
- <div class="tiles"><div class="st" style="--c:var(--lem);--ci:#4d3600"><small>XP</small><b>+${xp}</b></div><div class="st" style="--c:var(--sea)"><small>Accuracy</small><b>${acc}%</b></div><div class="st" style="--c:var(--cor)"><small>Time</small><b>${Math.floor(sec/60)}:${pad(sec%60)}</b></div></div>
- ${up?`<div class="burst">${S.streak} day streak${S.streak>1?'. Keep it alive tomorrow!':'. Day one, let\'s go!'}</div>`:''}${goalHit?`<div class="burst" style="background:var(--sea);color:#fff">Daily goal reached: ${S.goal} XP</div>`:''}</div></div>
+ tone(SND.done);confetti();
+ $('#lesson').innerHTML=`<div id="ex"><div class="res">${mascot('yay')}<h1>${allDone&&unitDone?'Course complete!':unitDone?`Unit ${Math.floor(node/NODES)+1} done!`:prac?'Practice done!':perfect?'Perfect lesson!':'Lesson complete!'}</h1><p>${perfect?'Zero mistakes. +5 bonus XP and lemons.':acc>=80?'Solid work. Mistakes come back until you nail them.':'Tough one. Hit Practice to lock these in.'} Best combo: ${L.maxC} · ${Math.floor(sec/60)}:${pad(sec%60)}</p>
+ <div class="tiles"><div class="st" style="--c:var(--sea)"><small>XP</small><b>+${xp}</b></div><div class="st" style="--c:var(--lem);--ci:#4d3600"><small>Lemons</small><b>+${lem}</b></div><div class="st" style="--c:var(--cor)"><small>Accuracy</small><b>${acc}%</b></div></div>
+ ${lv1>lv0?`<div class="burst" style="background:#c2367a;color:#fff">Level up! You're now level ${lv1}. +20 lemons</div>`:''}${up?`<div class="burst">${S.streak} day streak${S.streak>1?'. Keep it alive tomorrow!':'. Day one, let\'s go!'}</div>`:''}${goalHit?`<div class="burst" style="background:var(--sea);color:#fff">Daily goal reached: ${S.goal} XP</div>`:''}${newQ>0?`<div class="burst" style="background:#0a8a8f;color:#fff">${newQ} quest${newQ>1?'s':''} complete. Claim your lemons in Quests</div>`:''}</div></div>
  <div id="foot"><div class="fr"><span></span><button class="btn" data-act="home">Continue</button></div></div>`;
  L.over=true;$('#foot .btn').focus();
 }
@@ -427,6 +492,7 @@ lessonEl.addEventListener('click',e=>{
  if(a==='home')return closeLesson();
  if(a==='say')return say(b.dataset.t);
  if(a==='slow')return say(b.dataset.t,true);
+ if(a==='retry'){const n=L.node;return startLesson(n)}
  if(a==='quit'){if(L.over)return closeLesson();L.quit=true;return drawFoot()}
  if(a==='stay'){L.quit=false;return drawFoot()}
  if(a==='leave')return closeLesson();
@@ -465,6 +531,9 @@ sheet.addEventListener('click',e=>{
  if(a==='close')closeSheet();
  if(a==='say')say(b.dataset.t);
  if(a==='sg'){const i=$('#cm');i.value=b.dataset.t;send()}
+ if(a==='claim'){const q=Q(),d=qList().find(x=>x.id===b.dataset.id);if(d&&d.done&&!d.got){q.got.push(d.id);S.lemons+=d.r;save();home();tone(SND.done);confetti();quests()}}
+ if(a==='buy'){buy(b.dataset.id)}
+ if(a==='wear'){S.outfit=S.outfit===b.dataset.id?'':b.dataset.id;save();shop()}
  if(a==='clr'){CH[S.course]=[];saveCH();tutor()}
  if(a==='goal'){S.goal=+b.dataset.v;save();settings()}
  if(a==='sound'){S.sound=!S.sound;save();settings()}
@@ -489,6 +558,32 @@ function words(){
  openSheet(h);
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!sheet.hidden)closeSheet()});
+
+function quests(){
+ const n=lvl(S.xp),a=lvlXp(n),b=lvlXp(n+1),pc=Math.round((S.xp-a)/(b-a)*100);
+ openSheet(`${head('Daily quests')}<div class="lvbox"><b>Level ${n}</b> · ${S.xp} XP<div class="qb"><i style="width:${pc}%"></i><span>${b-S.xp} XP to level ${n+1}</span></div></div>
+ ${qList().map(x=>`<div class="q"><div class="qh"><span>${esc(x.t)}</span><span class="qr">${IC.lemon}${x.r}</span></div><div class="qb"><i style="width:${x.v/x.g*100}%"></i><span>${x.v} / ${x.g}</span></div>${x.got?'<small>Claimed</small>':x.done?`<button class="btn lem" data-s="claim" data-id="${x.id}">Claim ${x.r} lemons</button>`:''}</div>`).join('')}
+ <p class="note">New quests every day. Levels give 20 lemons each.</p>`);
+}
+function shop(){
+ const can=v=>S.lemons>=v;
+ openSheet(`${head('Shop')}<p><span class="bal">${IC.lemon}${S.lemons}</span></p>
+ <h3>Power-ups</h3><div class="shop"><div class="item wide"><span class="ice">${IC.snow}</span><div><b>Streak freeze</b><br><small>Saves your streak if you miss a day. Equipped: ${S.freeze} / ${MAXF}</small></div><button class="btn lem" data-s="buy" data-id="freeze"${S.freeze>=MAXF||!can(FREEZE)?' disabled':''}>${IC.lemon}${FREEZE}</button></div></div>
+ <h3>Outfits for your lemon</h3><div class="shop">${SHOP.map(x=>{const own=S.owned.includes(x.id),on=S.outfit===x.id;return`<div class="item">${mascot('',x.id)}<b>${x.n}</b>${own?`<button class="btn${on?' alt':''}" data-s="wear" data-id="${x.id}">${on?'Take off':'Wear'}</button>`:`<button class="btn lem" data-s="buy" data-id="${x.id}"${can(x.p)?'':' disabled'}>${IC.lemon}${x.p}</button>`}</div>`}).join('')}</div>
+ <p class="note">Earn lemons from lessons, perfect runs, chests, quests and level ups.</p>`);
+}
+function buy(id){
+ if(id==='freeze'){if(S.freeze>=MAXF||S.lemons<FREEZE)return;S.lemons-=FREEZE;S.freeze++}
+ else{const x=SHOP.find(v=>v.id===id);if(!x||S.owned.includes(id)||S.lemons<x.p)return;S.lemons-=x.p;S.owned.push(id);S.outfit=id}
+ save();home();tone(SND.done);shop();toast(id==='freeze'?'Streak freeze equipped':'New look unlocked');
+}
+function openChest(ui){
+ const cid=S.course,ck=cid+':'+ui;
+ if(S.chests.includes(ck))return toast('Already opened. Next chest is in the next unit');
+ if(S.prog[cid]<ui*NODES+3)return toast('Finish 3 lessons in this unit to open this chest');
+ const r=15+(Math.random()*16|0);S.chests.push(ck);S.lemons+=r;save();tone(SND.done);
+ openSheet(`<div class="big">${mascot('yay')}<h2>Chest opened!</h2><p>+${r} ${IC.lemon}</p><button class="btn lem" data-s="close">Collect</button></div>`);confetti();
+}
 
 // ---------- AI tutor (calls /api/chat on the Vercel deployment) ----------
 let CH;try{CH=JSON.parse(localStorage.getItem('parla.chat')||'{}')}catch(e){CH={}}
@@ -532,12 +627,12 @@ async function send(){
   if(r.ok&&j.reply)CH[cid].push({role:'assistant',content:String(j.reply)});else err=j.error||'The tutor is not available here. Open the Vercel version of Parla.';
  }catch(e){err='The tutor only works on the Vercel version of Parla.'}
  }
- busy=false;saveCH();redraw();
+ busy=false;saveCH();redraw();if(!err){Q().p.chat++;save()}
  if(err){const ms=$('#ms');if(ms){ms.insertAdjacentHTML('beforeend',`<div class="msg err">${esc(err)}</div>`);ms.scrollTop=ms.scrollHeight}}
 }
 sheet.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='cf')send()});
 
-home();
+freezeCheck();home();
 }
 </script>
 </body>
