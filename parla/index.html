@@ -477,7 +477,7 @@ function settings(){
  <h3>Your name</h3><input id="nm" class="fld" value="${esc(S.name)}" maxlength="24" autocomplete="off">
  <h3>Daily goal</h3><div class="chips">${[[10,'Casual'],[20,'Regular'],[30,'Serious'],[50,'Intense']].map(([v,l])=>`<button data-s="goal" data-v="${v}" aria-pressed="${S.goal===v}">${l} · ${v} XP</button>`).join('')}</div>
  <h3>Sound and voice</h3><div class="chips"><button data-s="sound" aria-pressed="${S.sound}">${S.sound?'On':'Off'}</button></div>
- <h3>Tutor passcode</h3><input id="pc" class="fld" type="password" value="${esc(S.pass||'')}" autocomplete="off" placeholder="Passcode from your Vercel settings">
+ ${SAMP?'':`<h3>Tutor passcode</h3><input id="pc" class="fld" type="password" value="${esc(S.pass||'')}" autocomplete="off" placeholder="Passcode from your Vercel settings">`}
  <h3>Reset ${C[S.course].name}</h3><div class="chips"><button data-s="reset">Reset course progress</button></div>
  <p class="note">${S.lessons} lessons finished · ${S.xp} XP total. Progress is saved in this browser only.${TTS&&!canListen()?' No '+C[S.course].name+' voice found on this device, so listening exercises are swapped for writing ones.':''}</p>`);
 }
@@ -509,15 +509,29 @@ function tutor(){
  const ms=$('#ms');ms.scrollTop=ms.scrollHeight;
 }
 const redraw=()=>{const ms=$('#ms');if(!ms)return;ms.innerHTML=msgsHtml();ms.scrollTop=ms.scrollHeight};
+const UN=['Basics','Greetings','Cafe','Travel','Shopping & style','Business'];
+let SAMP=null;try{window.claude&&window.claude.use&&window.claude.use('sample').then(x=>{SAMP=x}).catch(()=>{})}catch(e){}
+const sysPrompt=cid=>{const lang=C[cid].name,u=UN[Math.min(5,Math.floor(S.prog[cid]/NODES))];return`You are a warm, sharp ${lang} tutor inside Parla, a personal learning app. The learner, ${S.name||'the learner'}, is a teenage beginner on the "${u}" unit. They travel in Italy and France and want ${lang} for cafes, shopping, travel and pitching their brand to businesses. Reply mostly in simple ${lang}, with an English translation in parentheses for anything new. If they write ${lang} with mistakes, first give the corrected sentence and one short tip. Keep replies under 80 words, plain text with no markdown, and end with one question that keeps the conversation going.`};
 async function send(){
  const i=$('#cm'),t=i&&i.value.trim();if(!t||busy)return;
  const cid=S.course;CH[cid].push({role:'user',content:t});i.value='';busy=true;redraw();
  let err='';
+ const hist=CH[cid].slice(-16);
+ if(SAMP){
+  const msgs=hist.map((m,k)=>({role:m.role,content:k===0?`${sysPrompt(cid)}\n\n---\nLearner: ${m.content}`:m.content}));
+  if(msgs[0].role!=='user')msgs.shift();
+  const live={role:'assistant',content:''};
+  try{
+   const r=await SAMP(msgs,{modelTier:'quick',cache:false,onText:({text})=>{if(!CH[cid].includes(live)){busy=false;CH[cid].push(live)}live.content=text;redraw()}});
+   if(!CH[cid].includes(live))CH[cid].push(live);live.content=r.text;
+  }catch(e){if(CH[cid].includes(live)&&!live.content)CH[cid].pop();err=e&&e.code==='rate_limited'?'Too many messages. Wait a minute and try again.':e&&e.code==='not_granted'?'The tutor needs permission to ask Claude. Try again and allow it.':'The tutor could not answer. Try again.'}
+ }else{
  try{
   const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json','x-passcode':S.pass||''},body:JSON.stringify({course:cid,name:S.name,unit:Math.floor(S.prog[cid]/NODES),messages:CH[cid].slice(-16)})});
   const j=await r.json().catch(()=>({}));
   if(r.ok&&j.reply)CH[cid].push({role:'assistant',content:String(j.reply)});else err=j.error||'The tutor is not available here. Open the Vercel version of Parla.';
  }catch(e){err='The tutor only works on the Vercel version of Parla.'}
+ }
  busy=false;saveCH();redraw();
  if(err){const ms=$('#ms');if(ms){ms.insertAdjacentHTML('beforeend',`<div class="msg err">${esc(err)}</div>`);ms.scrollTop=ms.scrollHeight}}
 }
