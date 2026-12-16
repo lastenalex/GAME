@@ -18,7 +18,8 @@ export default async function handler(req, res) {
   let body = req.body || {};
   if (typeof body === 'string') { try { body = JSON.parse(body); } catch { body = {}; } }
 
-  const lang = body.course === 'fr' ? 'French' : 'Italian';
+  const LANGS = { it: 'Italian', fr: 'French', es: 'Spanish', de: 'German', pt: 'Brazilian Portuguese' };
+  const lang = LANGS[body.course] || 'Italian';
   const name = String(body.name || 'the learner').slice(0, 24);
   const unit = Math.max(0, Math.min(UNITS.length - 1, Number(body.unit) || 0));
   const messages = (Array.isArray(body.messages) ? body.messages : [])
@@ -29,7 +30,7 @@ export default async function handler(req, res) {
 
   const system = `You are a warm, sharp ${lang} tutor inside Parla, a personal learning app. ` +
     `The learner, ${name}, is a teenage beginner currently on the "${UNITS[unit]}" unit. ` +
-    `They travel in Italy and France and want ${lang} for cafes, shopping, travel and pitching their brand to businesses. ` +
+    `They travel a lot in Europe and beyond and want ${lang} for cafes, shopping, travel and pitching their brand to businesses. ` +
     `Reply mostly in simple ${lang}, with an English translation in parentheses for anything new. ` +
     `If they write ${lang} with mistakes, first give the corrected sentence and one short tip. ` +
     `Keep replies under 80 words and end with one question that keeps the conversation going.`;
